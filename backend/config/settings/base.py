@@ -94,8 +94,10 @@ PANEL_ADRESI = env("PANEL_ADRESI", "http://localhost:8000").rstrip("/")
 # Herkese açık kayıt sayfalarının adresi (sitenin alan adı; panel adresi VPN arkasında olabilir).
 # Paylaşım bağlantısı ve karekod bundan üretilir.
 KAYIT_ADRESI = env("KAYIT_ADRESI", PANEL_ADRESI).rstrip("/")
-# Kayıt onay e-postasında "kaydınızı iptal etmek için" yazılan topluluk adresi (boşsa satır çıkmaz).
-TOPLULUK_EPOSTASI = env("TOPLULUK_EPOSTASI", "")
+# Formun doldurulan sayfası: aynı IP'den aynı forma pencere başına en fazla bu kadar gönderim.
+# Kampüs ağında çok kişi aynı IP'yi paylaşır; sınır yalnızca kaba saldırıya karşıdır (K-28).
+KAYIT_IP_SINIRI = int(env("KAYIT_IP_SINIRI", "300"))
+KAYIT_IP_PENCERESI = int(env("KAYIT_IP_PENCERESI", "600"))  # saniye
 
 # 2FA (PANEL.md §9): TOTP, telefon uygulamasıyla. Hatalı kodlarda django-otp bekleme süresi uygular.
 OTP_TOTP_ISSUER = "DİYAK Panel"

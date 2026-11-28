@@ -311,7 +311,7 @@ Her alanın `id` (otomatik, değişmez), `tur`, `etiket` (≤ 200), `aciklama` (
 - Form tanımı sunucuda bir şemaya göre doğrulanır. Şemaya uymayan tanım kaydedilemez.
 - Yanıt doğrulaması form tanımından **sunucu tarafında** otomatik üretilir. Tarayıcıdaki doğrulama yalnızca kolaylıktır.
 - Etiketler ve seçenekler düz metindir. HTML ve bağlantı girilemez, ekranda kaçışlanarak gösterilir.
-- Formda `eposta` türünde alan yoksa onay e-postası gönderilmez ve tekil alan seçilemez (ya da başka bir alan seçilir).
+- Formda `eposta` türünde alan yoksa tekil alan olarak başka bir alan (ör. öğrenci numarası) seçilir ya da hiç seçilmez.
 - **Özel nitelikli veri ve gereksiz kimlik bilgisi istenmez:** TC kimlik no, sağlık, din, etnik köken, siyasi görüş, adres ve benzerleri. Bunlar için ayrı alan türü yoktur. Biri bunları metin alanıyla sormaya çalışırsa Yönetim Kurulu'nun onay kontrol listesi yakalar (§8).
 - Yanıt gelmeye başladıktan sonra var olan alanlar silinemez ve türü değiştirilemez; yalnızca yeni alan eklenebilir ve etiketler düzeltilebilir. Böylece eski yanıtların anlamı bozulmaz.
 
@@ -362,9 +362,9 @@ Editör: form taslağı ──▶ onaya gönder ──▶ Yönetim Kurulu: kontr
 - Kontenjan ve kapanış kontrolü gönderim anında veritabanı kilidiyle yapılır, son yerde yarış durumu olmaz.
 - **Form türü (K-30, K-35), form ayarında seçilir:**
   - **İlk gelen:** kontenjan dolana kadar gelen kayıtlar `kabul` olur. Kontenjan dolunca form kapanmaz; yeni kayıtlar `yedek` olur ve kişiye "yedek listedesiniz" denir. Form sahibi yedekten kabule alabilir.
-  - **Başvuru:** kontenjandan bağımsız başvuru alınır (`basvurdu`). Kapanıştan sonra form sahibi veya Yönetim Kurulu her başvuruyu `kabul`, `yedek` veya `ret` olarak işaretler; seçimde önceki katılmama notu (§8 Katılım) görünür. Formda e-posta alanı varsa sonuç e-postası gönderilebilir.
+  - **Başvuru:** kontenjandan bağımsız başvuru alınır (`basvurdu`). Kapanıştan sonra form sahibi veya Yönetim Kurulu her başvuruyu `kabul`, `yedek` veya `ret` olarak işaretler; seçimde önceki katılmama notu (§8 Katılım) görünür. Sonuç kişilere panel dışından (topluluğun kendi kanallarından) bildirilir.
   - **Anket / geri bildirim:** kontenjan, yedek liste ve seçim yoktur; son düğme "Gönder" olur. Etkinliğe bağlansa bile sitede duyurunun altında düğme çıkarmaz (ör. etkinlik sonrası memnuniyet anketi).
-- Formda e-posta alanı varsa katılımcıya kısa bir onay e-postası gider (form adı, kayıt sonrası mesaj, yedek listedeyse bu bilgi, etkinlik tarihi ve yeri, kayıt sonrası bağlantı, kaydı iptal etmek için topluluk adresi `TOPLULUK_EPOSTASI`). **Verilen yanıtlar e-postaya girmez.** E-posta gidemezse kayıt yine alınır.
+- **Gönderene otomatik e-posta gitmez** (kullanıcı kararı, 2026-11-29). Kişi kayıt sonrası mesajı ve bağlantıyı gönderimden sonraki pencerede görür.
 
 **Ziyaretçinin forma ulaşması (K-34):**
 
@@ -433,7 +433,7 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 - Görseller (duyuru kapağı, ekip fotoğrafları) güvenli yükleme akışıyla gelir (ARCHITECTURE.md). Sunucuda yeniden boyutlandırılır ve EXIF bilgisi silinir.
 
 **Herkese açık formlar**
-- Spam koruması: gizli tuzak alan; imzalı sayfa açılış zamanı (3 saniyeden hızlı veya imzasız gönderim reddedilir); IP başına saatte 20 gönderim sınırı (Valkey'de IP'nin tuzlu özetiyle tutulan kısa süreli sayaç, IP veritabanına yazılmaz; sayaca ulaşılamazsa kayıt yine alınır). Bota hata gösterilmez, başarı sayfası gösterilir, hiçbir şey kaydedilmez.
+- Spam koruması: gizli tuzak alan; imzalı sayfa açılış zamanı (3 saniyeden hızlı veya imzasız gönderim reddedilir); aynı IP'den aynı forma 10 dakikada en fazla 300 gönderim (`KAYIT_IP_SINIRI`, `KAYIT_IP_PENCERESI` ile ayarlanır; kampüs ve yurt ağlarında çok kişi aynı IP'yi paylaştığı için yüksektir ve yalnızca kaba saldırıya karşıdır). Sayaç Valkey'de IP'nin tuzlu özetiyle tutulur, IP veritabanına yazılmaz; sayaca ulaşılamazsa kayıt yine alınır). Bota hata gösterilmez, başarı sayfası gösterilir, hiçbir şey kaydedilmez.
 - CSRF koruması açık.
 - Hata mesajları başka formlar veya kişiler hakkında bilgi vermez.
 
@@ -478,7 +478,7 @@ Her aşama ayrı PR'lar halinde, kabul ölçütleri sağlanınca tamamlanır. He
 - *Kabul:* Yayın onayı olmayan kişi API'de ve sitede görünmüyor. Değişiklik onaylanmadan sitede görünmüyor. Fotoğrafların EXIF bilgisi siliniyor.
 
 **A4: Etkinlikler ve formlar**
-- `etkinlikler`, `formlar` (hazır alanlar, alan türleri, şema doğrulaması, onay kontrol listesi), herkese açık form sayfası, kontenjan ve kapanış, onay e-postası, spam koruması.
+- `etkinlikler`, `formlar` (hazır alanlar, alan türleri, şema doğrulaması, onay kontrol listesi), herkese açık form sayfası, kontenjan ve kapanış, spam koruması.
 - *Kabul:* Aydınlatma metni onayı kaldırılamıyor ve işaretlenmeden form gönderilemiyor. Şemaya uymayan form kaydedilemiyor. Kontenjan aşılamıyor (eşzamanlı gönderim testiyle). Tekil alanla ikinci kayıt engelleniyor. Kapanış tarihinden sonra gönderim kabul edilmiyor. Yanıt geldikten sonra alan silinemiyor.
 
 **A5: Yanıtlar ve saklama**
