@@ -63,9 +63,10 @@
 {% if duyuru %}
 <section class="bolum" aria-labelledby="diger-islemler">
   <h2 id="diger-islemler">Diğer işlemler</h2>
+  {% include "panel/duyurular/_silme_bekleyen.html" %}
   <div class="dugmeler dugmeler-sik">
     {% if duyuru.durum == 'yayinda' and yk %}<a class="dugme dugme-ikincil" href="{% url 'panel:duyuru_yayindan_kaldir' duyuru.pk %}">Yayından kaldır</a>{% endif %}
-    {% if duyuru.durum == 'taslak' and not duyuru.yayin_tarihi %}{% if yk or duyuru.olusturan_id == request.user.pk %}<a class="dugme dugme-ikincil" href="{% url 'panel:duyuru_sil' duyuru.pk %}">Taslağı sil</a>{% endif %}{% endif %}
+    {% include "panel/duyurular/_silme.html" %}
   </div>
   <p class="ikincil ust-bosluk">Hazırlayan: {{ duyuru.olusturan.get_full_name|default:duyuru.olusturan.email|default:"—" }}{% if duyuru.onaylayan %} · Onaylayan: {{ duyuru.onaylayan.get_full_name|default:duyuru.onaylayan.email }}{% endif %}{% if duyuru.yayin_tarihi %} · İlk yayın: {{ duyuru.yayin_tarihi|date:"d.m.Y H:i" }}{% endif %}</p>
 </section>

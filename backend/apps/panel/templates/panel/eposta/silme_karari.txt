@@ -1,0 +1,6 @@
+{% autoescape off %}Merhaba,
+
+“{{ baslik }}” için gönderdiğiniz silme isteği {% if onaylandi %}onaylandı.{% else %}reddedildi. Varsa notu panelde duyurunun sayfasında görebilirsiniz.{% endif %}
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

@@ -93,7 +93,7 @@ Her rolün bir **bitiş tarihi** vardır, genellikle dönem sonu (bir sonraki Ol
 
 | Rol | Kimdir | Panelde ne yapar |
 | --- | --- | --- |
-| **Yönetim Kurulu** | Seçilmiş Yönetim Kurulu üyeleri | Yayına giden her şeyi onaylar; işlem kaydını görür. **Başkan** ve **Başkan Yardımcısı** ayrıca kişi davet eder, rol atar ve kaldırır |
+| **Yönetim Kurulu** | Seçilmiş Yönetim Kurulu üyeleri | Yayına giden her şeyi onaylar; işlem kaydını görür. **Başkan** ve **Başkan Yardımcısı** ayrıca kişi davet eder, rol atar ve kaldırır, silme isteklerine karar verir |
 | **Editör** | Birim üyeleri (iletişim, medya, etkinlik, proje) | Duyuru, form ve ekip sayfası taslağı hazırlar ve onaya gönderir* |
 | **Danışman** | Akademik danışman | Her şeyi görüntüler, işlem kaydını izler, değiştirmez |
 | **Teknik sorumlu** | 1–2 kişi | Hesap bakımı: 2FA sıfırlama, giriş kilidi açma, teknik sorumlu daveti. İçeriklere ve form yanıtlarına erişmez |
@@ -196,7 +196,16 @@ Başka bir yerden (Word, e-posta) yapıştırdığınız metindeki renk, yazı t
 
 **Düzeltme istenirse** e-postanıza bildirim gelir. Duyuruyu açtığınızda Yönetim Kurulu'nun notu en üstte görünür; düzeltip yeniden **Onaya gönder**e basın. Ana ekrandaki **Taslaklarım** listesinde bu duyurular "Düzeltme istendi" etiketiyle görünür.
 
-Hiç yayımlanmamış bir taslağı **Taslağı sil** ile silebilirsiniz (yalnızca kendi taslaklarınızı; Yönetim Kurulu tüm taslakları).
+### Silmek
+
+Yanlışlıkla bir şey silinmesin diye silme her zaman bir onay penceresiyle yapılır; pencere neyin silineceğini yazar ("Duyuru, etkinlik ve bağlı 1 kayıt formu kalıcı olarak silinecek"). **Vazgeç** hiçbir şeyi değiştirmez.
+
+- **Kendi taslağınız** hiç yayımlanmadıysa ve kayıt formu yoksa: duyuruyu açın → **Sil** → pencerede **Evet, sil**. Yönetim Kurulu üyeleri her taslağı bu şekilde silebilir.
+- **Yayımlanmış bir duyuru veya kayıt formu olan bir etkinlik:** duyuruyu açın → **Silme isteği gönder** → nedenini yazın. Başkan ve Başkan Yardımcısı'na e-posta gider. Karar verilince size de e-posta gelir.
+- **Başkan ve Başkan Yardımcısı:** Ana ekranda **Onay bekleyenler** altında silme isteklerini görürsünüz. Duyuruyu açın, gerekçeyi okuyun; **Onayla ve sil** (pencere açılır) ya da isterseniz not yazıp **İsteği reddet**. İstek olmadan da her duyuruyu **Sil** ile silebilirsiniz.
+- **Kayıt yanıtı gelmiş bir etkinlik silinmez, iptal edilir.** Duyuru sitede görünmez ve "İptal edildi" olarak işaretlenir, kayıt formu kapanır, yanıtlar saklama süresi sonunda kendiliğinden silinir. Pencerede düğme bu durumda **Etkinliği iptal et** yazar.
+
+Silme, iptal ve istekler işlem kaydına yazılır.
 
 ### Onaylamak (Yönetim Kurulu)
 

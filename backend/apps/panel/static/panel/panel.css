@@ -889,3 +889,25 @@ fieldset.alan-grubu legend {
 .sabit-tablo {
   table-layout: fixed;
 }
+
+/* ---------- Onay penceresi (silme, K-32) ---------- */
+
+.pencere {
+  max-width: 480px;
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--text);
+}
+.pencere::backdrop {
+  background: color-mix(in srgb, var(--navy-3) 55%, transparent);
+}
+.pencere h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+.pencere p {
+  margin: 0 0 20px;
+}

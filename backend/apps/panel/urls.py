@@ -22,6 +22,17 @@ urlpatterns = [
     path("duyurular/<int:pk>/geri-cek/", duyurular.geri_cek, name="duyuru_geri_cek"),
     path("duyurular/<int:pk>/yayindan-kaldir/", duyurular.yayindan_kaldir, name="duyuru_yayindan_kaldir"),
     path("duyurular/<int:pk>/sil/", duyurular.sil, name="duyuru_sil"),
+    path("duyurular/<int:pk>/silme-istegi/", duyurular.silme_istegi, name="duyuru_silme_istegi"),
+    path(
+        "duyurular/<int:pk>/silme-istegi/<int:istek_pk>/onayla/",
+        duyurular.silme_istegini_onayla,
+        name="duyuru_silme_onayla",
+    ),
+    path(
+        "duyurular/<int:pk>/silme-istegi/<int:istek_pk>/reddet/",
+        duyurular.silme_istegini_reddet,
+        name="duyuru_silme_reddet",
+    ),
     path("ekip/", ekip.ana, name="ekip"),
     path("ekip/onizleme/", ekip.onizleme, name="ekip_onizleme"),
     path("ekip/donem/yeni/", ekip.donem_yeni, name="ekip_donem_yeni"),

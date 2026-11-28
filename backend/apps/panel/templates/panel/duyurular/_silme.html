@@ -1,0 +1,20 @@
+{% load static %}{% comment %}
+Silme (K-32). Başkan / Başkan Yrd. siler veya isteği onaylar; diğerleri istek gönderir. Sil düğmesi
+önce onay penceresini açar (silme.js). JavaScript kapalıysa bağlantı ayrı onay sayfasına gider.
+{% endcomment %}
+{% if silebilir and not bekleyen_silme %}<a class="dugme dugme-ikincil" href="{% url 'panel:duyuru_sil' duyuru.pk %}" data-silme-ac>Sil</a>{% endif %}
+{% if silme_istegi_gonderebilir %}<a class="dugme dugme-ikincil" href="{% url 'panel:duyuru_silme_istegi' duyuru.pk %}">Silme isteği gönder</a>{% endif %}
+{% if silebilir %}
+<dialog class="pencere" data-silme-penceresi aria-labelledby="silme-penceresi-baslik">
+  <form method="post" action="{{ silme_adresi }}">
+    {% csrf_token %}
+    <h2 id="silme-penceresi-baslik">“{{ duyuru.baslik }}” silinsin mi?</h2>
+    <p>{% include "panel/duyurular/_silme_metni.html" %}</p>
+    <div class="dugmeler">
+      <button type="submit">{% if yanit_alinmis %}Etkinliği iptal et{% else %}Evet, sil{% endif %}</button>
+      <button type="button" class="dugme-ikincil" data-silme-kapat>Vazgeç</button>
+    </div>
+  </form>
+</dialog>
+<script src="{% static 'panel/silme.js' %}" defer></script>
+{% endif %}

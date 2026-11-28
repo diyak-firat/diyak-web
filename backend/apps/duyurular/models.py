@@ -29,6 +29,7 @@ class Durum(models.TextChoices):
     ONAY_BEKLIYOR = "onay_bekliyor", "Onay bekliyor"
     YAYINDA = "yayinda", "Yayında"
     KALDIRILDI = "kaldirildi", "Yayından kaldırıldı"
+    IPTAL = "iptal", "İptal edildi"
 
 
 class Duyuru(models.Model):
@@ -96,3 +97,37 @@ class Duyuru(models.Model):
         self.durum = Durum.YAYINDA
         if self.yayin_tarihi is None:
             self.yayin_tarihi = simdi
+
+
+class SilmeIstegiDurumu(models.TextChoices):
+    BEKLIYOR = "bekliyor", "Bekliyor"
+    ONAYLANDI = "onaylandi", "Onaylandı"
+    REDDEDILDI = "reddedildi", "Reddedildi"
+
+
+class SilmeIstegi(models.Model):
+    """Editörün silme isteği; Başkan veya Başkan Yardımcısı onaylar (K-32).
+
+    Duyuru silinince istek de silinir; kim istedi, kim onayladı işlem kaydında kalır.
+    """
+
+    duyuru = models.ForeignKey(Duyuru, on_delete=models.CASCADE, related_name="silme_istekleri")
+    isteyen = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    gerekce = models.TextField("gerekçe", max_length=1000)
+    durum = models.CharField(max_length=20, choices=SilmeIstegiDurumu.choices, default=SilmeIstegiDurumu.BEKLIYOR)
+    karar_veren = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    karar_notu = models.TextField("karar notu", blank=True)
+    olusturma = models.DateTimeField(auto_now_add=True)
+    karar_tarihi = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "silme isteği"
+        verbose_name_plural = "silme istekleri"
+        ordering = ["olusturma"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["duyuru"], condition=models.Q(durum="bekliyor"), name="duyuru_tek_bekleyen_silme_istegi"
+            )
+        ]

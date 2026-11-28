@@ -5,17 +5,23 @@ burada yalnızca çağrılır. Onay işlemleri yalnızca POST ile yapılır (CSR
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.accounts import yetki
 from apps.duyurular import servisler
-from apps.duyurular.models import Durum, Duyuru, Etiket
+from apps.duyurular.models import Durum, Duyuru, Etiket, SilmeIstegi
 from apps.onay import akis
 
 from .erisim import panel_gerekli
-from .eposta import duzeltme_epostasi_gonder, onay_epostasi_gonder
-from .forms import DuyuruFormu, DuzeltmeFormu
+from .eposta import (
+    duzeltme_epostasi_gonder,
+    onay_epostasi_gonder,
+    silme_istegi_epostasi_gonder,
+    silme_karari_epostasi_gonder,
+)
+from .forms import DuyuruFormu, DuzeltmeFormu, SilmeIstegiFormu
 
 goruntuleyen = panel_gerekli(yetki.icerigi_gorebilir_mi)
 hazirlayan = panel_gerekli(yetki.icerik_hazirlayabilir_mi)
@@ -124,6 +130,7 @@ def _duzenleme_baglami(request, form, duyuru):
         "duyuru": duyuru,
         "yk": yetki.onaylayabilir_mi(request.user),
         "simdi": timezone.now(),
+        **(_silme_baglami(request, duyuru) if duyuru else {}),
     }
 
 
@@ -148,6 +155,7 @@ def detay(request, pk: int):
             "geri_cekebilir": duyuru.durum == Durum.ONAY_BEKLIYOR
             and (yetki.onaylayabilir_mi(k) or (duyuru.olusturan_id == k.pk and yetki.icerik_hazirlayabilir_mi(k))),
             "duzeltme_formu": DuzeltmeFormu(),
+            **_silme_baglami(request, duyuru),
         },
     )
 
@@ -231,24 +239,92 @@ def yayindan_kaldir(request, pk: int):
     )
 
 
+def _silme_baglami(request, duyuru: Duyuru) -> dict:
+    """Silme düğmeleri ve onay penceresi için (K-32)."""
+    k = request.user
+    istek = servisler.bekleyen_silme_istegi(duyuru)
+    karar = istek is not None and yetki.baskan_veya_yardimcisi_mi(k)
+    return {
+        # Bekleyen istek varsa silme onun onayıyla yapılır; isteyen kişiye e-posta gider.
+        "silme_adresi": reverse("panel:duyuru_silme_onayla", args=[duyuru.pk, istek.pk]) if karar
+        else reverse("panel:duyuru_sil", args=[duyuru.pk]),
+        "silebilir": servisler.dogrudan_silebilir_mi(k, duyuru),
+        "silme_istegi_gonderebilir": servisler.silme_istegi_gonderebilir_mi(k, duyuru),
+        "bekleyen_silme": istek,
+        "silme_karari_verebilir": karar,
+        "yanit_alinmis": servisler.yanit_alinmis_mi(duyuru),
+        "form_sayisi": servisler._formlar(duyuru).count(),
+    }
+
+
+def _silme_sonucu(request, sonuc: str):
+    if sonuc == "iptal":
+        messages.success(
+            request,
+            "Kayıt yanıtı olduğu için etkinlik silinmedi, iptal edildi: sitede görünmez, formlar kapandı, "
+            "yanıtlar saklama süresince kalır.",
+        )
+    else:
+        messages.success(request, "Silindi.")
+
+
 @hazirlayan
 def sil(request, pk: int):
-    duyuru = get_object_or_404(Duyuru, pk=pk)
-    if not (duyuru.durum == Durum.TASLAK and duyuru.yayin_tarihi is None):
-        raise PermissionDenied
-    if not (duyuru.olusturan_id == request.user.pk or yetki.onaylayabilir_mi(request.user)):
+    duyuru = get_object_or_404(Duyuru.objects.select_related("etkinlik"), pk=pk)
+    if not servisler.dogrudan_silebilir_mi(request.user, duyuru):
         raise PermissionDenied
     if request.method == "POST":
-        servisler.sil(request.user, duyuru)
-        messages.success(request, "Taslak silindi.")
-        return redirect("panel:duyurular")
+        sonuc = servisler.sil(request.user, duyuru)
+        _silme_sonucu(request, sonuc)
+        return redirect("panel:duyuru", pk=pk) if sonuc == "iptal" else redirect("panel:duyurular")
+    # JavaScript kapalıysa onay penceresi yerine bu sayfa açılır.
     return render(
         request,
-        "panel/duyurular/onay_adimi.html",
-        {
-            "duyuru": duyuru,
-            "baslik": "Taslağı sil",
-            "metin": "Taslak kalıcı olarak silinecek. Bu işlem geri alınamaz.",
-            "dugme": "Taslağı sil",
-        },
+        "panel/duyurular/silme_onayi.html",
+        {"duyuru": duyuru, **_silme_baglami(request, duyuru)},
     )
+
+
+@hazirlayan
+def silme_istegi(request, pk: int):
+    duyuru = get_object_or_404(Duyuru, pk=pk)
+    if not servisler.silme_istegi_gonderebilir_mi(request.user, duyuru):
+        raise PermissionDenied
+    form = SilmeIstegiFormu(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        istek = servisler.silme_istegi_gonder(request.user, duyuru, form.cleaned_data["gerekce"])
+        silme_istegi_epostasi_gonder(istek)
+        messages.success(request, "Silme isteği Başkan ve Başkan Yardımcısı'na gönderildi.")
+        return redirect("panel:duyuru", pk=pk)
+    return render(request, "panel/duyurular/silme_istegi.html", {"duyuru": duyuru, "form": form})
+
+
+baskan_yardimcisi = panel_gerekli(yetki.baskan_veya_yardimcisi_mi)
+
+
+@require_POST
+@baskan_yardimcisi
+def silme_istegini_onayla(request, pk: int, istek_pk: int):
+    istek = get_object_or_404(SilmeIstegi, pk=istek_pk, duyuru_id=pk)
+    isteyen, baslik = istek.isteyen, istek.duyuru.baslik
+    try:
+        sonuc = servisler.silme_istegini_onayla(request.user, istek)
+    except ValidationError as hata:
+        _hata_mesaji(request, hata)
+        return redirect("panel:duyuru", pk=pk)
+    silme_karari_epostasi_gonder(isteyen, baslik, onaylandi=True)
+    _silme_sonucu(request, sonuc)
+    return redirect("panel:duyuru", pk=pk) if sonuc == "iptal" else redirect("panel:duyurular")
+
+
+@require_POST
+@baskan_yardimcisi
+def silme_istegini_reddet(request, pk: int, istek_pk: int):
+    istek = get_object_or_404(SilmeIstegi, pk=istek_pk, duyuru_id=pk)
+    try:
+        istek = servisler.silme_istegini_reddet(request.user, istek, request.POST.get("not", ""))
+        silme_karari_epostasi_gonder(istek.isteyen, istek.duyuru.baslik, onaylandi=False)
+        messages.success(request, "Silme isteği reddedildi; isteyen kişiye bildirildi.")
+    except ValidationError as hata:
+        _hata_mesaji(request, hata)
+    return redirect("panel:duyuru", pk=pk)

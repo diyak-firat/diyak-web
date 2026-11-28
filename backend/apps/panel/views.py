@@ -175,6 +175,14 @@ def ana(request):
         if onaylayabilir_mi(k)
         else None
     )
+    from apps.accounts.yetki import baskan_veya_yardimcisi_mi
+    from apps.duyurular.models import SilmeIstegi, SilmeIstegiDurumu
+
+    silme_istekleri = (
+        SilmeIstegi.objects.filter(durum=SilmeIstegiDurumu.BEKLIYOR).select_related("duyuru", "isteyen")
+        if baskan_veya_yardimcisi_mi(k)
+        else None
+    )
     taslaklarim = (
         Duyuru.objects.filter(olusturan=k, durum__in=[Durum.TASLAK, Durum.ONAY_BEKLIYOR]).order_by("-guncelleme")
         if icerik_hazirlayabilir_mi(k)
@@ -183,5 +191,11 @@ def ana(request):
     return render(
         request,
         "panel/ana.html",
-        {"rollerim": rollerim, "onay_bekleyenler": onay_bekleyenler, "ekip_bekleyen": ekip_bekleyen, "taslaklarim": taslaklarim},
+        {
+            "rollerim": rollerim,
+            "onay_bekleyenler": onay_bekleyenler,
+            "ekip_bekleyen": ekip_bekleyen,
+            "silme_istekleri": silme_istekleri,
+            "taslaklarim": taslaklarim,
+        },
     )
