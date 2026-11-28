@@ -69,8 +69,20 @@ class FormDurumu(models.TextChoices):
 
 
 class KayitUsulu(models.TextChoices):
-    ILK_GELEN = "ilk_gelen", "İlk gelen (kontenjan dolunca yedek liste)"
+    """Formun türü (K-35). Alan adı tarihsel olarak ``kayit_usulu``; ekranda "Form türü"."""
+
+    ILK_GELEN = "ilk_gelen", "Kayıt (ilk gelen; kontenjan dolunca yedek liste)"
     BASVURU = "basvuru", "Başvuru (kapanıştan sonra seçim)"
+    ANKET = "anket", "Anket / geri bildirim"
+
+
+# Son düğmenin yazısı ve gönderimden sonraki varsayılan mesaj türe göre sabittir (K-35).
+DUGME_YAZISI = {KayitUsulu.ILK_GELEN: "Kayıt ol", KayitUsulu.BASVURU: "Başvur", KayitUsulu.ANKET: "Gönder"}
+VARSAYILAN_TESEKKUR = {
+    KayitUsulu.ILK_GELEN: "Kaydınız alındı.",
+    KayitUsulu.BASVURU: "Başvurunuz alındı.",
+    KayitUsulu.ANKET: "Yanıtınız için teşekkürler.",
+}
 
 
 class Form(models.Model):
@@ -85,7 +97,7 @@ class Form(models.Model):
     acilis = models.DateTimeField("açılış", null=True, blank=True, help_text="Boşsa onaylanınca açılır.")
     kapanis = models.DateTimeField("kapanış", null=True, blank=True)
     kontenjan = models.PositiveIntegerField("kontenjan", null=True, blank=True, validators=[MinValueValidator(1)])
-    kayit_usulu = models.CharField("kayıt usulü", max_length=20, choices=KayitUsulu.choices, default=KayitUsulu.ILK_GELEN)
+    kayit_usulu = models.CharField("form türü", max_length=20, choices=KayitUsulu.choices, default=KayitUsulu.ILK_GELEN)
     kapak_gorseli = models.FileField("kapak görseli", upload_to="formlar/kapak/", blank=True)
     alanlar = models.JSONField("alanlar", default=sema.varsayilan_tanim)
     tekil_alan = models.CharField("tekil alan", max_length=20, blank=True, default=sema.VARSAYILAN_TEKIL_ALAN)
@@ -105,8 +117,10 @@ class Form(models.Model):
         "kayıt sonrası bağlantı", max_length=500, blank=True,
         help_text="İsteğe bağlı, ör. WhatsApp grubu. Yalnızca formu gönderen kişiye gösterilir.",
     )
-    acik_riza_gerekli = models.BooleanField("açık rıza gerekli", default=False)
-    acik_riza_metni = models.TextField("açık rıza metni", blank=True)
+    # Açık rıza isteğe bağlıdır: işaretlemeyen de formu gönderebilir; rıza hizmetin ön şartı
+    # yapılamaz (K-35). Kutunun yanındaki cümleyi editör yazar.
+    acik_riza_gerekli = models.BooleanField("açık rıza sor", default=False)
+    acik_riza_metni = models.TextField("açık rıza cümlesi", blank=True)
     saklama_gun = models.PositiveIntegerField(
         "saklama süresi (gün)", validators=[MinValueValidator(1)],
         help_text="Aydınlatma metnindeki süreden uzun olamaz.",
@@ -151,6 +165,15 @@ class Form(models.Model):
         """Hangi yoldan kaydedilirse kaydedilsin uyulması gereken kurallar (§7)."""
         self.alanlar = sema.tanim_dogrula(self.alanlar)
         sema.tekil_alan_dogrula(self.alanlar, self.tekil_alan)
+        if self.kayit_usulu == KayitUsulu.ANKET:
+            self.kontenjan = None  # ankette kontenjan ve yedek liste yok
+        if self.pk:
+            ek_kimlikleri = set(self.ekler.values_list("pk", flat=True))
+        else:
+            ek_kimlikleri = set()
+        for alan in self.alanlar["alanlar"]:
+            if "ek" in alan and alan["ek"] not in ek_kimlikleri:
+                raise ValidationError(f"“{alan['etiket']}” sorusunun bağlı belgesi bu formun PDF eklerinde yok.")
         if self.tesekkur_baglantisi and not self.tesekkur_baglantisi.startswith("https://"):
             raise ValidationError({"tesekkur_baglantisi": "Bağlantı https:// ile başlamalı."})
         self.tesekkur_mesaji = " ".join((self.tesekkur_mesaji or "").split())
@@ -196,6 +219,14 @@ class Form(models.Model):
         )
 
     @property
+    def dugme_yazisi(self) -> str:
+        return DUGME_YAZISI.get(self.kayit_usulu, "Gönder")
+
+    @property
+    def tesekkur(self) -> str:
+        return self.tesekkur_mesaji or VARSAYILAN_TESEKKUR.get(self.kayit_usulu, "Yanıtınız alındı.")
+
+    @property
     def kayit_adresi(self) -> str:
         return settings.KAYIT_ADRESI + f"/kayit/{self.slug}/"
 
@@ -211,7 +242,7 @@ class Form(models.Model):
         elif self.kapanis <= timezone.now():
             eksik.append("Kapanış tarihi geçmiş.")
         if self.acik_riza_gerekli and not self.acik_riza_metni.strip():
-            eksik.append("Açık rıza istenecekse açık rıza metni yazılmalı.")
+            eksik.append("Açık rıza sorulacaksa kutunun yanındaki cümle yazılmalı.")
         if self.pk is None or not self.sahipler.exists():
             eksik.append("Formun en az bir sahibi olmalı.")
         return eksik

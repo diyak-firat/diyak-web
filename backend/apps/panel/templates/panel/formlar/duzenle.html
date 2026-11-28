@@ -48,15 +48,13 @@
       </fieldset>
 
       <fieldset class="kume">
-        <legend>Kayıt</legend>
+        <legend>Tür ve kayıt</legend>
         <div class="alan-cifti">
           {% with a=ayar.acilis %}{% include "panel/_alan.html" %}{% endwith %}
           {% with a=ayar.kapanis %}{% include "panel/_alan.html" %}{% endwith %}
         </div>
-        <div class="alan-cifti">
-          {% with a=ayar.kontenjan %}{% include "panel/_alan.html" %}{% endwith %}
-          {% with a=ayar.kayit_usulu %}{% include "panel/_alan.html" %}{% endwith %}
-        </div>
+        {% with a=ayar.kayit_usulu %}{% include "panel/_alan.html" %}{% endwith %}
+        <div data-kontenjan-alani>{% with a=ayar.kontenjan %}{% include "panel/_alan.html" %}{% endwith %}</div>
         {% with a=ayar.coklu_yanit %}{% include "panel/_onay_alani.html" %}{% endwith %}
         <div class="form-alan">
           <label for="id_tekil_alan">{{ ayar.tekil_alan.label }}</label>
@@ -108,7 +106,7 @@
     {% csrf_token %}<a href="{{ e.dosya.url }}" download>{{ e.ad }}</a>
     <button type="submit" class="metin-dugme">Kaldır</button>
   </form>
-  {% empty %}<p class="bos-durum">Ek yok. Katılım koşulları gibi belgeleri PDF olarak ekleyebilirsiniz; ziyaretçi indirir.</p>
+  {% empty %}<p class="bos-durum">Ek yok. Katılım koşulları gibi belgeleri PDF olarak ekleyebilirsiniz; ziyaretçi indirir. Bir onay kutusu sorusuna bağlarsanız “Kuralları okudum, kabul ediyorum (Kurallar, PDF)” şeklinde görünür.</p>
   {% endfor %}
   <form method="post" action="{% url 'panel:form_ek_ekle' form.pk %}" enctype="multipart/form-data" class="ust-bosluk">
     {% csrf_token %}

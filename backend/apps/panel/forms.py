@@ -324,7 +324,11 @@ class FormAyarFormu(forms.Form):
     acilis = forms.DateTimeField(label="Açılış", required=False, help_text="Boşsa onaylanınca açılır.", **_TARIH_SAAT)
     kapanis = forms.DateTimeField(label="Kapanış", required=False, **_TARIH_SAAT)
     kontenjan = forms.IntegerField(label="Kontenjan", required=False, min_value=1, help_text="Boşsa sınırsız.")
-    kayit_usulu = forms.ChoiceField(label="Kayıt usulü")
+    kayit_usulu = forms.ChoiceField(
+        label="Form türü",
+        help_text="Son düğme türe göre “Kayıt ol”, “Başvur” veya “Gönder” olur. Anket sitede “Kayıt ol” düğmesi "
+        "çıkarmaz ve kontenjan almaz; etkinlik sonrası memnuniyet formu için Anket seçin.",
+    )
     coklu_yanit = forms.BooleanField(
         label="Aynı kişiden birden çok yanıt kabul et", required=False,
         help_text="Yanlış dolduran kişi yeniden gönderebilir; kontenjanda en son yanıtı sayılır.",
@@ -338,9 +342,14 @@ class FormAyarFormu(forms.Form):
         label="Saklama süresi (gün)", min_value=1, required=False,
         help_text="Boşsa aydınlatma metnindeki süre (3650 gün = 10 yıl). Daha uzun olamaz.",
     )
-    acik_riza_gerekli = forms.BooleanField(label="Açık rıza iste", required=False)
+    acik_riza_gerekli = forms.BooleanField(
+        label="Açık rıza sor", required=False,
+        help_text="Aydınlatma metninin kapsamadığı bir izin için (ör. fotoğraf paylaşımı). Kutu isteğe bağlıdır; "
+        "işaretlemeyen de formu gönderebilir, yanıtlarda kimin izin verdiği görünür.",
+    )
     acik_riza_metni = forms.CharField(
-        label="Açık rıza metni", required=False, max_length=2000, widget=forms.Textarea(attrs={"rows": 3})
+        label="Açık rıza cümlesi", required=False, max_length=500, widget=forms.Textarea(attrs={"rows": 2}),
+        help_text="ör. “Etkinlikte çekilen ve beni gösteren fotoğrafların topluluğun sosyal medya hesaplarında paylaşılmasına izin veriyorum.”",
     )
     tesekkur_mesaji = forms.CharField(
         label="Kayıt sonrası mesaj", max_length=300, required=False,
@@ -383,7 +392,7 @@ class FormAyarFormu(forms.Form):
     def clean(self):
         temiz = super().clean()
         if temiz.get("acik_riza_gerekli") and not (temiz.get("acik_riza_metni") or "").strip():
-            self.add_error("acik_riza_metni", "Açık rıza istenecekse metnini yazın.")
+            self.add_error("acik_riza_metni", "Açık rıza sorulacaksa kutunun yanındaki cümleyi yazın.")
         return temiz
 
     def ayarlar(self) -> dict:

@@ -192,7 +192,8 @@ formlar.Form
   durum             taslak | onay_bekliyor | acik | kapali | arsiv
   acilis, kapanis   tarih-saat
   kontenjan         int, boşsa sınırsız
-  kayit_usulu       ilk_gelen | basvuru (K-30)
+  kayit_usulu       form türü: ilk_gelen (Kayıt) | basvuru (Başvuru) | anket (Anket / geri bildirim) (K-30, K-35)
+                    son düğme türe göre sabittir: Kayıt ol / Başvur / Gönder; ankette kontenjan yoktur
   kapak_gorseli     isteğe bağlı (editör yükler)
   ekler             → FormEki (PDF), isteğe bağlı
   alanlar           JSON (§7 şeması), sayı sınırı yok
@@ -201,7 +202,7 @@ formlar.Form
   aydinlatma_metni  → AydinlatmaMetni (zorunlu)
   tesekkur_mesaji   kayıt sonrası mesaj (ör. "Üyelik kaydınızı yaptınız!"), düz metin ≤ 300
   tesekkur_baglantisi  kayıt sonrası bağlantı (ör. WhatsApp grubu), https, isteğe bağlı (K-34)
-  acik_riza_gerekli bool + acik_riza_metni
+  acik_riza_gerekli bool ("açık rıza sor") + acik_riza_metni (kutunun yanındaki cümle)
   saklama_gun       int, zorunlu; varsayılan aydınlatma metnindeki süre (K-29), metindekinden uzun olamaz
   silinme_tarihi    hesaplanır: etkinlik bitişi (yoksa kapanış) + saklama_gun
   sahipler          → Kullanici (çoka çok)
@@ -213,7 +214,7 @@ formlar.Yanit
   tekil_deger       tekil_alan seçildiyse onun normalize edilmiş değeri
   tekil_kilit       form tek yanıt kabul ediyorsa tekil_deger'in kopyası; (form, tekil_kilit) benzersiz
   aydinlatma_surumu → AydinlatmaMetni (zorunlu)
-  acik_riza         bool (gerekliyse true olmalı)
+  acik_riza         bool (form açık rıza soruyorsa kişinin işaretleyip işaretlemediği; isteğe bağlı, K-35)
   gonderim          tarih-saat
   durum             basvurdu | kabul | yedek | ret (K-30)
   katilim           bilinmiyor | katildi | katilmadi (etkinlikten sonra form sahibi veya Yönetim Kurulu işaretler)
@@ -259,8 +260,8 @@ IP adresi **saklanmaz**. Spam sınırlaması için gereken sayaçlar Redis'te k�
 
 | Alan | Kural |
 | --- | --- |
-| Aydınlatma metnini okudum ve anladım | **Her zaman zorunlu.** Formun sonunda, aydınlatma metni bağlantısıyla birlikte. Kaldırılamaz, isteğe bağlı yapılamaz |
-| Açık rıza | Yalnızca form ayarında "açık rıza gerekli" seçilirse görünür ve o zaman zorunludur |
+| Aydınlatma metnini okudum ve anladım | **Her zaman zorunlu.** Formun sonunda; metnin tamamı ve resmî kaynağının bağlantısıyla birlikte. Kaldırılamaz, isteğe bağlı yapılamaz |
+| Açık rıza | Yalnızca form ayarında "açık rıza sor" seçilirse görünür. Kutunun yanındaki cümleyi editör yazar (ör. fotoğraf paylaşım izni). **İsteğe bağlıdır:** rıza hizmetin ön şartı yapılamaz; işaretlemeyen de formu gönderir, sonuç yanıtta saklanır (K-35) |
 
 ### Alan türleri
 
@@ -274,7 +275,7 @@ IP adresi **saklanmaz**. Spam sınırlaması için gereken sayaçlar Redis'te k�
 | `coklu_secim` | 2–50 seçenek, isteğe bağlı en fazla seçim sayısı |
 | `tarih` | `kip`: `tarih` veya `tarih_saat`; isteğe bağlı en erken ve en geç değer |
 | `olcek` | Tam sayı; başı ve sonu editör belirler (`en_az` 0–1, `en_cok` 2–10); isteğe bağlı iki uç etiketi (≤ 50) |
-| `onay` | Tek onay kutusu |
+| `onay` | Tek onay kutusu. İsteğe bağlı `ek`: formun PDF eklerinden biri; formda "etiket (belge adı, PDF)" olarak görünür, ör. "Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)". Soruya bağlı PDF, sorudan ayrılmadan silinemez (K-35) |
 
 Her alanın `id` (otomatik, değişmez), `tur`, `etiket` (≤ 200), `aciklama` (isteğe bağlı, ≤ 500), `zorunlu` ve isteğe bağlı `gorsel` (soru görseli) bilgisi vardır. **Alan sayısında sınır yoktur.** Tekil alan zorunlu bir `eposta` veya `kisa_metin` alanı olmalıdır.
 
@@ -353,9 +354,10 @@ Editör: form taslağı ──▶ onaya gönder ──▶ Yönetim Kurulu: kontr
 
 - **Aynı kişinin yeni yanıtı (K-33):** Form ayarı "aynı kişiden birden çok yanıt kabul et" varsayılan olarak açıktır; yanlış dolduran kişi formu yeniden gönderebilir ve onay sayfasında "başka bir yanıt gönder" bağlantısı bulunur. Aynı kişi tekil alanla (varsayılan: e-posta) tanınır; yanıt tablosunda yanıtları birlikte görünür ve **kontenjanda tek kişi sayılır, en son yanıtı geçerlidir**. Ayar kapatılırsa aynı değerle ikinci gönderim engellenir: "Bu e-postayla zaten kayıt olunmuş". Yanıt geldikten sonra bu ayar ve tekil alan değiştirilemez.
 - Kontenjan ve kapanış kontrolü gönderim anında veritabanı kilidiyle yapılır, son yerde yarış durumu olmaz.
-- **Kayıt usulü (K-30), form ayarında seçilir:**
+- **Form türü (K-30, K-35), form ayarında seçilir:**
   - **İlk gelen:** kontenjan dolana kadar gelen kayıtlar `kabul` olur. Kontenjan dolunca form kapanmaz; yeni kayıtlar `yedek` olur ve kişiye "yedek listedesiniz" denir. Form sahibi yedekten kabule alabilir.
   - **Başvuru:** kontenjandan bağımsız başvuru alınır (`basvurdu`). Kapanıştan sonra form sahibi veya Yönetim Kurulu her başvuruyu `kabul`, `yedek` veya `ret` olarak işaretler; seçimde önceki katılmama notu (§8 Katılım) görünür. Formda e-posta alanı varsa sonuç e-postası gönderilebilir.
+  - **Anket / geri bildirim:** kontenjan, yedek liste ve seçim yoktur; son düğme "Gönder" olur. Etkinliğe bağlansa bile sitede duyurunun altında düğme çıkarmaz (ör. etkinlik sonrası memnuniyet anketi).
 - Formda e-posta alanı varsa katılımcıya kısa bir onay e-postası gider (etkinlik adı, tarih, yer, kaydı iptal etmek için iletişim adresi).
 
 **Ziyaretçinin forma ulaşması (K-34):**

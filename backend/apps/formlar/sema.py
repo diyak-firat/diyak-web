@@ -63,7 +63,7 @@ TURE_OZGU_ANAHTARLAR = {
     Tur.COKLU_SECIM: {"secenekler", "diger", "en_fazla"},
     Tur.TARIH: {"kip", "en_erken", "en_gec"},
     Tur.OLCEK: {"en_az", "en_cok", "etiket_en_az", "etiket_en_cok"},
-    Tur.ONAY: set(),
+    Tur.ONAY: {"ek"},
 }
 
 ID_DESENI = re.compile(r"^[a-z][a-z0-9_]{0,19}$")
@@ -207,6 +207,14 @@ def _alan_dogrula(alan, sira: int, hatalar: list) -> dict | None:
                 yerel.append(f"en fazla seçim sayısı 1 ile {toplam} arasında olmalı.")
             else:
                 temiz["en_fazla"] = en_fazla
+
+    if tur == Tur.ONAY and (ek := alan.get("ek")) is not None:
+        # Formun PDF eklerinden birinin kimliği: "Kuralları okudum, kabul ediyorum (Kurallar, PDF)".
+        # Ekin bu forma ait olduğu Form.dogrula'da denetlenir.
+        if not _tam_sayi(ek) or ek < 1:
+            yerel.append("bağlı belge geçersiz.")
+        else:
+            temiz["ek"] = ek
 
     if tur == Tur.TARIH:
         kip = alan.get("kip")

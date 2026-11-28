@@ -254,7 +254,7 @@ Form Ad, Soyad, E-posta, Bölüm ve Sınıf sorularıyla hazır açılır; hepsi
   - tek seçim, açılır liste, çoklu seçim (seçenekleri her satıra bir tane yazın; isterseniz sona "Diğer: ___" eklenir)
   - tarih veya tarih-saat
   - ölçek (başı 0 veya 1, sonu 2–10; uçlara "Hiç" / "Çok" gibi etiket yazılabilir)
-  - onay kutusu
+  - onay kutusu (isterseniz forma eklediğiniz bir PDF'i bağlayın; formda "Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)" görünür)
 - **Sıra:** her sorunun üstündeki **Yukarı** / **Aşağı** düğmeleriyle. **Sil** soruyu kaldırır.
 - **Görsel:** her soruya bir görsel eklenebilir (JPEG, PNG, WebP; konum gibi gizli bilgiler silinir).
 - Soru ve seçeneklere HTML veya bağlantı yazılamaz.
@@ -264,15 +264,18 @@ Sağdaki **Önizleme** siz yazdıkça formun ziyaretçiye nasıl görüneceğini
 
 ### Ayarlar
 
-- **Kontenjan** ve **Kayıt usulü:**
-  - *İlk gelen:* kontenjan dolunca yeni kayıtlar yedek listeye düşer.
-  - *Başvuru:* herkes başvurur, kapanıştan sonra seçim yapılır. Seçimli programlar (kamp, hackathon) için bunu seçin; ayrı bir form türü yoktur.
+- **Form türü** (son düğmenin yazısını da belirler):
+  - *Kayıt:* son düğme **Kayıt ol**. Kontenjan dolunca yeni kayıtlar yedek listeye düşer. Etkinlik kaydı ve üyelik kaydı için.
+  - *Başvuru:* son düğme **Başvur**. Herkes başvurur, kapanıştan sonra seçim yapılır. Seçimli programlar (kamp, hackathon) için.
+  - *Anket / geri bildirim:* son düğme **Gönder**. Kontenjan yoktur; etkinliğe bağlasanız bile sitede duyurunun altında düğme çıkmaz. Etkinlik sonrası memnuniyet formu için bunu seçin.
+- **Kontenjan:** Kayıt ve Başvuru türünde; boşsa sınırsız.
 - **Aynı kişiden birden çok yanıt kabul et** (açık gelir): yanlış dolduran kişi yeniden gönderebilir; kontenjanda kişi tek sayılır, en son yanıtı geçerlidir. Üyelik kaydı gibi bir kez doldurulacak formlarda kapatın.
 - **Aynı kişiyi tanıyan alan:** genellikle E-posta; üyelik kaydında öğrenci numarası sorusu daha iyidir.
 - **Kayıt sonrası mesaj ve bağlantı:** gönderimden sonra görünür, ör. "Üyelik kaydınızı yaptınız!" ve WhatsApp grubunun bağlantısı. Bağlantının yanında kopyalama simgesi olur. Form tek yanıt alıyorsa kişi formu yeniden açtığında da bu mesajı ve bağlantıyı görür.
-- **Aydınlatma metni, saklama süresi** (boşsa 10 yıl), **açık rıza** (gerekiyorsa metni yazılır).
+- **Aydınlatma metni** ve **saklama süresi** (boşsa 10 yıl). Formun sonundaki "Aydınlatma metnini okudum ve anladım" kutusu zorunludur; ziyaretçi metnin tamamını ve üniversitedeki resmî kaynağını açabilir.
+- **Açık rıza sor:** aydınlatma metninin kapsamadığı bir izin için (ör. fotoğrafların sosyal medyada paylaşılması). Kutunun yanındaki cümleyi siz yazarsınız. Kutu **isteğe bağlıdır**: işaretlemeyen kişi de formu gönderebilir; kimin izin verdiği yanıtlarda görünür. Rıza, katılımın şartı yapılamaz.
 - **Form sahipleri:** yanıtları görecek ve formu erken kapatabilecek kişiler. Siz hazır seçili gelirsiniz.
-- **Kapak görseli** ve **PDF ekleri** (ör. katılım koşulları; yalnızca düz PDF, en fazla 10 MB, en fazla 5 ek). Ziyaretçi PDF'i indirir.
+- **Kapak görseli** ve **PDF ekleri** (ör. katılım koşulları; yalnızca düz PDF, en fazla 10 MB, en fazla 5 ek). PDF'ler form kaydedildikten sonra sayfanın altındaki **PDF ekleri** bölümünden eklenir. Bir onay kutusu sorusuna bağlanan PDF o sorunun yanında, bağlanmayanlar formun başında indirme bağlantısı olarak görünür.
 
 **Kaydet** taslak olarak saklar; **Onaya gönder** Yönetim Kurulu'na iletir.
 
