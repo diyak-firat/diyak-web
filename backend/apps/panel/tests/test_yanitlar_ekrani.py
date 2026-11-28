@@ -197,6 +197,24 @@ def test_ayni_kisinin_eski_yaniti_isaretlenir(client, tam_giris, sahip, form, me
     assert sayfa.count("eski yanıt</span>") == 1
 
 
+def test_uzun_soru_ve_cevap_inceleme_alani_icin_tam_metinle_gelir(client, tam_giris, sahip, metin):
+    """Başlık ve hücreler ekranda kısaltılır (JS); tam metin sayfada bulunur ve inceleme alanında gösterilir."""
+    uzun_soru = "Bu atölyeye katılmak istemenizin temel nedeni nedir ve sonrasında hangi projelerde kullanacaksınız?"
+    alanlar = {"surum": 1, "alanlar": [
+        {"id": "eposta", "tur": "eposta", "etiket": "E-posta", "zorunlu": True},
+        {"id": "neden", "tur": "uzun_metin", "etiket": uzun_soru, "zorunlu": False},
+    ]}
+    form = form_yap(metin, sahip, alanlar=alanlar)
+    uzun_cevap = "Türkçe metin sınıflandırma üzerine bir bitirme projesi yapıyorum. " * 5
+    Yanit.objects.create(form=form, cevaplar={"eposta": "a@ornek.org", "neden": uzun_cevap}, tekil_deger="a@ornek.org", aydinlatma_surumu=metin)
+    tam_giris(sahip)
+    sayfa = client.get(reverse("panel:form_yanitlar", args=[form.pk])).content.decode()
+    assert "data-inceleme" in sayfa and 'data-yanit-tablosu' in sayfa and "yanit_inceleme.js" in sayfa
+    assert f'data-incele-soru="1" title="{uzun_soru}">{uzun_soru}</button>' in sayfa
+    assert uzun_cevap.strip() in sayfa  # hücrede tam metin; kısaltma yalnızca görünümde
+    assert "{#" not in sayfa
+
+
 def test_arama(client, tam_giris, sahip, form, metin):
     yanit_yap(form, metin, cevaplar={"ad": "Zeynep"}, eposta="z@ornek.org")
     yanit_yap(form, metin, eposta="baska@ornek.org")

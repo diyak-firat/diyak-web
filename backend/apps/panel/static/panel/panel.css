@@ -1319,3 +1319,112 @@ fieldset.kume legend {
   align-items: center;
   margin-top: 16px;
 }
+
+/* Yanıt tablosu: kısaltma ve inceleme alanı (yanit_inceleme.js) */
+.yanit-tablosu th:first-child,
+.yanit-tablosu td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-left: 8px;
+  background: var(--paper);
+  box-shadow: 1px 0 0 var(--line);
+}
+.yanit-tablosu .soru-basligi {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--sans);
+  font-size: 13px;
+}
+.hucre-dugme {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.hucre-dugme:hover {
+  color: var(--navy);
+}
+.kisalt .soru-basligi,
+.kisalt .yanit-hucresi {
+  max-width: 13em;
+  min-width: 8em;
+}
+.kisalt .hucre-dugme,
+.kisalt .yanit-hucresi {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kisalt .yanit-hucresi {
+  cursor: pointer;
+}
+.kisalt .yanit-hucresi:hover {
+  background: var(--tint);
+}
+.secili-hucre {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+}
+th.secili-hucre .hucre-dugme {
+  color: var(--navy);
+}
+.inceleme {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 12px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.inceleme-kutular {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.inceleme-kutu {
+  max-height: 30vh;
+  overflow: auto;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.inceleme-soru {
+  background: var(--tint);
+  border-left: 3px solid var(--navy);
+  font-weight: 500;
+  color: var(--ink);
+}
+.inceleme-cevap {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+}
+.inceleme-satir {
+  float: right;
+  margin-left: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.inceleme-cevap .bos {
+  color: var(--muted);
+  font-style: italic;
+}
+.yanit-tablosu th:nth-child(2),
+.yanit-tablosu td:nth-child(2) {
+  padding-left: 12px;
+}

@@ -34,17 +34,29 @@
 
 {% if yonetebilir and form.etkinlik and etkinlik_gecti %}<p class="ikincil">Etkinlik geçti: her kişi için <strong>Katılım</strong> sütununu işaretleyin. “Katılmadı” işaretli kişilerin yanında sonraki formlarda bilgi notu çıkar.</p>{% endif %}
 
+{% comment %}İnceleme alanı (yanit_inceleme.js): başlığa tıklanınca sorunun tamamı, hücreye tıklanınca soru ve cevap.
+Tablo yana kayarken de görünür kalsın diye sayfanın üstüne yapışır.{% endcomment %}
+<div class="inceleme" data-inceleme hidden>
+  <div class="inceleme-kutular" aria-live="polite">
+    <div class="inceleme-kutu inceleme-soru" data-inceleme-soru></div>
+    <div class="inceleme-kutu inceleme-cevap" data-inceleme-cevap hidden><span class="inceleme-satir" data-inceleme-satir></span><div data-inceleme-metin></div></div>
+  </div>
+  <button type="button" class="simge-dugme" data-inceleme-kapat aria-label="İnceleme alanını kapat" title="Kapat (Esc)">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</div>
+
 <form method="post" id="isaretle-formu" data-kaydedilmemis-uyari>
   {% csrf_token %}
   <div class="tablo-kutu">
-    <table class="yanit-tablosu">
+    <table class="yanit-tablosu" data-yanit-tablosu>
       <thead>
         <tr>
           <th scope="col">No</th>
           <th scope="col">Gönderim</th>
           {% if durum_secenekleri %}<th scope="col">Durum</th>{% endif %}
           {% if form.etkinlik %}<th scope="col">Katılım</th>{% endif %}
-          {% for a in alanlar %}<th scope="col">{{ a.etiket }}</th>{% endfor %}
+          {% for a in alanlar %}<th scope="col" class="soru-basligi"><button type="button" class="hucre-dugme" data-incele-soru="{{ forloop.counter0 }}" title="{{ a.etiket }}">{{ a.etiket }}</button></th>{% endfor %}
           {% if form.acik_riza_gerekli %}<th scope="col">Açık rıza</th>{% endif %}
           {% if silebilir %}<th scope="col"><span class="gorunmez">İşlem</span></th>{% endif %}
         </tr>
@@ -59,7 +71,7 @@
           <td class="tarih">{{ y.gonderim|date:"d.m.Y H:i" }}</td>
           {% if durum_secenekleri %}<td>{% if yonetebilir %}<select name="durum_{{ y.pk }}" aria-label="#{{ y.pk }} durum">{% for d, ad in durum_secenekleri %}<option value="{{ d }}"{% if d == y.durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_durum_display }}{% endif %}</td>{% endif %}
           {% if form.etkinlik %}<td>{% if yonetebilir %}<select name="katilim_{{ y.pk }}" aria-label="#{{ y.pk }} katılım">{% for d, ad in katilim_secenekleri %}<option value="{{ d }}"{% if d == y.katilim %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_katilim_display }}{% endif %}</td>{% endif %}
-          {% for h in s.hucreler %}<td class="yanit-hucresi">{{ h|default:"—" }}</td>{% endfor %}
+          {% for h in s.hucreler %}<td class="yanit-hucresi" data-sutun="{{ forloop.counter0 }}" data-satir="#{{ y.pk }}"{% if h %} title="{{ h|truncatechars:300 }}"{% endif %}>{{ h|default:"—" }}</td>{% endfor %}
           {% if form.acik_riza_gerekli %}<td>{{ y.acik_riza|yesno:"Evet,Hayır" }}</td>{% endif %}
           {% if silebilir %}<td><button type="submit" form="sil-{{ y.pk }}" class="metin-dugme">Sil</button></td>{% endif %}
         </tr>
@@ -89,4 +101,5 @@
 {% endif %}
 <script src="{% static 'panel/onay.js' %}" defer></script>
 <script src="{% static 'panel/kaydedilmemis.js' %}" defer></script>
+<script src="{% static 'panel/yanit_inceleme.js' %}" defer></script>
 {% endblock %}
