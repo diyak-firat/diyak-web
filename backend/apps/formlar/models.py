@@ -97,6 +97,14 @@ class Form(models.Model):
     aydinlatma_metni = models.ForeignKey(
         AydinlatmaMetni, on_delete=models.PROTECT, related_name="formlar", verbose_name="aydınlatma metni"
     )
+    tesekkur_mesaji = models.CharField(
+        "kayıt sonrası mesaj", max_length=300, blank=True,
+        help_text="Gönderimden sonra gösterilir, ör. “Üyelik kaydınızı yaptınız!”. Boşsa “Kaydınız alındı.”",
+    )
+    tesekkur_baglantisi = models.URLField(
+        "kayıt sonrası bağlantı", max_length=500, blank=True,
+        help_text="İsteğe bağlı, ör. WhatsApp grubu. Yalnızca formu gönderen kişiye gösterilir.",
+    )
     acik_riza_gerekli = models.BooleanField("açık rıza gerekli", default=False)
     acik_riza_metni = models.TextField("açık rıza metni", blank=True)
     saklama_gun = models.PositiveIntegerField(
@@ -143,6 +151,11 @@ class Form(models.Model):
         """Hangi yoldan kaydedilirse kaydedilsin uyulması gereken kurallar (§7)."""
         self.alanlar = sema.tanim_dogrula(self.alanlar)
         sema.tekil_alan_dogrula(self.alanlar, self.tekil_alan)
+        if self.tesekkur_baglantisi and not self.tesekkur_baglantisi.startswith("https://"):
+            raise ValidationError({"tesekkur_baglantisi": "Bağlantı https:// ile başlamalı."})
+        self.tesekkur_mesaji = " ".join((self.tesekkur_mesaji or "").split())
+        if sema.HTML_DESENI.search(self.tesekkur_mesaji) or sema.BAGLANTI_DESENI.search(self.tesekkur_mesaji):
+            raise ValidationError({"tesekkur_mesaji": "Mesaj HTML veya bağlantı içeremez; bağlantıyı ayrı alana yazın."})
         if self.saklama_gun is not None and self.aydinlatma_metni_id and self.saklama_gun > self.aydinlatma_metni.saklama_gun:
             raise ValidationError(
                 {"saklama_gun": f"Saklama süresi aydınlatma metnindeki süreden ({self.aydinlatma_metni.saklama_gun} gün) uzun olamaz."}
@@ -173,6 +186,18 @@ class Form(models.Model):
         """Onay e-postasının gideceği alan: tekil alan e-postaysa o, değilse ilk e-posta alanı."""
         eposta_alanlari = [a for a in self.alanlar.get("alanlar", []) if a["tur"] == sema.Tur.EPOSTA]
         return next((a for a in eposta_alanlari if a["id"] == self.tekil_alan), None) or next(iter(eposta_alanlari), None)
+
+    def kayit_sayisi(self) -> int:
+        """Kontenjan için kişi sayısı: aynı kişinin birden çok yanıtı tek sayılır (K-33)."""
+        yanitlar = self.yanitlar.exclude(durum="ret")
+        return (
+            yanitlar.filter(tekil_deger__isnull=False).values("tekil_deger").distinct().count()
+            + yanitlar.filter(tekil_deger__isnull=True).count()
+        )
+
+    @property
+    def kayit_adresi(self) -> str:
+        return settings.KAYIT_ADRESI + f"/kayit/{self.slug}/"
 
     def eksikler(self) -> list[str]:
         """Onaya gönderilmeden ve onaylanmadan önce tamamlanması gerekenler."""

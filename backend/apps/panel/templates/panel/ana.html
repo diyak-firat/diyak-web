@@ -11,6 +11,7 @@
 {% if onay_bekleyenler is not None %}
 <section class="bolum" aria-labelledby="onay-bekleyenler">
   <h2 id="onay-bekleyenler">Onay bekleyenler</h2>
+  {% for f in form_bekleyenler %}<p class="bilgi bolum-ici">Form onay bekliyor: <a href="{% url 'panel:form' f.pk %}">{{ f.baslik }}</a></p>{% endfor %}
   {% for istek in silme_istekleri %}<p class="bilgi bolum-ici">Silme isteği: <a href="{% url 'panel:duyuru' istek.duyuru_id %}">{{ istek.duyuru.baslik }}</a> <span class="ikincil">· {% if istek.isteyen %}{{ istek.isteyen.get_full_name|default:istek.isteyen.email }}{% else %}—{% endif %}, {{ istek.olusturma|date:"d.m.Y H:i" }}</span></p>{% endfor %}
   {% if ekip_bekleyen %}<p class="bilgi bolum-ici">Ekip sayfası değişikliği onay bekliyor: <a href="{% url 'panel:ekip_degisiklik' ekip_bekleyen.pk %}">{{ ekip_bekleyen.ozet }}</a></p>{% endif %}
   {% if onay_bekleyenler %}
@@ -28,7 +29,7 @@
       </tbody>
     </table>
   </div>
-  {% elif not ekip_bekleyen and not silme_istekleri %}
+  {% elif not ekip_bekleyen and not silme_istekleri and not form_bekleyenler %}
   <p class="bos-durum">Onay bekleyen bir şey yok.</p>
   {% endif %}
 </section>

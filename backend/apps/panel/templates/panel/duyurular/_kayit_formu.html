@@ -1,0 +1,11 @@
+{% if kayit_formlari is not None %}
+<section class="bolum" aria-labelledby="kayit-formu">
+  <h2 id="kayit-formu">Kayıt formu</h2>
+  {% for f in kayit_formlari %}
+  <p><a href="{% url 'panel:form' f.pk %}">{{ f.baslik }}</a> {% include "panel/formlar/_durum.html" %} <span class="ikincil tarih">{{ f.yanit_sayisi }}{% if f.kontenjan %} / {{ f.kontenjan }}{% endif %} yanıt</span></p>
+  {% empty %}
+  <p class="bos-durum">Bu etkinliğin kayıt formu yok. Eklerseniz form onaylanıp açılınca sitede duyurunun altında “Kayıt ol” (başvuru usulünde “Başvur”) düğmesi çıkar.</p>
+  {% endfor %}
+  {% if form_ekleyebilir %}<p class="dugmeler"><a class="dugme dugme-ikincil" href="{% url 'panel:form_yeni' %}?duyuru={{ duyuru.pk }}">Kayıt formu ekle</a></p>{% endif %}
+</section>
+{% endif %}

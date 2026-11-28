@@ -91,6 +91,9 @@ LOGIN_REDIRECT_URL = "panel:ana"
 
 # Panelin dışarıdan görünen adresi; e-postalardaki bağlantılar bundan üretilir.
 PANEL_ADRESI = env("PANEL_ADRESI", "http://localhost:8000").rstrip("/")
+# Herkese açık kayıt sayfalarının adresi (sitenin alan adı; panel adresi VPN arkasında olabilir).
+# Paylaşım bağlantısı ve karekod bundan üretilir.
+KAYIT_ADRESI = env("KAYIT_ADRESI", PANEL_ADRESI).rstrip("/")
 
 # 2FA (PANEL.md §9): TOTP, telefon uygulamasıyla. Hatalı kodlarda django-otp bekleme süresi uygular.
 OTP_TOTP_ISSUER = "DİYAK Panel"

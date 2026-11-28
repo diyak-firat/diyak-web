@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import duyurular, ekip, hesabim, islem_kaydi, kullanicilar, views
+from . import duyurular, ekip, formlar, hesabim, islem_kaydi, kullanicilar, views
 
 app_name = "panel"
 
@@ -23,6 +23,19 @@ urlpatterns = [
     path("duyurular/<int:pk>/yayindan-kaldir/", duyurular.yayindan_kaldir, name="duyuru_yayindan_kaldir"),
     path("duyurular/<int:pk>/sil/", duyurular.sil, name="duyuru_sil"),
     path("duyurular/<int:pk>/silme-istegi/", duyurular.silme_istegi, name="duyuru_silme_istegi"),
+    path("formlar/", formlar.liste, name="formlar"),
+    path("formlar/yeni/", formlar.yeni, name="form_yeni"),
+    path("formlar/gorsel/", formlar.gorsel_yukle, name="form_gorsel"),
+    path("formlar/<int:pk>/", formlar.detay, name="form"),
+    path("formlar/<int:pk>/onaya-gonder/", formlar.onaya_gonder, name="form_onaya_gonder"),
+    path("formlar/<int:pk>/onayla/", formlar.onayla, name="form_onayla"),
+    path("formlar/<int:pk>/duzeltme-iste/", formlar.duzeltme_iste, name="form_duzeltme_iste"),
+    path("formlar/<int:pk>/geri-cek/", formlar.geri_cek, name="form_geri_cek"),
+    path("formlar/<int:pk>/kapat/", formlar.kapat, name="form_kapat"),
+    path("formlar/<int:pk>/sil/", formlar.sil, name="form_sil"),
+    path("formlar/<int:pk>/karekod.<str:bicim>", formlar.karekod, name="form_karekod"),
+    path("formlar/<int:pk>/ekler/", formlar.ek_ekle, name="form_ek_ekle"),
+    path("formlar/<int:pk>/ekler/<int:ek_pk>/sil/", formlar.ek_sil, name="form_ek_sil"),
     path(
         "duyurular/<int:pk>/silme-istegi/<int:istek_pk>/onayla/",
         duyurular.silme_istegini_onayla,

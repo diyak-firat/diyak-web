@@ -20,6 +20,8 @@
 
 <p class="ikincil ust-bosluk">Hazırlayan: {{ duyuru.olusturan.get_full_name|default:duyuru.olusturan.email|default:"—" }}{% if duyuru.onaylayan %} · Onaylayan: {{ duyuru.onaylayan.get_full_name|default:duyuru.onaylayan.email }}{% endif %} · Son değişiklik: {{ duyuru.guncelleme|date:"d.m.Y H:i" }}</p>
 
+{% include "panel/duyurular/_kayit_formu.html" %}
+
 {% if onaylayabilir %}
 <section class="bolum" aria-labelledby="onay">
   <h2 id="onay">Onay</h2>

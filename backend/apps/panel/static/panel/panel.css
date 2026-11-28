@@ -911,3 +911,174 @@ fieldset.alan-grubu legend {
 .pencere p {
   margin: 0 0 20px;
 }
+
+/* ---------- Formlar (PANEL.md §7) ---------- */
+
+fieldset.kume {
+  margin: 0 0 24px;
+  padding: 16px 16px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+fieldset.kume legend {
+  padding: 0 6px;
+  font-weight: 500;
+}
+.secim-satiri-ic {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.secim-satiri-ic input[type='checkbox'],
+.secim-satiri-ic input[type='radio'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.secim-satiri-ic label {
+  margin: 0;
+  font-weight: 400;
+}
+.secim-listesi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+.soru-kart {
+  margin-bottom: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.soru-kart-ust {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--tint);
+  border-bottom: 1px solid var(--line);
+}
+.soru-kart-ust select {
+  width: auto;
+  min-width: 160px;
+}
+.soru-kart-ust .bosluk {
+  flex: 1;
+}
+.soru-no {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+.soru-kart-govde {
+  padding: 12px 12px 4px;
+}
+.soru-ekle {
+  margin-bottom: 8px;
+}
+.kopyala-satiri {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.kopyala-satiri input,
+.kopyala-satiri select {
+  flex: 1;
+}
+.simge-dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--navy);
+  cursor: pointer;
+}
+.simge-dugme:hover {
+  border-color: var(--navy);
+}
+.paylas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+.paylas > div {
+  flex: 1 1 360px;
+}
+.karekod {
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.kapak-kucuk {
+  max-width: 240px;
+  border: 1px solid var(--line);
+}
+.ek-satiri {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.form-gorunum {
+  max-width: 640px;
+}
+.form-gorunum h1 {
+  margin: 0 0 8px;
+}
+.form-gorunum .soru {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.form-gorunum .soru legend {
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.form-gorunum .zorunlu {
+  color: var(--navy);
+}
+.form-kapak,
+.soru-gorseli {
+  display: block;
+  margin: 8px 0;
+  border-radius: var(--radius);
+}
+.olcek {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.aydinlatma-metni {
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px;
+  background: var(--tint);
+}
+.kontrol-listesi .secim-satiri-ic {
+  align-items: flex-start;
+}
+.kontrol-listesi .secim-satiri-ic input {
+  margin-top: 3px;
+}
+@media (min-width: 1200px) {
+  [data-form-olusturucu] .duzen-iki {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  [data-form-olusturucu] .onizleme-kutu {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    border-top: 0;
+    padding-top: 0;
+  }
+}

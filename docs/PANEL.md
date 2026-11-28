@@ -51,7 +51,7 @@ Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt fo
 - Çok dilli içerik
 - Formlarda dosya yükleme alanı (gerekirse sonra, `dosyalar` akışıyla)
 - Koşullu sorular ("şunu seçerse bunu sor")
-- Ödeme, bilet, QR kod
+- Ödeme, bilet, girişte okutulan karekod (formun bağlantısını paylaşmak için karekod var, K-34)
 - Proje başvuruları ve hakem süreci (ayrı uygulama: `basvurular`, ARCHITECTURE.md)
 - Sürükle-bırak sayfa düzenleyici
 - Üniversite hesabıyla tek oturum (SSO): üniversite öğrencilere kurumsal hesap veriyorsa sonradan eklenebilir
@@ -126,7 +126,8 @@ Tüm ekranlar Türkçe.
 | **Ana ekran** | **Onay bekleyenler** (Yönetim Kurulu için en üstte), taslaklarım, açık formlar ve doluluk oranları, son 7 günün yanıt sayıları | Herkes (yetkisine göre) |
 | **Duyurular** | Liste: başlık, etiket, etkinlik tarihi, durum, son değişiklik. Filtre: durum, etiket, etkinlik zamanı (yaklaşan / geçmiş) | Editör, Yönetim Kurulu |
 | **Duyuru düzenle** | Başlık, etiket, özet, metin editörü, kapak görseli. Etiket "Etkinlik" ise etkinlik bilgisi: biçim (yüz yüze / çevrim içi), başlangıç, bitiş, yer, harita bağlantısı (yalnızca yüz yüze). Etkinliklerin ayrı ekranı yoktur (K-31). **Canlı önizleme** (sitedeki gönderi sayfasının görünümü). Düğmeler: Kaydet · Onaya gönder · (Yönetim Kurulu) Yayımla | Editör, Yönetim Kurulu |
-| **Form oluştur / düzenle** | Form ayarları (açılış, kapanış, kontenjan, saklama süresi, aydınlatma metni, açık rıza gerekli mi, form sahipleri) ve alanlar (§7). Formun **önizlemesi** | Editör, Yönetim Kurulu |
+| **Formlar** | Liste: başlık, etkinlik, durum, yanıt / kontenjan, kapanış. Filtre: durum. Etkinlik duyurusunun sayfasında "Kayıt formu" bölümü ve **Kayıt formu ekle** düğmesi | Editör, Yönetim Kurulu, Danışman (görür) |
+| **Form oluştur / düzenle** | Form ayarları (bağlı etkinlik, açılış, kapanış, kontenjan, kayıt usulü, birden çok yanıt, tekil alan, kayıt sonrası mesaj ve bağlantı, aydınlatma metni, saklama süresi, açık rıza, form sahipleri, kapak görseli, PDF ekleri) ve sorular (§7). Formun **canlı önizlemesi**. **Paylaş** kutusu: bağlantı, simgeli kopyalama düğmesi, karekod (PNG ve SVG) | Editör, Yönetim Kurulu |
 | **Onay ekranı** | Onaya gönderilen duyuru, form veya ekip değişikliğinin tam görünümü; formlar için kontrol listesi; Onayla / Düzeltme iste (not ile) | Yönetim Kurulu |
 | **Yanıtlar** | Formun yanıt tablosu, arama, CSV indir, tek yanıt silme, katılım işaretleme (katıldı / katılmadı). Daha önce kayıt olup katılmayan kişilerin yanında bilgi notu. Üstte: "Bu yanıtlar GG.AA.YYYY tarihinde otomatik silinecek" | Form sahibi, Yönetim Kurulu, Danışman |
 | **Ekip** | Dönem; danışman; yönetim; birimler ve kişiler. Kişi: ad, görev, e-posta, fotoğraf, isteğe bağlı bağlantılar, **"yayın için yazılı onay alındı"** kutusu. Sıralama sürükleyerek. Değişiklikler onaya gönderilir | Editör, Yönetim Kurulu |
@@ -198,6 +199,8 @@ formlar.Form
   tekil_alan        alan kimliği, isteğe bağlı (ör. "eposta"): aynı kişinin yanıtlarını tanır
   coklu_yanit       bool, varsayılan true: aynı kişiden birden çok yanıt kabul et (K-33)
   aydinlatma_metni  → AydinlatmaMetni (zorunlu)
+  tesekkur_mesaji   kayıt sonrası mesaj (ör. "Üyelik kaydınızı yaptınız!"), düz metin ≤ 300
+  tesekkur_baglantisi  kayıt sonrası bağlantı (ör. WhatsApp grubu), https, isteğe bağlı (K-34)
   acik_riza_gerekli bool + acik_riza_metni
   saklama_gun       int, zorunlu; varsayılan aydınlatma metnindeki süre (K-29), metindekinden uzun olamaz
   silinme_tarihi    hesaplanır: etkinlik bitişi (yoksa kapanış) + saklama_gun
@@ -354,6 +357,12 @@ Editör: form taslağı ──▶ onaya gönder ──▶ Yönetim Kurulu: kontr
   - **İlk gelen:** kontenjan dolana kadar gelen kayıtlar `kabul` olur. Kontenjan dolunca form kapanmaz; yeni kayıtlar `yedek` olur ve kişiye "yedek listedesiniz" denir. Form sahibi yedekten kabule alabilir.
   - **Başvuru:** kontenjandan bağımsız başvuru alınır (`basvurdu`). Kapanıştan sonra form sahibi veya Yönetim Kurulu her başvuruyu `kabul`, `yedek` veya `ret` olarak işaretler; seçimde önceki katılmama notu (§8 Katılım) görünür. Formda e-posta alanı varsa sonuç e-postası gönderilebilir.
 - Formda e-posta alanı varsa katılımcıya kısa bir onay e-postası gider (etkinlik adı, tarih, yer, kaydı iptal etmek için iletişim adresi).
+
+**Ziyaretçinin forma ulaşması (K-34):**
+
+- Etkinliğe bağlı form açıkken sitede etkinlik duyurusunun altında düğme çıkar: ilk gelen usulünde "Kayıt ol" (kontenjan dolunca "Yedek listeye kaydol"), başvuru usulünde "Başvur". Düğme `/api/duyurular/` içindeki `etkinlik.kayit` bilgisinden gelir.
+- Her formun panelinde **Paylaş** kutusu bulunur: bağlantı (sitenin alan adı altında, `KAYIT_ADRESI/kayit/<adres>/`), kopyalama düğmesi ve karekod (PNG ekran için, SVG baskı için). Etkinliğe bağlı olmayan formlar (üyelik kaydı, anket) yalnızca bu yolla paylaşılır.
+- **Kayıt sonrası:** gönderimden sonra formun mesajı ve varsa bağlantısı (ör. WhatsApp grubu) yalnızca simgeli bir kopyalama düğmesiyle gösterilir. Form tek yanıt kabul ediyorsa tarayıcı imzalı bir çerezle hatırlanır; kişi formu yeniden açarsa form yerine aynı mesaj ve bağlantı görünür. Çerez kişisel veri taşımaz (yalnızca formun ve yanıtın kimliği, imzalı).
 
 ### Ekip sayfası
 

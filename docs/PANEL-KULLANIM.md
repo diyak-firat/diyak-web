@@ -4,7 +4,7 @@ Bu rehber paneli kullanacak Yönetim Kurulu üyeleri, birim editörleri, akademi
 
 > **Bu rehber herkese açık bir depoda durur.** İçindeki isimler ve e-postalar uydurmadır (ör. Ayşe Yılmaz, `ornek@firat.edu.tr`). Rehbere gerçek kişi adı, e-posta, şifre, davet bağlantısı, sunucu bilgisi veya gerçek verinin ekran görüntüsü eklenmez. Ayrıntı: [Bu rehberi güncellerken](#bu-rehberi-güncellerken).
 
-Panel aşama aşama geliştiriliyor. Şu an kullanılabilen bölümler: giriş ve iki adımlı doğrulama, Duyurular (etkinlikler dahil), Ekip, Kullanıcılar, Hesabım ve İşlem kaydı. Etkinlik formları ve yanıtlar sırayla eklenecek; her biri eklendiğinde bu rehbere de bölümü yazılacak.
+Panel aşama aşama geliştiriliyor. Şu an kullanılabilen bölümler: giriş ve iki adımlı doğrulama, Duyurular (etkinlikler dahil), Formlar (oluşturma, onay, paylaşım), Ekip, Kullanıcılar, Hesabım ve İşlem kaydı. Herkese açık kayıt sayfası ve yanıtlar sırayla eklenecek; her biri eklendiğinde bu rehbere de bölümü yazılacak.
 
 ## İçindekiler
 
@@ -18,9 +18,10 @@ Panel aşama aşama geliştiriliyor. Şu an kullanılabilen bölümler: giriş v
 8. [Kullanıcılar (Başkan, Başkan Yardımcısı, Teknik sorumlu)](#8-kullanıcılar-başkan-başkan-yardımcısı-teknik-sorumlu)
 9. [İşlem kaydı](#9-işlem-kaydı)
 10. [Duyurular](#10-duyurular)
-11. [Ekip sayfası](#11-ekip-sayfası)
-12. [Yakında eklenecek bölümler](#12-yakında-eklenecek-bölümler)
-13. [Sık sorulanlar](#13-sık-sorulanlar)
+11. [Formlar](#11-formlar)
+12. [Ekip sayfası](#12-ekip-sayfası)
+13. [Yakında eklenecek bölümler](#13-yakında-eklenecek-bölümler)
+14. [Sık sorulanlar](#14-sık-sorulanlar)
 
 ---
 
@@ -98,7 +99,7 @@ Her rolün bir **bitiş tarihi** vardır, genellikle dönem sonu (bir sonraki Ol
 | **Danışman** | Akademik danışman | Her şeyi görüntüler, işlem kaydını izler, değiştirmez |
 | **Teknik sorumlu** | 1–2 kişi | Hesap bakımı: 2FA sıfırlama, giriş kilidi açma, teknik sorumlu daveti. İçeriklere ve form yanıtlarına erişmez |
 
-\* Form ekranları henüz eklenmedi ([12. bölüm](#12-yakında-eklenecek-bölümler)).
+\* Yanıt tablosu henüz eklenmedi ([13. bölüm](#13-yakında-eklenecek-bölümler)).
 
 **Kimse kendi rolünü değiştiremez.** Başkan kendine rol veremez, kendi rolünü uzatamaz veya kaldıramaz; bunu Başkan Yardımcısı yapar (ya da tersi). Kimse kendi hesabını kapatamaz.
 
@@ -228,7 +229,81 @@ Tek bir Yönetim Kurulu üyesinin onayı yeterlidir. Kendi yazdığınız duyuru
 
 Yayındaki bir etkinliğin tarihini ve yerini, duyurunun kendisi gibi, yalnızca Yönetim Kurulu değiştirebilir; değişiklik işlem kaydına yazılır. Editörseniz Yönetim Kurulu'na yazın.
 
-## 11. Ekip sayfası
+## 11. Formlar
+
+Formlar etkinlik kaydı, seçimli program başvurusu, üyelik kaydı veya anket için kullanılır. Hepsi aynı form oluşturucuyla hazırlanır; farkı ayarlardadır. Editörler ve Yönetim Kurulu hazırlar, Yönetim Kurulu onaylayınca form açılır. Danışman görür, değiştirmez.
+
+```
+Taslak ──▶ Onaya gönder ──▶ Yönetim Kurulu: kontrol listesi + Onayla ──▶ Açık ──▶ Kapanış ──▶ Kapalı
+              ▲                        │
+              └──── Düzeltme iste ◀────┘
+```
+
+### Form açmak
+
+- **Etkinlik kaydı için:** etkinlik duyurusunu açın → **Kayıt formu** bölümünde **Kayıt formu ekle**. Form o etkinliğe bağlı açılır; başlık ve kapanış (etkinliğin başlangıcı) hazır gelir.
+- **Diğer formlar için** (üyelik kaydı, anket, gönüllü çağrısı): menüden **Formlar** → **Yeni form**. "Bağlı etkinlik"i boş bırakın.
+
+### Sorular
+
+Form Ad, Soyad, E-posta, Bölüm ve Sınıf sorularıyla hazır açılır; hepsini silebilirsiniz.
+
+- **Soru ekle:** altta türü seçip **Soru ekle**ye basın. Türler:
+  - kısa metin (isterseniz öğrenci numarası veya telefon biçimi denetlenir)
+  - uzun metin, e-posta
+  - tek seçim, açılır liste, çoklu seçim (seçenekleri her satıra bir tane yazın; isterseniz sona "Diğer: ___" eklenir)
+  - tarih veya tarih-saat
+  - ölçek (başı 0 veya 1, sonu 2–10; uçlara "Hiç" / "Çok" gibi etiket yazılabilir)
+  - onay kutusu
+- **Sıra:** her sorunun üstündeki **Yukarı** / **Aşağı** düğmeleriyle. **Sil** soruyu kaldırır.
+- **Görsel:** her soruya bir görsel eklenebilir (JPEG, PNG, WebP; konum gibi gizli bilgiler silinir).
+- Soru ve seçeneklere HTML veya bağlantı yazılamaz.
+- Formun sonunda "Aydınlatma metnini okudum ve anladım" kutusu her zaman bulunur; kaldırılamaz.
+
+Sağdaki **Önizleme** siz yazdıkça formun ziyaretçiye nasıl görüneceğini gösterir.
+
+### Ayarlar
+
+- **Kontenjan** ve **Kayıt usulü:**
+  - *İlk gelen:* kontenjan dolunca yeni kayıtlar yedek listeye düşer.
+  - *Başvuru:* herkes başvurur, kapanıştan sonra seçim yapılır. Seçimli programlar (kamp, hackathon) için bunu seçin; ayrı bir form türü yoktur.
+- **Aynı kişiden birden çok yanıt kabul et** (açık gelir): yanlış dolduran kişi yeniden gönderebilir; kontenjanda kişi tek sayılır, en son yanıtı geçerlidir. Üyelik kaydı gibi bir kez doldurulacak formlarda kapatın.
+- **Aynı kişiyi tanıyan alan:** genellikle E-posta; üyelik kaydında öğrenci numarası sorusu daha iyidir.
+- **Kayıt sonrası mesaj ve bağlantı:** gönderimden sonra görünür, ör. "Üyelik kaydınızı yaptınız!" ve WhatsApp grubunun bağlantısı. Bağlantının yanında kopyalama simgesi olur. Form tek yanıt alıyorsa kişi formu yeniden açtığında da bu mesajı ve bağlantıyı görür.
+- **Aydınlatma metni, saklama süresi** (boşsa 10 yıl), **açık rıza** (gerekiyorsa metni yazılır).
+- **Form sahipleri:** yanıtları görecek ve formu erken kapatabilecek kişiler. Siz hazır seçili gelirsiniz.
+- **Kapak görseli** ve **PDF ekleri** (ör. katılım koşulları; yalnızca düz PDF, en fazla 10 MB, en fazla 5 ek). Ziyaretçi PDF'i indirir.
+
+**Kaydet** taslak olarak saklar; **Onaya gönder** Yönetim Kurulu'na iletir.
+
+### Onaylamak (Yönetim Kurulu)
+
+Ana ekrandaki **Onay bekleyenler**den ya da Formlar listesinden formu açın. Formun ayarları ve ziyaretçinin göreceği hali görünür. **Kontrol listesindeki beş maddenin hepsini** işaretlemeden form onaylanmaz:
+
+1. İstenen bilgiler gerçekten gerekli; gereksiz kişisel veri istenmiyor.
+2. Özel nitelikli veri (sağlık, din, TC kimlik no vb.) sorulmuyor.
+3. Aydınlatma metni doğru ve güncel.
+4. Saklama süresi makul.
+5. Form sahipleri doğru kişiler; kayıt sonrası bağlantı (varsa) doğru adres.
+
+Uygun değilse not yazıp **Düzeltme iste**yin.
+
+### Paylaşmak
+
+Formun sayfasının altındaki **Paylaş** kutusunda:
+
+- Formun bağlantısı ve yanında kopyalama simgesi
+- **Karekod (PNG)** ekran ve sosyal medya için, **Karekod (SVG)** afiş ve baskı için
+
+Bağlantı form onaylanmadan da görünür ve değişmez; afişi önceden hazırlayabilirsiniz. Bağlantı form açılınca çalışır. Etkinliğe bağlı form açıkken sitede duyurunun altında **Kayıt ol** (başvuru usulünde **Başvur**) düğmesi de çıkar.
+
+### Açık form
+
+- **Değiştirmek:** açık formu yalnızca Yönetim Kurulu düzenleyebilir; değişiklik işlem kaydına yazılır. Yanıt geldikten sonra var olan sorular silinemez ve türü değiştirilemez; yeni soru eklenebilir, yazımlar düzeltilebilir.
+- **Erken kapatmak:** form sahibi veya Yönetim Kurulu **Formu şimdi kapat**a basar; pencerede onaylar.
+- **Silmek:** yalnızca hiç onaylanmamış taslak silinir. Açılmış form kapatılır, silinmez.
+
+## 12. Ekip sayfası
 
 Sitedeki **Ekip** sayfası panelden yönetilir. Editörler ve Yönetim Kurulu düzenler, Danışman görür, Yönetim Kurulu onaylar.
 
@@ -269,18 +344,18 @@ Ana ekrandaki **Onay bekleyenler**de ekip değişikliğini açın. Ekranda:
 
 Kişilerin bilgilerini ve fotoğraflarını kontrol edip **Onayla ve yayımla**ya basın ya da notla **Düzeltme iste**yin. Onaylanan hal hemen sitedeki ekip sayfasının kaynağı olur.
 
-## 12. Yakında eklenecek bölümler
+## 13. Yakında eklenecek bölümler
 
 Bu ekranlar eklendikçe rehbere adım adım bölümleri yazılacak:
 
 | Bölüm | Kimler | Ne yapılacak |
 | --- | --- | --- |
-| **Etkinlikler ve formlar** | Editör, Yönetim Kurulu | Etkinlik kayıt formu oluşturma, onaya gönderme, kontenjan ve kapanış tarihi |
+| **Kayıt sayfası** | Ziyaretçiler | Formun herkese açık sayfası, kayıt onay e-postası, kayıt sonrası mesaj ve bağlantı |
 | **Yanıtlar** | Form sahibi, Yönetim Kurulu, Danışman | Yanıtları görme, CSV indirme, tek yanıt silme |
 
 Ortak kural: yayına giden her şey (duyuru, form, ekip değişikliği) bir Yönetim Kurulu üyesinin panelde **Onayla**ya basmasıyla yayımlanır. E-postadaki bir bağlantıya tıklamak onay vermez.
 
-## 13. Sık sorulanlar
+## 14. Sık sorulanlar
 
 **Doğrulama uygulaması sürekli kod üretiyor, bir sorun mu var?**
 Hayır. Uygulama her 30 saniyede yeni kod gösterir; panel yalnızca giriş sırasında sorar ([3. bölüm](#3-iki-adımlı-doğrulamayı-2fa-kurmak)).
