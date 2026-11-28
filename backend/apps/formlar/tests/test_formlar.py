@@ -1,4 +1,5 @@
 from datetime import timedelta
+from urllib.parse import urlparse
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -49,7 +50,8 @@ def gonderi(**ek):
 
 def test_ilk_aydinlatma_metni_universitenin_metni(metin):
     assert metin.saklama_gun == 3650
-    assert metin.kaynak_adresi.startswith("https://acikriza.firat.edu.tr")
+    adres = urlparse(metin.kaynak_adresi)
+    assert (adres.scheme, adres.hostname) == ("https", "acikriza.firat.edu.tr")
     assert "6698 sayılı" in metin.metin and "kvkk@firat.edu.tr" in metin.metin
     assert AydinlatmaMetni.guncel() == metin
 
