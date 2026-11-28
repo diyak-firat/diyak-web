@@ -16,7 +16,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
   - [x] Form oluşturucu (K-34): Formlar ekranı, duyurudan “Kayıt formu ekle”, sorular, ayarlar, kapak ve soru görseli, PDF ekleri, onay kontrol listesi, paylaşım bağlantısı ve karekod, kayıt sonrası mesaj ve bağlantı, API'de duyurunun kayıt düğmesi
   - [x] Form türü (Kayıt / Başvuru / Anket; düğme yazısı türe göre), onay sorusuna PDF bağlama, aydınlatma metninin resmî kaynağı, isteğe bağlı açık rıza (K-35)
   - [x] Form sayfası adım adım (1. Form ve sorular → 2. Ayarlar ve onay → 3. Paylaşım; kaydet ve onaya gönder yalnızca 2. adımda; PDF'ler sorularla aynı sekmede) ve geniş; panel menüsü sabit; ölçek kaydırıcı; PDF görünen adıyla indirilir; önizlemede aydınlatma metni ve PDF bağlantısı
-  - [x] Formun doldurulan sayfası `/kayit/<adres>/`: kayıt usulüne göre kabul / yedek / başvuru, kontenjan kilidi (aynı kişi tek sayılır), tek yanıt denetimi, kapanış ve açılış, kayıt sonrası pencere ve kopyalama simgesi, tek yanıtlı formda tarayıcıyı hatırlama, onay e-postası, tuzak alan + zaman imzası + IP başına sınır, PDF'ler indirme olarak
+  - [x] Formun doldurulan sayfası `/kayit/<adres>/`: kayıt usulüne göre kabul / yedek / başvuru, kontenjan kilidi (aynı kişi tek sayılır), tek yanıt denetimi, kapanış ve açılış, kayıt sonrası pencere ve kopyalama simgesi, tek yanıtlı formda tarayıcıyı hatırlama, tuzak alan + zaman imzası + IP ve form başına sınır (10 dakikada 300; gönderene otomatik e-posta yok), PDF'ler indirme olarak
 
 ## Sıradaki
 
@@ -54,7 +54,7 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Hosting yeri kararı (KVKK — yurt içi / üniversite sunucusu / yurt dışı)
 - [ ] Veri sorumlusu: üniversitenin "Öğrenci Topluluğu Üyesi İlgili Kişi Aydınlatma Metni"nde Fırat Üniversitesi olarak geçiyor (2026-11-28). Etkinlik formları için uygun metin SKS ve kvkk@firat.edu.tr ile netleştirilecek (e-posta alanı, üye olmayan katılımcılar, saklama süresi)
 - [ ] Aydınlatma metni ve açık rıza metni taslakları, üniversitenin hukuk birimiyle (formların ön şartı)
-- [ ] E-posta gönderim servisi (davet, onay bildirimi, kayıt onayı): önce Bilgi İşlem'in SMTP sunucusu sorulur; yurt dışındaki bir servis KVKK açısından yurt dışına aktarım sayılır
+- [ ] E-posta gönderim servisi (yalnızca panel: davet, onay bildirimi, silme isteği; ziyaretçiye e-posta gitmez): önce Bilgi İşlem'in SMTP sunucusu sorulur; yurt dışındaki bir servis KVKK açısından yurt dışına aktarım sayılır
 - [ ] Bütçe: giderlerin nereden karşılanacağı (SKS?) ve ödeme yapılan hesapların topluluk adına açılması
 - [ ] Yayın hazırlığı (Compose): Caddy (TLS, statik dosyalar ve `/medya/` altındaki yüklenen görseller), `collectstatic`, `manage.py gece_gorevleri` için her gece çalışan zamanlayıcı; sunucuda `secrets/` dosya izinleri (web konteyneri `uid 10001` ile çalışır, `chmod 600` + root sahipliği onun okumasını engeller; OPERASYON.md §3 buna göre güncellenmeli)
 - [ ] Object storage ve dosya yükleme akışı
@@ -69,7 +69,7 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Yedeğe `media` volume'ünü (ekip fotoğrafları, K-27) ekle; OPERASYON.md §5 buna göre güncellenmeli (onay gerek)
 - [ ] Gece görevi: hiçbir kişi kaydında ve onaylı/bekleyen ekip değişikliğinde kullanılmayan fotoğraf dosyalarını sil
 - [ ] Yayın betiği: elle yedek olmadan migrate çalıştırmasın (OPERASYON.md §6)
-- [ ] Kayıt sayfası canlıya çıkarken: `/kayit/` yalnızca sitenin alan adında, panel yolları yalnızca `panel.<alan-adi>`da sunulsun (Caddy); Caddy arkasında gerçek istemci IP'si için `X-Forwarded-For` güvenli şekilde okunsun (şu an `REMOTE_ADDR`); `/medya/formlar/ekler/` doğrudan erişime kapatılsın veya `attachment` başlığıyla sunulsun; `KAYIT_ADRESI` ve `TOPLULUK_EPOSTASI` doldurulsun
+- [ ] Kayıt sayfası canlıya çıkarken: `/kayit/` yalnızca sitenin alan adında, panel yolları yalnızca `panel.<alan-adi>`da sunulsun (Caddy); Caddy arkasında gerçek istemci IP'si için `X-Forwarded-For` güvenli şekilde okunsun (şu an `REMOTE_ADDR`); `/medya/formlar/ekler/` doğrudan erişime kapatılsın veya `attachment` başlığıyla sunulsun; `KAYIT_ADRESI` doldurulsun
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
 - [ ] Sentry ve uptime/disk izleme
 

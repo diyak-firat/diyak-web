@@ -318,7 +318,7 @@ Paylaşım bağlantısı, karekod veya sitedeki "Kayıt ol" düğmesi formun dol
 - Zorunlu sorular yıldızla işaretlidir. Eksik veya hatalı alan varsa form gönderilmez, en üstte uyarı çıkar ve hatalı alanların altında ne yapılması gerektiği yazar; girilenler kaybolmaz.
 - Ölçek soruları kaydırıcıyla, PDF'ler tıklanınca indirilerek, aydınlatma metni açılır kutuda gösterilir.
 - Gönderince **kayıt sonrası mesaj** ve varsa **bağlantı** (yanında kopyalama simgesi) bir pencerede görünür. Kontenjan dolduysa kişiye yedek listede olduğu söylenir.
-- Formda e-posta sorusu varsa kişiye kısa bir onay e-postası gider; verdiği yanıtlar e-postada yer almaz.
+- Kişiye otomatik e-posta gönderilmez. Kayıt sonrası mesajı ve bağlantıyı gönderimden hemen sonra açılan pencerede görür; WhatsApp bağlantısı gibi önemli bir şey varsa oraya yazın.
 - Form tek yanıt kabul ediyorsa aynı tarayıcıdan yeniden gelen kişi formu değil, aynı pencereyi görür; başka bir cihazdan aynı e-postayla yeniden gönderirse "Bu e-posta ile zaten kayıt olunmuş" uyarısı alır.
 - Form kapalıysa "Kayıtlar kapandı", henüz açılmadıysa açılış tarihi gösterilir.
 

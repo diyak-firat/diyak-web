@@ -3,6 +3,7 @@
 - Yalnızca onaylanmış formlar görünür. Taslak ve onay bekleyen form 404 verir (varlığı sızmasın).
 - Spam: gizli tuzak alanı, imzalı "sayfa açılış zamanı" (çok hızlı gönderim reddedilir) ve Valkey'de
   IP başına kısa süreli sayaç. IP adresi veritabanına yazılmaz; sayaç anahtarı IP'nin tuzlu özetidir.
+- Gönderen kişiye otomatik e-posta gönderilmez (kullanıcı kararı, 2026-11-29).
 - Gönderimden sonra tarayıcıya imzalı bir çerez bırakılır (yalnızca yanıt kimliği). Form tek yanıt
   kabul ediyorsa kişi yeniden geldiğinde form yerine kayıt sonrası mesaj ve bağlantı gösterilir.
 """
@@ -15,10 +16,8 @@ from django.conf import settings
 from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -35,7 +34,6 @@ TUZAK_ALANI = "web_sitesi"  # insanlara gizli; dolduran bot sayılır
 ZAMAN_ALANI = "acilis_imzasi"
 EN_KISA_SURE = 3  # saniye: sayfa açıldıktan bu kadar önce gelen gönderim bottur
 EN_UZUN_SURE = 6 * 60 * 60
-IP_SINIRI = 20  # saat başına, IP başına gönderim
 CEREZ_TUZU = "diyak.kayit"
 
 
@@ -62,14 +60,19 @@ def _hatirlanan_yanit(request, form: Form) -> Yanit | None:
     return Yanit.objects.filter(pk=pk, form=form).first()
 
 
-def _ip_sinirini_as(request) -> bool:
-    """IP başına saatlik sayaç (K-28). Valkey erişilemezse gönderim engellenmez."""
+def _ip_sinirini_as(request, form: Form) -> bool:
+    """IP ve form başına kısa pencerede sayaç (K-28). Valkey erişilemezse gönderim engellenmez.
+
+    Kampüs ve yurt ağlarında yüzlerce öğrenci aynı IP'den çıkar; form ilk paylaşıldığında hepsi
+    birkaç dakika içinde gönderebilir. Bu yüzden sınır yüksektir ve yalnızca kaba saldırıyı durdurur;
+    botları asıl tuzak alan ve açılış zamanı imzası ayıklar. Değerler ayardan değiştirilebilir.
+    """
     ip = request.META.get("REMOTE_ADDR", "")
     ozet = hashlib.sha256(f"{settings.SECRET_KEY}:{ip}".encode()).hexdigest()[:32]
-    anahtar = f"kayit:ip:{ozet}"
+    anahtar = f"kayit:ip:{form.pk}:{ozet}"
     try:
-        cache.add(anahtar, 0, timeout=3600)
-        return cache.incr(anahtar) > IP_SINIRI
+        cache.add(anahtar, 0, timeout=settings.KAYIT_IP_PENCERESI)
+        return cache.incr(anahtar) > settings.KAYIT_IP_SINIRI
     except Exception:  # noqa: BLE001 — sayaç yoksa kayıt yine alınır
         kayitci.warning("Kayıt sayacına ulaşılamadı; istek sınırı uygulanmadı.")
         return False
@@ -100,21 +103,6 @@ def _alanlar_ve_degerler(form: Form, veri=None, hatalar=None) -> list[dict]:
     return alanlar
 
 
-def _onay_epostasi(form: Form, yanit: Yanit) -> None:
-    alan = form.eposta_alani
-    adres = yanit.cevaplar.get(alan["id"]) if alan else None
-    if not adres:
-        return
-    metin = render_to_string(
-        "kayit/eposta_onay.txt",
-        {"form": form, "yanit": yanit, "iletisim": settings.TOPLULUK_EPOSTASI},
-    )
-    try:
-        send_mail(f"{form.baslik}: {form.tesekkur}", metin, None, [adres])
-    except Exception:  # noqa: BLE001 — e-posta gitmese de kayıt alınmıştır
-        kayitci.exception("Kayıt onay e-postası gönderilemedi (yanıt %s).", yanit.pk)
-
-
 @require_http_methods(["GET", "POST"])
 def form_sayfasi(request, slug: str):
     form = _gorunur_form(slug)
@@ -130,7 +118,7 @@ def form_sayfasi(request, slug: str):
         if _bot_mu(request):
             # Bota başarı gibi görünür, hiçbir şey kaydedilmez.
             return render(request, "kayit/tamam.html", {"form": form, "yanit": None})
-        if _ip_sinirini_as(request):
+        if _ip_sinirini_as(request, form):
             hatalar = {"__all__": ["Kısa sürede çok fazla gönderim yapıldı. Lütfen bir süre sonra yeniden deneyin."]}
         else:
             try:
@@ -140,7 +128,6 @@ def form_sayfasi(request, slug: str):
             except ValidationError as hata:
                 hatalar = hata.message_dict
             else:
-                _onay_epostasi(form, yanit)
                 sonuc = redirect("kayit:tamam", slug=form.slug)
                 sonuc.set_signed_cookie(
                     _cerez_adi(form), yanit.pk, salt=CEREZ_TUZU, max_age=365 * 24 * 3600,

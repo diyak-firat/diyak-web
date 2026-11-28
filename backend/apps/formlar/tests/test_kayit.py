@@ -181,14 +181,21 @@ def test_cok_hizli_veya_imzasiz_gonderim_kaydedilmez(client, metin, zaman):
     assert not Yanit.objects.exists()
 
 
-def test_ip_basina_sinir(client, metin, monkeypatch):
-    monkeypatch.setattr(kayit, "IP_SINIRI", 2)
-    form = form_yap(metin)
+def test_ip_ve_form_basina_sinir(client, metin, settings):
+    settings.KAYIT_IP_SINIRI = 2
+    form, diger = form_yap(metin), form_yap(metin, baslik="Diğer form")
     for i in range(2):
         client.post(adres(form), gonderi(eposta=f"k{i}@ornek.org"))
     yanit = client.post(adres(form), gonderi(eposta="k3@ornek.org"))
     assert yanit.status_code == 400 and "çok fazla gönderim" in yanit.content.decode()
-    assert Yanit.objects.count() == 2
+    assert Yanit.objects.filter(form=form).count() == 2
+    client.post(adres(diger), gonderi())  # sınır form başına: başka form etkilenmez
+    assert Yanit.objects.filter(form=diger).count() == 1
+
+
+def test_varsayilan_sinir_kampus_agina_yeter(settings):
+    """Kampüste çok kişi aynı IP'yi paylaşır; sınır form açıldığındaki yoğunluğu kaldırmalı."""
+    assert settings.KAYIT_IP_SINIRI >= 300 and settings.KAYIT_IP_PENCERESI <= 600
 
 
 def test_sayac_calismazsa_kayit_yine_alinir(client, metin, monkeypatch):
@@ -209,19 +216,9 @@ def test_ip_veritabanina_yazilmaz(client, metin):
 # ---------- E-posta ve belgeler ----------
 
 
-def test_onay_epostasi_yanitlari_icermez(client, metin, settings):
-    settings.TOPLULUK_EPOSTASI = "topluluk@ornek.org"
-    client.post(adres(form_yap(metin, kontenjan=None)), gonderi(soyad="Gizlisoyad"))
-    assert len(mail.outbox) == 1
-    posta = mail.outbox[0]
-    assert posta.to == ["ornek@firat.edu.tr"] and "Gizlisoyad" not in posta.body
-    assert "topluluk@ornek.org" in posta.body
-
-
-def test_eposta_alani_yoksa_eposta_gitmez(client, metin):
-    alanlar = {"surum": 1, "alanlar": [{"id": "ad", "tur": "kisa_metin", "etiket": "Ad", "zorunlu": True}]}
-    form = form_yap(metin, alanlar=alanlar, tekil_alan="")
-    client.post(adres(form), {"ad": "Ayşe", "aydinlatma_onayi": "on", kayit.ZAMAN_ALANI: imza()})
+def test_gonderene_eposta_gitmez(client, metin):
+    """Form doldurulunca otomatik e-posta gönderilmez (kullanıcı kararı, 2026-11-29)."""
+    client.post(adres(form_yap(metin)), gonderi())
     assert Yanit.objects.count() == 1 and not mail.outbox
 
 
