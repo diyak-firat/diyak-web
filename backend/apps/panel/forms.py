@@ -322,7 +322,10 @@ class FormAyarFormu(forms.Form):
         help_text="Bağlıysa sitede etkinlik duyurusunun altında “Kayıt ol” / “Başvur” düğmesi çıkar.",
     )
     acilis = forms.DateTimeField(label="Açılış", required=False, help_text="Boşsa onaylanınca açılır.", **_TARIH_SAAT)
-    kapanis = forms.DateTimeField(label="Kapanış", required=False, **_TARIH_SAAT)
+    kapanis = forms.DateTimeField(
+        label="Kapanış", required=False, help_text="Boşsa form elle kapatılana kadar açık kalır (ör. üyelik kaydı).",
+        **_TARIH_SAAT,
+    )
     kontenjan = forms.IntegerField(label="Kontenjan", required=False, min_value=1, help_text="Boşsa sınırsız.")
     kayit_usulu = forms.ChoiceField(
         label="Form türü",

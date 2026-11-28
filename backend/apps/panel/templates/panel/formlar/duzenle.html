@@ -25,7 +25,7 @@
   {% if form %}<button type="button" role="tab" id="sekme-dugme-paylasim" aria-controls="sekme-paylasim" data-form-disi>3. Paylaşım</button>{% endif %}
 </div>
 
-<form method="post" enctype="multipart/form-data" novalidate id="form-ayarlari" data-form-olusturucu>
+<form method="post" enctype="multipart/form-data" novalidate id="form-ayarlari" data-form-olusturucu data-kaydedilmemis-uyari>
   {% csrf_token %}
   {% if ayar.non_field_errors %}<div class="form-hata bolum-ici" role="alert">{% for h in ayar.non_field_errors %}<p>{{ h }}</p>{% endfor %}</div>{% endif %}
   <div class="duzen-iki">
@@ -64,8 +64,8 @@
           {% for e in form.ekler.all %}<li><a href="{% url 'panel:form_ek_indir' form.pk e.pk %}">{{ e.ad }} (PDF)</a></li>{% endfor %}
         </ul>
         <div class="alan-cifti">
-          <div class="form-alan"><label for="belge-adi">Görünen ad</label><input type="text" id="belge-adi" maxlength="150" placeholder="ör. Etkinlik kuralları" data-belge-adi></div>
-          <div class="form-alan"><label for="belge-dosyasi">PDF</label><input type="file" id="belge-dosyasi" accept="application/pdf,.pdf" data-belge-dosyasi></div>
+          <div class="form-alan"><label for="belge-adi">Görünen ad</label><input type="text" id="belge-adi" maxlength="150" placeholder="ör. Etkinlik kuralları" data-belge-adi data-kirletmez></div>
+          <div class="form-alan"><label for="belge-dosyasi">PDF</label><input type="file" id="belge-dosyasi" accept="application/pdf,.pdf" data-belge-dosyasi data-kirletmez></div>
         </div>
         <p><button type="button" class="dugme-ikincil" data-belge-ekle hidden>PDF ekle</button></p>
         <p class="form-hata" role="alert" data-belge-hata hidden></p>
@@ -134,7 +134,7 @@
 
     <section class="onizleme-kutu" aria-labelledby="onizleme-baslik">
       <h2 id="onizleme-baslik" class="ust-baslik">Önizleme</h2>
-      <div class="form-gorunum" data-form-onizleme aria-live="off"></div>
+      <div class="form-gorunum" data-form-onizleme data-kirletmez aria-live="off"></div>
     </section>
   </div>
 </form>
@@ -152,6 +152,7 @@
 
 {{ olusturucu|json_script:"olusturucu-verisi" }}
 <script src="{% static 'panel/sekmeler.js' %}" defer></script>
+<script src="{% static 'panel/kaydedilmemis.js' %}" defer></script>
 <script src="{% static 'panel/onay.js' %}" defer></script>
 <script src="{% static 'panel/olcek.js' %}" defer></script>
 <script src="{% static 'panel/formlar.js' %}" defer data-gorsel-yukleme="{% url 'panel:form_gorsel' %}"></script>

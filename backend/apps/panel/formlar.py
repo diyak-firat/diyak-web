@@ -239,6 +239,7 @@ def detay(request, pk: int):
             "geri_cekebilir": form.durum == FormDurumu.ONAY_BEKLIYOR
             and (yetki.onaylayabilir_mi(k) or (form.olusturan_id == k.pk and yetki.icerik_hazirlayabilir_mi(k))),
             "onay_formu": FormOnayFormu(),
+            "surum": akis.surum(form),
             "duzeltme_formu": DuzeltmeFormu(),
             **_ortak_baglam(request, form),
         },
@@ -253,7 +254,7 @@ def onayla(request, pk: int):
         messages.error(request, "Onaylamak için kontrol listesindeki bütün maddeleri işaretleyin.")
         return redirect("panel:form", pk=pk)
     try:
-        akis.onayla(request.user, form)
+        akis.onayla(request.user, form, okunan_surum=request.POST.get("surum"))
         messages.success(request, "Form onaylandı ve açıldı. Paylaşım bağlantısı ve karekod aşağıda.")
     except ValidationError as hata:
         _hatalar(request, hata)
@@ -296,7 +297,7 @@ def geri_cek(request, pk: int):
     form = get_object_or_404(Form, pk=pk)
     try:
         akis.geri_cek(request.user, form)
-        messages.success(request, "Form taslağa geri alındı; düzenleyebilirsiniz.")
+        messages.success(request, "Onay isteği geri çekildi. Form taslağa döndü; düzenleyip yeniden onaya gönderebilirsiniz.")
     except ValidationError as hata:
         _hatalar(request, hata)
     return redirect("panel:form", pk=pk)

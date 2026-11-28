@@ -131,6 +131,20 @@ def test_yanit_gelince_alan_silinemez_ama_yeni_alan_eklenebilir(metin):
         form.save()
 
 
+def test_kapanissiz_form_onaya_gider_erken_kapatilinca_kapanis_bugun(metin, editor, yk):
+    """Üyelik kaydı gibi süresiz formlar: kapanış isteğe bağlı; erken kapatılınca kapanış bugündür."""
+    from apps.formlar.servisler import erken_kapat
+
+    form = form_yap(metin, kapanis=None, olusturan=editor)
+    form.sahipler.add(editor)
+    assert form.eksikler() == [] and form.silinme_tarihi is None
+    akis.onayla(yk, akis.onaya_gonder(editor, form))
+    erken_kapat(editor, form)
+    form.refresh_from_db()
+    assert form.durum == FormDurumu.KAPALI and form.kapanis is not None
+    assert form.silinme_tarihi == form.kapanis + timedelta(days=form.saklama_gun)
+
+
 def test_onay_akisi_formu_acar(metin, editor, yk):
     form = form_yap(metin, olusturan=editor)
     with pytest.raises(ValidationError):  # sahibi yok
@@ -145,7 +159,6 @@ def test_onay_akisi_formu_acar(metin, editor, yk):
 @pytest.mark.parametrize(
     "ayar, parca",
     [
-        ({"kapanis": None}, "Kapanış tarihi girilmeli"),
         ({"kapanis": timezone.now() - timedelta(days=1)}, "geçmiş"),
         ({"acik_riza_gerekli": True}, "kutunun yanındaki cümle"),
         ({"alanlar": {"surum": 1, "alanlar": []}, "tekil_alan": ""}, "en az bir soru"),

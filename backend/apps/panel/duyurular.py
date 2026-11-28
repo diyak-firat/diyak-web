@@ -156,6 +156,7 @@ def detay(request, pk: int):
             "geri_cekebilir": duyuru.durum == Durum.ONAY_BEKLIYOR
             and (yetki.onaylayabilir_mi(k) or (duyuru.olusturan_id == k.pk and yetki.icerik_hazirlayabilir_mi(k))),
             "duzeltme_formu": DuzeltmeFormu(),
+            "surum": akis.surum(duyuru),
             **_silme_baglami(request, duyuru),
             **_kayit_baglami(request, duyuru),
         },
@@ -173,7 +174,7 @@ def onizleme(request, pk: int):
 def onayla(request, pk: int):
     duyuru = get_object_or_404(Duyuru, pk=pk)
     try:
-        akis.onayla(request.user, duyuru)
+        akis.onayla(request.user, duyuru, okunan_surum=request.POST.get("surum"))
         messages.success(request, "Onaylandı ve yayımlandı. Site birkaç dakika içinde güncellenir.")
     except ValidationError as hata:
         _hata_mesaji(request, hata)
@@ -216,7 +217,7 @@ def geri_cek(request, pk: int):
     duyuru = get_object_or_404(Duyuru, pk=pk)
     try:
         akis.geri_cek(request.user, duyuru)
-        messages.success(request, "Duyuru taslağa geri alındı; düzenleyebilirsiniz.")
+        messages.success(request, "Onay isteği geri çekildi. Duyuru taslağa döndü; düzenleyip yeniden onaya gönderebilirsiniz.")
     except ValidationError as hata:
         _hata_mesaji(request, hata)
     return redirect("panel:duyuru", pk=pk)

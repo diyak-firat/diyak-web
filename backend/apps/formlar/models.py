@@ -190,7 +190,11 @@ class Form(models.Model):
                 raise ValidationError("Yanıt geldikten sonra tekil alan ve birden çok yanıt ayarı değiştirilemez.")
 
     def silinme_tarihi_hesapla(self):
-        """Etkinlik bitişi (yoksa kapanış, o da yoksa etkinlik başlangıcı) + saklama süresi (§6)."""
+        """Etkinlik bitişi (yoksa kapanış, o da yoksa etkinlik başlangıcı) + saklama süresi (§6).
+
+        Etkinliği ve kapanışı olmayan formda (ör. üyelik kaydı) boş kalır; o zaman her yanıt kendi
+        gönderim tarihinden itibaren saklama süresi dolunca silinir (gece görevi, A5).
+        """
         etkinlik = self.etkinlik if self.etkinlik_id else None
         temel = (etkinlik and etkinlik.bitis) or self.kapanis or (etkinlik and etkinlik.baslangic)
         if temel is None or self.saklama_gun is None:
@@ -237,9 +241,8 @@ class Form(models.Model):
             eksik.append("Başlık boş.")
         if not self.alanlar.get("alanlar"):
             eksik.append("Formda en az bir soru olmalı.")
-        if self.kapanis is None:
-            eksik.append("Kapanış tarihi girilmeli.")
-        elif self.kapanis <= timezone.now():
+        # Kapanış isteğe bağlıdır: üyelik kaydı gibi formlar elle kapatılana kadar açık kalır.
+        if self.kapanis is not None and self.kapanis <= timezone.now():
             eksik.append("Kapanış tarihi geçmiş.")
         if self.acik_riza_gerekli and not self.acik_riza_metni.strip():
             eksik.append("Açık rıza sorulacaksa kutunun yanındaki cümle yazılmalı.")

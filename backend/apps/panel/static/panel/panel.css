@@ -1252,3 +1252,15 @@ fieldset.kume legend {
   margin: 0;
   margin-left: auto;
 }
+
+.geri-cek-kutusu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+.geri-cek-kutusu p {
+  flex: 1 1 420px;
+  margin: 0;
+}

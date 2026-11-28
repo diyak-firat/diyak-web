@@ -13,7 +13,10 @@
 <p class="bilgi bolum-ici">Bu etkinlik iptal edildi{% if duyuru.etkinlik.iptal_tarihi %} ({{ duyuru.etkinlik.iptal_tarihi|date:"d.m.Y H:i" }}){% endif %}. Sitede görünmez; kayıt formu kapalı, yanıtlar saklama süresi sonunda kendiliğinden silinir.</p>
 {% endif %}
 {% if duyuru.durum == 'onay_bekliyor' %}
-<p class="bilgi bolum-ici">Bu duyuru Yönetim Kurulu onayını bekliyor; onay bekleyen içerik düzenlenemez.{% if geri_cekebilir %} Değiştirmek için önce taslağa geri alın.{% endif %}</p>
+<div class="bilgi bolum-ici geri-cek-kutusu">
+  <p>Bu duyuru Yönetim Kurulu onayını bekliyor; onay bekleyen içerik düzenlenemez.{% if geri_cekebilir %} Değiştirmek isterseniz onay isteğini geri çekin: duyuru taslağa döner, düzenleyip yeniden onaya gönderirsiniz.{% endif %}</p>
+  {% if geri_cekebilir %}<form method="post" action="{% url 'panel:duyuru_geri_cek' duyuru.pk %}">{% csrf_token %}<button type="submit" class="dugme-ikincil">Geri çek ve düzenle</button></form>{% endif %}
+</div>
 {% endif %}
 
 {% include "panel/duyurular/_onizleme.html" with baslik=duyuru.baslik ozet=duyuru.ozet etiket=duyuru.etiket etiket_adi=duyuru.get_etiket_display govde=duyuru.govde tarih=duyuru.yayin_tarihi|default:duyuru.guncelleme etkinlik_zaman=duyuru.etkinlik.baslangic etkinlik_bitis=duyuru.etkinlik.bitis etkinlik_yer=duyuru.etkinlik.yer etkinlik_harita=duyuru.etkinlik.harita_baglantisi %}
@@ -28,6 +31,7 @@
   <p class="aciklama">Duyuruyu yukarıdaki haliyle okuyun. Onayladığınızda sitede yayımlanır ve işlem kaydına adınızla yazılır.{% if duyuru.olusturan_id == request.user.pk %} Bu duyuruyu siz hazırladınız; kayıtta “kendi içeriğini onayladı” olarak görünür.{% endif %}</p>
   <form method="post" action="{% url 'panel:duyuru_onayla' duyuru.pk %}" class="dugmeler">
     {% csrf_token %}
+    <input type="hidden" name="surum" value="{{ surum }}">
     <button type="submit">Onayla ve yayımla</button>
   </form>
   <form method="post" action="{% url 'panel:duyuru_duzeltme_iste' duyuru.pk %}" class="ust-bosluk">
@@ -38,12 +42,6 @@
 </section>
 {% endif %}
 
-{% if geri_cekebilir %}
-<form method="post" action="{% url 'panel:duyuru_geri_cek' duyuru.pk %}" class="dugmeler">
-  {% csrf_token %}
-  <button type="submit" class="dugme-ikincil">Taslağa geri al</button>
-</form>
-{% endif %}
 
 {% if silebilir or silme_istegi_gonderebilir or bekleyen_silme %}
 <section class="bolum" aria-labelledby="silme-bolumu">

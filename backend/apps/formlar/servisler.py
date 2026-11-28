@@ -9,6 +9,7 @@ Düzenleme kuralı (duyurularla aynı, PANEL.md §8):
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from apps.accounts.yetki import icerik_hazirlayabilir_mi, onaylayabilir_mi
 from apps.denetim.kayit import kaydet
@@ -81,6 +82,12 @@ def erken_kapat(kullanici, form: Form) -> Form:
         if not kapatabilir_mi(kullanici, form):
             raise PermissionDenied("Bu formu kapatma yetkiniz yok.")
         form.durum = FormDurumu.KAPALI
+        simdi = timezone.now()
+        if form.kapanis is None or form.kapanis > simdi:
+            # Erken kapatılan formun kapanışı bugündür; saklama süresi buradan hesaplanır.
+            form.kapanis = simdi
+            if form.acilis is not None and form.acilis >= simdi:
+                form.acilis = None
         form.save()
         kaydet(Eylem.FORM_KAPAMA, kullanici=kullanici, nesne=form)
     return form

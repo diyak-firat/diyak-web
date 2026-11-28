@@ -12,16 +12,20 @@
 </header>
 
 {% if form.durum == 'onay_bekliyor' %}
-<p class="bilgi bolum-ici">Bu form Yönetim Kurulu onayını bekliyor; onay bekleyen form düzenlenemez.{% if geri_cekebilir %} Değiştirmek için önce taslağa geri alın.{% endif %}</p>
+<div class="bilgi bolum-ici geri-cek-kutusu">
+  <p>Bu form Yönetim Kurulu onayını bekliyor; onay bekleyen form düzenlenemez.{% if geri_cekebilir %} Değiştirmek isterseniz onay isteğini geri çekin: form taslağa döner, düzenleyip yeniden onaya gönderirsiniz.{% endif %}</p>
+  {% if geri_cekebilir %}<form method="post" action="{% url 'panel:form_geri_cek' form.pk %}">{% csrf_token %}<button type="submit" class="dugme-ikincil">Geri çek ve düzenle</button></form>{% endif %}
+</div>
 {% endif %}
 
 <dl class="bilgiler">
   <dt>Form türü</dt><dd>{{ form.get_kayit_usulu_display }}</dd>
-  <dt>Açılış – kapanış</dt><dd>{{ form.acilis|date:"d.m.Y H:i"|default:"onaylanınca" }} – {{ form.kapanis|date:"d.m.Y H:i"|default:"—" }}</dd>
+  <dt>Açılış</dt><dd>{% if form.acilis %}{{ form.acilis|date:"d.m.Y H:i" }}{% else %}onaylanınca{% endif %}</dd>
+  <dt>Kapanış</dt><dd>{% if form.kapanis %}{{ form.kapanis|date:"d.m.Y H:i" }}{% else %}yok; elle kapatılana kadar açık{% endif %}</dd>
   {% if form.kayit_usulu != 'anket' %}<dt>Kontenjan</dt><dd>{% if form.kontenjan %}{{ kayit_sayisi }} / {{ form.kontenjan }}{% else %}sınırsız ({{ kayit_sayisi }} kişi){% endif %}</dd>{% endif %}
   <dt>Aynı kişiden birden çok yanıt</dt><dd>{{ form.coklu_yanit|yesno:"kabul edilir,kabul edilmez" }}</dd>
   <dt>Aydınlatma metni</dt><dd>{{ form.aydinlatma_metni }}</dd>
-  <dt>Saklama süresi</dt><dd>{{ form.saklama_gun }} gün{% if form.silinme_tarihi %} (yanıtlar {{ form.silinme_tarihi|date:"d.m.Y" }} tarihinde silinir){% endif %}</dd>
+  <dt>Saklama süresi</dt><dd>{{ form.saklama_gun }} gün{% if form.silinme_tarihi %} (yanıtlar {{ form.silinme_tarihi|date:"d.m.Y" }} tarihinde silinir){% else %} (her yanıt, gönderildiği günden bu kadar sonra silinir){% endif %}</dd>
   <dt>Sahipler</dt><dd>{% for s in form.sahipler.all %}{{ s.get_full_name|default:s.email }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
 </dl>
 
@@ -36,6 +40,7 @@
   <p class="aciklama">Formu yukarıdaki haliyle okuyun. Bütün maddeler işaretlenmeden form onaylanmaz. Onaylayınca form açılır ve işlem kaydına adınızla yazılır.{% if form.olusturan_id == request.user.pk %} Bu formu siz hazırladınız; kayıtta “kendi içeriğini onayladı” olarak görünür.{% endif %}</p>
   <form method="post" action="{% url 'panel:form_onayla' form.pk %}">
     {% csrf_token %}
+    <input type="hidden" name="surum" value="{{ surum }}">
     <fieldset class="kume kontrol-listesi">
       <legend>Kontrol listesi</legend>
       {% for a in onay_formu %}{% include "panel/_onay_alani.html" %}{% endfor %}
@@ -50,11 +55,6 @@
 </section>
 {% endif %}
 
-{% if geri_cekebilir %}
-<form method="post" action="{% url 'panel:form_geri_cek' form.pk %}" class="dugmeler">
-  {% csrf_token %}<button type="submit" class="dugme-ikincil">Taslağa geri al</button>
-</form>
-{% endif %}
 
 {% include "panel/formlar/_islemler.html" %}
 {% include "panel/formlar/_paylas.html" %}

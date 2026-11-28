@@ -193,7 +193,7 @@ Taslak ──▶ Onaya gönder ──▶ Yönetim Kurulu: Onayla ve yayımla ─
 
 Başka bir yerden (Word, e-posta) yapıştırdığınız metindeki renk, yazı tipi, görsel gibi biçimler atılır; yalnızca yukarıdaki biçimler kalır.
 
-**Onay beklerken** duyuru düzenlenemez. Bir şeyi değiştirmek isterseniz duyuruyu açıp **Taslağa geri al**a basın, düzeltip yeniden onaya gönderin.
+**Onay beklerken** duyuru düzenlenemez. Yanlışlıkla gönderdiyseniz veya bir şeyi değiştirmek isterseniz duyuruyu açıp en üstteki **Geri çek ve düzenle**ye basın; duyuru taslağa döner, düzeltip yeniden onaya gönderirsiniz. Bu sırada sayfayı okuyan bir Yönetim Kurulu üyesi eski hali onaylayamaz; panel ona içeriğin değiştiğini söyler ve güncel hali gösterir.
 
 **Düzeltme istenirse** e-postanıza bildirim gelir. Duyuruyu açtığınızda Yönetim Kurulu'nun notu en üstte görünür; düzeltip yeniden **Onaya gönder**e basın. Ana ekrandaki **Taslaklarım** listesinde bu duyurular "Düzeltme istendi" etiketiyle görünür.
 
@@ -245,7 +245,9 @@ Form üç adımda hazırlanır:
 2. **Ayarlar ve onay:** tür, tarihler, kayıt sonrası mesaj, kişisel veri, sahipler. Sonunda **Taslak olarak kaydet** (sonra devam etmek için) veya **Onaya gönder**. İki adımdaki her şey birlikte kaydedilir; **← Önceki** ile geri dönüp düzeltebilirsiniz.
 3. **Paylaşım:** bağlantı, karekod, formu kapatma. Form bir kez kaydedildikten sonra görünür.
 
-İlk iki adımda sağda önizleme durur. Kaydetmeden sayfadan çıkmaya çalışırsanız tarayıcı uyarır.
+İlk iki adımda sağda önizleme durur. Kaydetmeden paneldeki başka bir sayfaya geçmeye çalışırsanız "Kaydedilmemiş değişiklikler var" penceresi çıkar (**Sayfada kal** / **Kaydetmeden çık**). Sekmeyi kapatır veya sayfayı yenilerseniz aynı uyarıyı tarayıcının kendisi gösterir. Duyuru yazarken de aynısı geçerli.
+
+Onaya gönderdiğiniz bir formu değiştirmek isterseniz formu açıp en üstteki **Geri çek ve düzenle**ye basın; form taslağa döner.
 
 ### Form açmak
 
@@ -277,6 +279,7 @@ Sağdaki **Önizleme** siz yazdıkça formun ziyaretçiye nasıl görüneceğini
   - *Başvuru:* son düğme **Başvur**. Herkes başvurur, kapanıştan sonra seçim yapılır. Seçimli programlar (kamp, hackathon) için.
   - *Anket / geri bildirim:* son düğme **Gönder**. Kontenjan yoktur; etkinliğe bağlasanız bile sitede duyurunun altında düğme çıkmaz. Etkinlik sonrası memnuniyet formu için bunu seçin.
 - **Kontenjan:** Kayıt ve Başvuru türünde; boşsa sınırsız.
+- **Açılış ve kapanış** isteğe bağlıdır. Açılış boşsa form onaylanınca açılır. Kapanış boşsa form siz kapatana kadar açık kalır (üyelik kaydı gibi); bu durumda her yanıt, gönderildiği günden saklama süresi kadar sonra silinir.
 - **Aynı kişiden birden çok yanıt kabul et** (açık gelir): yanlış dolduran kişi yeniden gönderebilir; kontenjanda kişi tek sayılır, en son yanıtı geçerlidir. Üyelik kaydı gibi bir kez doldurulacak formlarda kapatın.
 - **Aynı kişiyi tanıyan alan:** genellikle E-posta; üyelik kaydında öğrenci numarası sorusu daha iyidir.
 - **Kayıt sonrası mesaj ve bağlantı:** gönderimden sonra görünür, ör. "Üyelik kaydınızı yaptınız!" ve WhatsApp grubunun bağlantısı. Bağlantının yanında kopyalama simgesi olur. Form tek yanıt alıyorsa kişi formu yeniden açtığında da bu mesajı ve bağlantıyı görür.
