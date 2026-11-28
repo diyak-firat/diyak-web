@@ -333,6 +333,7 @@ Paylaşım bağlantısı, karekod veya sitedeki "Kayıt ol" düğmesi formun dol
 Formun sayfasındaki **Yanıtlar (N)** düğmesi ya da Formlar listesindeki yanıt sayısı yanıt tablosunu açar. Görebilenler: formun sahipleri, Yönetim Kurulu ve Danışman (yalnızca görür). Başka formların sahipleri ve teknik sorumlu göremez. Tabloyu her açışınız işlem kaydına yazılır.
 
 - Üstte yanıtların hangi tarihte otomatik silineceği ve sayılar (yanıt, kişi, kabul, yedek…) yazar.
+- Uzun sorular ve cevaplar tabloda kısaltılır; çok soru varsa tablo yana kayar, solda yanıt numarası sabit kalır. **Bir soru başlığına tıklayınca** sorunun tamamı, **bir cevaba tıklayınca** soru ve cevabın tamamı tablonun hemen üstünde iki kutuda görünür (klavyede hücreye gelip Enter). Esc veya × kapatır.
 - **Ara** kutusu bütün cevaplarda arar; **Durum** süzgeci kabul / yedek / ret listelerini ayırır.
 - **Durum** (form sahibi ve Yönetim Kurulu): Kayıt formunda kişiyi yedekten kabule alabilir ya da reddedebilirsiniz. Başvuru formunda kapanıştan sonra her başvuruyu kabul, yedek veya ret olarak işaretleyin. Ankette durum yoktur.
 - **Katılım** (etkinliğe bağlı formlarda): Etkinlikten sonra her kişi için katıldı / katılmadı seçin. "Katılmadı" işaretlenen kişi sonraki bir formda aynı e-postayla (veya formun tanıdığı alanla) kayıt olursa, o formun tablosunda adının yanında **"Daha önce N etkinliğe kayıt olup katılmadı"** notu çıkar. Not yalnızca tabloyu görebilenlere görünür; kişiye, CSV'ye ve siteye çıkmaz. Kimse otomatik reddedilmez, karar sizindir.
