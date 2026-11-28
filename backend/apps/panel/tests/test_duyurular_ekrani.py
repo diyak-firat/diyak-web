@@ -206,6 +206,17 @@ def test_etkinlik_alanlari(client, tam_giris, editor):
     assert timezone.localtime(d.etkinlik.baslangic).strftime("%Y-%m-%d %H:%M") == "2027-03-14 15:00"
 
 
+def test_okurken_degisen_duyuru_onaylanmaz(client, tam_giris, editor, yk, bekleyen):
+    tam_giris(yk)
+    okunan = client.get(reverse("panel:duyuru", args=[bekleyen.pk])).context["surum"]
+    taslak = akis.geri_cek(editor, bekleyen)
+    servisler.kaydet_duyuru(editor, {"ozet": "Sonradan değişti."}, taslak)
+    akis.onaya_gonder(editor, Duyuru.objects.get(pk=bekleyen.pk))
+    yanit = client.post(reverse("panel:duyuru_onayla", args=[bekleyen.pk]), {"surum": okunan}, follow=True)
+    assert "siz okurken geri çekildi veya değiştirildi" in yanit.content.decode()
+    assert Duyuru.objects.get(pk=bekleyen.pk).durum == Durum.ONAY_BEKLIYOR
+
+
 def test_cevrim_ici_etkinlik_bitis_ve_harita(client, tam_giris, editor):
     tam_giris(editor)
     veri = form(

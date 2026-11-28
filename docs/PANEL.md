@@ -190,7 +190,8 @@ formlar.Form
   etkinlik          → Etkinlik, isteğe bağlı
   baslik, aciklama, slug
   durum             taslak | onay_bekliyor | acik | kapali | arsiv
-  acilis, kapanis   tarih-saat
+  acilis, kapanis   tarih-saat, ikisi de isteğe bağlı (açılış boşsa onaylanınca açılır; kapanış boşsa elle
+                    kapatılana kadar açık kalır; erken kapatılınca kapanış o an olur)
   kontenjan         int, boşsa sınırsız
   kayit_usulu       form türü: ilk_gelen (Kayıt) | basvuru (Başvuru) | anket (Anket / geri bildirim) (K-30, K-35)
                     son düğme türe göre sabittir: Kayıt ol / Başvur / Gönder; ankette kontenjan yoktur
@@ -204,7 +205,8 @@ formlar.Form
   tesekkur_baglantisi  kayıt sonrası bağlantı (ör. WhatsApp grubu), https, isteğe bağlı (K-34)
   acik_riza_gerekli bool ("açık rıza sor") + acik_riza_metni (kutunun yanındaki cümle)
   saklama_gun       int, zorunlu; varsayılan aydınlatma metnindeki süre (K-29), metindekinden uzun olamaz
-  silinme_tarihi    hesaplanır: etkinlik bitişi (yoksa kapanış) + saklama_gun
+  silinme_tarihi    hesaplanır: etkinlik bitişi (yoksa kapanış) + saklama_gun. Etkinliği ve kapanışı olmayan
+                    formda (ör. üyelik kaydı) boştur; her yanıt kendi gönderiminden saklama_gun sonra silinir
   sahipler          → Kullanici (çoka çok)
   olusturan, onaylayan, onay_notu, zaman damgaları
 
@@ -322,6 +324,8 @@ Yayına giden her şey (duyuru, form, ekip sayfası değişikliği) **Yönetim K
 - Tek bir Yönetim Kurulu üyesinin onayı yeterlidir.
 - Yönetim Kurulu üyesi kendi hazırladığı içeriği de onaylayabilir. Bu durum işlem kaydında "kendi içeriğini onayladı" olarak görünür.
 - "Düzeltme iste" denirse içerik not ile birlikte taslağa döner ve hazırlayan kişiye e-posta gider.
+- **Geri çekme:** Hazırlayan (veya bir Yönetim Kurulu üyesi), onay bekleyen içeriği sayfanın başındaki **Geri çek ve düzenle** ile taslağa döndürür, düzenler ve yeniden gönderir. Onay bekleyen içerik doğrudan düzenlenmez.
+- **Okunan hal onaylanır:** Onay ekranı, okunan halin sürümünü (son değişiklik zamanı) taşır. Yönetim Kurulu üyesi okurken içerik geri çekilir veya değişirse onay reddedilir, sayfa güncel haliyle yeniden açılır ve "siz okurken değişti" uyarısı gösterilir.
 
 ### Duyuru
 

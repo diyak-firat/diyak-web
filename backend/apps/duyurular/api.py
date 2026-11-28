@@ -4,7 +4,7 @@ Yalnızca yayımlanmış duyurular döner. Alanlar tek tek yazılır; hazırlaya
 gibi panel içi bilgiler API'de yoktur. Salt okunurdur, giriş gerektirmez.
 """
 
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 from rest_framework import generics, serializers
 from rest_framework.permissions import AllowAny
@@ -27,10 +27,11 @@ class EtkinlikSerializer(serializers.ModelSerializer):
 
         simdi = timezone.now()
         form = (
-            Form.objects.filter(etkinlik=etkinlik, durum=FormDurumu.ACIK, kapanis__gt=simdi)
+            Form.objects.filter(etkinlik=etkinlik, durum=FormDurumu.ACIK)
+            .filter(Q(kapanis__isnull=True) | Q(kapanis__gt=simdi))
             .exclude(kayit_usulu=KayitUsulu.ANKET)  # anket sitede düğme çıkarmaz (K-35)
             .filter(Q(acilis__isnull=True) | Q(acilis__lte=simdi))
-            .order_by("kapanis")
+            .order_by(F("kapanis").asc(nulls_last=True))
             .first()
         )
         if form is None:

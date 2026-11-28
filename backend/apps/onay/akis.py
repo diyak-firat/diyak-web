@@ -43,13 +43,27 @@ def onaya_gonder(kullanici, nesne):
     return nesne
 
 
-def onayla(kullanici, nesne):
+def surum(nesne) -> str:
+    """Onay ekranında okunan halin kimliği: son değişiklik zamanı."""
+    return nesne.guncelleme.isoformat() if getattr(nesne, "guncelleme", None) else ""
+
+
+DEGISTI = "Bu içerik siz okurken geri çekildi veya değiştirildi. Güncel hali aşağıda; onaylamadan önce yeniden okuyun."
+
+
+def onayla(kullanici, nesne, okunan_surum: str | None = None):
+    """``okunan_surum`` verilirse (onay ekranı), Yönetim Kurulu üyesi okurken içerik değiştiyse onay reddedilir.
+
+    Böylece hazırlayan içeriği geri çekip düzenleyip yeniden gönderse bile okunmamış hal onaylanmaz.
+    """
     if not onaylayabilir_mi(kullanici):
         raise PermissionDenied("Onay yalnızca Yönetim Kurulu üyesi tarafından verilir.")
     with transaction.atomic():
         nesne = _kilitle(nesne)
+        if okunan_surum is not None and okunan_surum != surum(nesne):
+            raise ValidationError(DEGISTI)
         if nesne.durum != ONAY_BEKLIYOR:
-            raise ValidationError("Bu içerik onay beklemiyor.")
+            raise ValidationError(DEGISTI if okunan_surum is not None else "Bu içerik onay beklemiyor.")
         if eksikler := nesne.eksikler():
             raise ValidationError(eksikler)
         nesne.onaylayan = kullanici

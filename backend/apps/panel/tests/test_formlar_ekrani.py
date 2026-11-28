@@ -218,6 +218,30 @@ def test_onay_kontrol_listesi_tam_olmali(client, tam_giris, yk, bekleyen):
     assert bekleyen.durum == FormDurumu.ACIK and bekleyen.onaylayan == yk
 
 
+def test_hazirlayan_geri_cekip_duzenler_okunmamis_hal_onaylanmaz(client, tam_giris, editor, yk, metin, bekleyen):
+    """Editör yanlışlıkla gönderdiyse geri çeker; YK okurken içerik değiştiyse eski sayfadan onay verilemez."""
+    tam_giris(yk)
+    sayfa = client.get(reverse("panel:form", args=[bekleyen.pk]))
+    okunan = sayfa.context["surum"]
+    assert f'name="surum" value="{okunan}"' in sayfa.content.decode()
+    tam_giris(editor)
+    sayfa = client.get(reverse("panel:form", args=[bekleyen.pk])).content.decode()
+    assert "Geri çek ve düzenle" in sayfa.split("Ziyaretçinin göreceği form")[0]  # düğme sayfanın başında
+    client.post(reverse("panel:form_geri_cek", args=[bekleyen.pk]))
+    client.post(reverse("panel:form", args=[bekleyen.pk]), gonderi(metin, baslik="Düzeltilmiş başlık", islem="onaya_gonder", sahipler=[editor.pk]))
+    bekleyen.refresh_from_db()
+    assert bekleyen.durum == FormDurumu.ONAY_BEKLIYOR and bekleyen.baslik == "Düzeltilmiş başlık"
+    tam_giris(yk)
+    hepsi = {k: "on" for k in ("gerekli", "ozel_nitelikli", "aydinlatma", "saklama", "sahipler")}
+    yanit = client.post(reverse("panel:form_onayla", args=[bekleyen.pk]), {**hepsi, "surum": okunan}, follow=True)
+    assert "siz okurken geri çekildi veya değiştirildi" in yanit.content.decode()
+    bekleyen.refresh_from_db()
+    assert bekleyen.durum == FormDurumu.ONAY_BEKLIYOR  # okunmamış hal onaylanmadı
+    client.post(reverse("panel:form_onayla", args=[bekleyen.pk]), {**hepsi, "surum": yanit.context["surum"]})
+    bekleyen.refresh_from_db()
+    assert bekleyen.durum == FormDurumu.ACIK
+
+
 def test_yk_acik_formu_duzenler_ve_kayda_gecer(client, tam_giris, yk, metin, acik):
     tam_giris(yk)
     client.post(reverse("panel:form", args=[acik.pk]), gonderi(metin, baslik="Atölye kaydı (güncel)", sahipler=[yk.pk]))
