@@ -29,22 +29,31 @@
     etiketOge.classList.toggle('etkinlik', etkinlik);
     etkinlikAlanlari.hidden = !etkinlik;
     hedef('etkinlik').hidden = !etkinlik;
-    // Var olan etkinlik seçiliyse yeni etkinlik alanları gizlenir; önizleme kaydedilmiş bilgiyi gösterir.
-    const secim = form.querySelector('[data-etkinlik-secimi]');
-    const yeni = !secim || !secim.value;
-    form.querySelector('[data-yeni-etkinlik]').hidden = !yeni;
-    if (yeni) {
-      const zaman = alan('etkinlik_baslangic').value;
-      hedef('zaman').textContent = zaman ? zamanBicimi.format(new Date(zaman)) : '[Tarih ve saat]';
-      hedef('yer').textContent = alan('etkinlik_yer').value.trim() || '[Yer]';
-    } else if (secim.value !== secim.dataset.ilk) {
-      hedef('zaman').textContent = secim.options[secim.selectedIndex].text.split(' · ').pop();
-      hedef('yer').textContent = '(kaydedince görünür)';
+    // Çevrim içi etkinliğin haritası olmaz: alan gizlenir (sunucu da boşaltır).
+    const cevrimIci = alan('etkinlik_bicimi').value === 'cevrim_ici';
+    form.querySelector('[data-harita-alani]').hidden = cevrimIci;
+    const zaman = alan('etkinlik_baslangic').value;
+    const bitis = alan('etkinlik_bitis').value;
+    let zamanMetni = zaman ? zamanBicimi.format(new Date(zaman)) : '[Tarih ve saat]';
+    if (zaman && bitis) {
+      const ayniGun = zaman.slice(0, 10) === bitis.slice(0, 10);
+      zamanMetni += ` – ${(ayniGun ? saatBicimi : zamanBicimi).format(new Date(bitis))}`;
+    }
+    hedef('zaman').textContent = zamanMetni;
+    // Sitedeki gibi: harita bağlantısı varsa yer adı haritayı yeni sekmede açar.
+    const yer = alan('etkinlik_yer').value.trim() || '[Yer]';
+    const harita = alan('etkinlik_harita').value.trim();
+    const yerOge = hedef('yer');
+    yerOge.replaceChildren();
+    if (!cevrimIci && harita.startsWith('https://')) {
+      const a = document.createElement('a');
+      Object.assign(a, { href: harita, target: '_blank', rel: 'noopener noreferrer', textContent: yer });
+      yerOge.append(a);
+    } else {
+      yerOge.textContent = yer;
     }
   }
 
-  const ilkSecim = form.querySelector('[data-etkinlik-secimi]');
-  if (ilkSecim) ilkSecim.dataset.ilk = ilkSecim.value;
   form.addEventListener('input', guncelle);
   form.addEventListener('change', guncelle);
   // Gövde editörden gelir (editor.js). Editörün ürettiği HTML yalnızca izin listesindeki öğeleri

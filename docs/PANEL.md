@@ -35,7 +35,7 @@ Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt fo
 **İlk sürümde var:**
 
 - Duyuru yazma, düzenleme, önizleme, onaya gönderme, yayımlama, yayından kaldırma
-- Etkinlik oluşturma ve etkinliğe bağlı (ya da bağımsız) kayıt formu
+- Etkinlik duyurusu (yüz yüze / çevrim içi, tarih, yer, harita bağlantısı) ve etkinliğe bağlı (ya da bağımsız) kayıt formu
 - Esnek form oluşturucu (§7)
 - Herkese açık form sayfası, kontenjan ve kapanış tarihi
 - Yanıtları tablo halinde görme, arama, CSV indirme
@@ -121,9 +121,8 @@ Tüm ekranlar Türkçe.
 | --- | --- | --- |
 | **Giriş** | E-posta + şifre, ardından 2FA kodu | Herkes |
 | **Ana ekran** | **Onay bekleyenler** (Yönetim Kurulu için en üstte), taslaklarım, açık formlar ve doluluk oranları, son 7 günün yanıt sayıları | Herkes (yetkisine göre) |
-| **Duyurular** | Liste: başlık, etiket, durum, son değişiklik. Filtre: durum, etiket | Editör, Yönetim Kurulu |
-| **Duyuru düzenle** | Başlık, etiket, özet, metin editörü, kapak görseli, bağlı etkinlik (isteğe bağlı). **Canlı önizleme** (sitedeki gönderi sayfasının görünümü). Düğmeler: Kaydet · Onaya gönder · (Yönetim Kurulu) Yayımla | Editör, Yönetim Kurulu |
-| **Etkinlikler** | Liste: ad, tarih, yer, form durumu, kayıt sayısı / kontenjan | Editör, Yönetim Kurulu |
+| **Duyurular** | Liste: başlık, etiket, etkinlik tarihi, durum, son değişiklik. Filtre: durum, etiket, etkinlik zamanı (yaklaşan / geçmiş) | Editör, Yönetim Kurulu |
+| **Duyuru düzenle** | Başlık, etiket, özet, metin editörü, kapak görseli. Etiket "Etkinlik" ise etkinlik bilgisi: biçim (yüz yüze / çevrim içi), başlangıç, bitiş, yer, harita bağlantısı (yalnızca yüz yüze). Etkinliklerin ayrı ekranı yoktur (K-31). **Canlı önizleme** (sitedeki gönderi sayfasının görünümü). Düğmeler: Kaydet · Onaya gönder · (Yönetim Kurulu) Yayımla | Editör, Yönetim Kurulu |
 | **Form oluştur / düzenle** | Form ayarları (açılış, kapanış, kontenjan, saklama süresi, aydınlatma metni, açık rıza gerekli mi, form sahipleri) ve alanlar (§7). Formun **önizlemesi** | Editör, Yönetim Kurulu |
 | **Onay ekranı** | Onaya gönderilen duyuru, form veya ekip değişikliğinin tam görünümü; formlar için kontrol listesi; Onayla / Düzeltme iste (not ile) | Yönetim Kurulu |
 | **Yanıtlar** | Formun yanıt tablosu, arama, CSV indir, tek yanıt silme, katılım işaretleme (katıldı / katılmadı). Daha önce kayıt olup katılmayan kişilerin yanında bilgi notu. Üstte: "Bu yanıtlar GG.AA.YYYY tarihinde otomatik silinecek" | Form sahibi, Yönetim Kurulu, Danışman |
@@ -166,9 +165,11 @@ duyurular.Duyuru
   yayin_tarihi      yayımlanınca dolar
   olusturan, onaylayan, onay_notu, olusturma, guncelleme
 
-etkinlikler.Etkinlik
-  ad, aciklama (kısa), baslangic (tarih-saat), bitis (isteğe bağlı), yer
-  cevrim_ici        bool
+etkinlikler.Etkinlik           Ayrı ekranı yok; etkinlik etiketli duyurunun içinden düzenlenir (K-31)
+  ad                duyurunun başlığı (kaydederken eşitlenir)
+  baslangic (tarih-saat), bitis (isteğe bağlı), yer
+  cevrim_ici        bool (ekranda "Biçim: yüz yüze / çevrim içi")
+  harita_baglantisi yalnızca Google Haritalar, yalnızca yüz yüze etkinlikte
 
 formlar.AydinlatmaMetni       Sürümlü: yanıt hangi metne onay verdiyse o kayıtlıdır
   baslik, metin, surum, yururluk_tarihi
@@ -405,7 +406,7 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 ## 10. Arayüz kuralları
 
 - Renk, yazı tipi ve boşluklar sitenin `tokens.css` dosyasından gelir (DESIGN.md). Panel için yeni renk eklenmez. Durum bilgisi (taslak, onay bekliyor, yayında, kapalı) mevcut lacivert ve gri tonlarla, etiket (chip) biçiminde gösterilir.
-- **Düzen:** Solda dar bir menü (Ana ekran, Duyurular, Etkinlikler, Yanıtlar, Ekip, Kullanıcılar, İşlem kaydı), sağda içerik. 900px altında menü üstte açılır bir menüye dönüşür. Editörler ve Yönetim Kurulu telefondan da duyuru yazıp onay verebilmeli.
+- **Düzen:** Solda dar bir menü (Ana ekran, Duyurular, Formlar, Ekip, Kullanıcılar, İşlem kaydı), sağda içerik. 900px altında menü üstte açılır bir menüye dönüşür. Editörler ve Yönetim Kurulu telefondan da duyuru yazıp onay verebilmeli.
 - **Form oluşturucu:** Alanlar alt alta kartlar halinde; her kartta tür, etiket, zorunlu anahtarı, yukarı/aşağı ve sil. Sona "Alan ekle". Sağda/altta formun canlı önizlemesi. Kaldırılamayan aydınlatma alanı kilit simgesiyle gösterilir.
 - **Tablolar:** Satır çizgileri, kart yok (sitenin liste diliyle aynı). Dar ekranda yatay kaydırma kutusu içinde.
 - **Metinler:** Düğmeler ne olacağını söyler: "Onaya gönder", "Onayla ve yayımla", "Formu kapat". Hata mesajları neyin yanlış olduğunu ve nasıl düzeltileceğini söyler.

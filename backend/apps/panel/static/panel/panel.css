@@ -559,8 +559,15 @@ fieldset.etkinlik-alanlari legend {
   padding: 0 6px;
   font-weight: 500;
 }
-.etkinlik-alanlari[hidden] {
+.etkinlik-alanlari[hidden],
+[data-harita-alani][hidden] {
   display: none;
+}
+.alan-cifti {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: start;
+  gap: 0 16px;
 }
 
 /* Editör (Tiptap) */
