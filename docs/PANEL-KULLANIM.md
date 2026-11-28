@@ -99,7 +99,7 @@ Her rolün bir **bitiş tarihi** vardır, genellikle dönem sonu (bir sonraki Ol
 | **Danışman** | Akademik danışman | Her şeyi görüntüler, işlem kaydını izler, değiştirmez |
 | **Teknik sorumlu** | 1–2 kişi | Hesap bakımı: 2FA sıfırlama, giriş kilidi açma, teknik sorumlu daveti. İçeriklere ve form yanıtlarına erişmez |
 
-\* Yanıt tablosu henüz eklenmedi ([13. bölüm](#13-yakında-eklenecek-bölümler)).
+
 
 **Kimse kendi rolünü değiştiremez.** Başkan kendine rol veremez, kendi rolünü uzatamaz veya kaldıramaz; bunu Başkan Yardımcısı yapar (ya da tersi). Kimse kendi hesabını kapatamaz.
 
@@ -328,6 +328,21 @@ Paylaşım bağlantısı, karekod veya sitedeki "Kayıt ol" düğmesi formun dol
 - **Erken kapatmak:** form sahibi veya Yönetim Kurulu **Formu şimdi kapat**a basar; pencerede onaylar.
 - **Silmek:** yalnızca hiç onaylanmamış taslak silinir. Açılmış form kapatılır, silinmez.
 
+### Yanıtlar
+
+Formun sayfasındaki **Yanıtlar (N)** düğmesi ya da Formlar listesindeki yanıt sayısı yanıt tablosunu açar. Görebilenler: formun sahipleri, Yönetim Kurulu ve Danışman (yalnızca görür). Başka formların sahipleri ve teknik sorumlu göremez. Tabloyu her açışınız işlem kaydına yazılır.
+
+- Üstte yanıtların hangi tarihte otomatik silineceği ve sayılar (yanıt, kişi, kabul, yedek…) yazar.
+- **Ara** kutusu bütün cevaplarda arar; **Durum** süzgeci kabul / yedek / ret listelerini ayırır.
+- **Durum** (form sahibi ve Yönetim Kurulu): Kayıt formunda kişiyi yedekten kabule alabilir ya da reddedebilirsiniz. Başvuru formunda kapanıştan sonra her başvuruyu kabul, yedek veya ret olarak işaretleyin. Ankette durum yoktur.
+- **Katılım** (etkinliğe bağlı formlarda): Etkinlikten sonra her kişi için katıldı / katılmadı seçin. "Katılmadı" işaretlenen kişi sonraki bir formda aynı e-postayla (veya formun tanıdığı alanla) kayıt olursa, o formun tablosunda adının yanında **"Daha önce N etkinliğe kayıt olup katılmadı"** notu çıkar. Not yalnızca tabloyu görebilenlere görünür; kişiye, CSV'ye ve siteye çıkmaz. Kimse otomatik reddedilmez, karar sizindir.
+- Seçimleri yaptıktan sonra **Değişiklikleri kaydet**. Kaydetmeden çıkarsanız uyarı alırsınız.
+- Aynı kişi formu birden çok kez gönderdiyse eski yanıtları "eski yanıt" etiketiyle soluk görünür; geçerli olan en son yanıttır.
+- **CSV indir** (form sahibi ve Yönetim Kurulu): Excel'de Türkçe karakterlerle açılır. İndirme işlem kaydına yazılır. Dosyayı işiniz bitince silin; kimseyle paylaşmayın.
+- **Sil** (yalnızca Yönetim Kurulu): Kişi verilerinin silinmesini istediğinde o yanıtı siler. Onay penceresi çıkar; silme işlem kaydına yanıt numarasıyla yazılır, kişinin adı yazılmaz.
+
+Yanıtlar saklama süresi dolunca her gece otomatik silinir ve form arşive geçer. Kapanış tarihi geçen formlar da her gece kendiliğinden kapanır.
+
 ## 12. Ekip sayfası
 
 Sitedeki **Ekip** sayfası panelden yönetilir. Editörler ve Yönetim Kurulu düzenler, Danışman görür, Yönetim Kurulu onaylar.
@@ -375,7 +390,6 @@ Bu ekranlar eklendikçe rehbere adım adım bölümleri yazılacak:
 
 | Bölüm | Kimler | Ne yapılacak |
 | --- | --- | --- |
-| **Yanıtlar** | Form sahibi, Yönetim Kurulu, Danışman | Yanıt tablosu, CSV indirme, katılım işaretleme, kabul / yedek / ret |
 | **Yanıtlar** | Form sahibi, Yönetim Kurulu, Danışman | Yanıtları görme, CSV indirme, tek yanıt silme |
 
 Ortak kural: yayına giden her şey (duyuru, form, ekip değişikliği) bir Yönetim Kurulu üyesinin panelde **Onayla**ya basmasıyla yayımlanır. E-postadaki bir bağlantıya tıklamak onay vermez.

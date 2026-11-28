@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import duyurular, ekip, formlar, hesabim, islem_kaydi, kullanicilar, views
+from . import duyurular, ekip, formlar, hesabim, yanitlar, islem_kaydi, kullanicilar, views
 
 app_name = "panel"
 
@@ -35,6 +35,9 @@ urlpatterns = [
     path("formlar/<int:pk>/sil/", formlar.sil, name="form_sil"),
     path("formlar/<int:pk>/karekod.<str:bicim>", formlar.karekod, name="form_karekod"),
     path("formlar/<int:pk>/ekler/", formlar.ek_ekle, name="form_ek_ekle"),
+    path("formlar/<int:pk>/yanitlar/", yanitlar.liste, name="form_yanitlar"),
+    path("formlar/<int:pk>/yanitlar.csv", yanitlar.csv_indir, name="form_yanitlar_csv"),
+    path("formlar/<int:pk>/yanitlar/<int:yanit_pk>/sil/", yanitlar.sil, name="form_yanit_sil"),
     path("formlar/<int:pk>/ekler/<int:ek_pk>/", formlar.ek_indir, name="form_ek_indir"),
     path("formlar/<int:pk>/ekler/<int:ek_pk>/sil/", formlar.ek_sil, name="form_ek_sil"),
     path(

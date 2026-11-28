@@ -8,7 +8,7 @@
     <p class="ust-baslik"><a href="{% url 'panel:formlar' %}">Formlar</a>{% if duyuru %} · <a href="{% url 'panel:duyuru' duyuru.pk %}">{{ duyuru.baslik }}</a>{% endif %}</p>
     <h1>{% if form %}Formu düzenle{% else %}Yeni form{% endif %}</h1>
   </div>
-  {% if form %}<div class="etiketler">{% include "panel/formlar/_durum.html" with f=form %}</div>{% endif %}
+  <div class="etiketler">{% if form %}{% if yanit_gorebilir and form.durum != 'taslak' and form.durum != 'onay_bekliyor' %}<a class="dugme dugme-ikincil" href="{% url 'panel:form_yanitlar' form.pk %}">Yanıtlar ({{ yanit_sayisi }})</a> {% endif %}{% include "panel/formlar/_durum.html" with f=form %}{% endif %}</div>
 </header>
 
 {% if form.durum == 'taslak' and form.onay_notu %}
