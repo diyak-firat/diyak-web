@@ -195,7 +195,6 @@ def _duzenleme_baglami(request, ayar, form):
         "ayar": ayar,
         "form": form,
         "olusturucu": _olusturucu_verisi(form),
-        "ek_formu": FormEkiFormu(),
         **(_ortak_baglam(request, form) if form else {}),
     }
 
@@ -355,20 +354,33 @@ def gorsel_yukle(request):
     return JsonResponse({"gorsel": yol, "adres": default_storage.url(yol)})
 
 
+def _json_istegi(request) -> bool:
+    """Form oluşturucu (formlar.js) PDF'leri sayfadan ayrılmadan yükler ve kaldırır."""
+    return "application/json" in request.headers.get("Accept", "")
+
+
 @require_POST
 @hazirlayan
 def ek_ekle(request, pk: int):
     form = get_object_or_404(Form, pk=pk)
     ek_formu = FormEkiFormu(request.POST, request.FILES)
+    hata_mesaji = None
     if not ek_formu.is_valid():
-        messages.error(request, "Ek için ad ve PDF dosyası seçin.")
-        return redirect(reverse("panel:form", args=[pk]) + "#ekler")
-    try:
-        servisler.ek_ekle(request.user, form, ek_formu.cleaned_data["dosya"], ek_formu.cleaned_data["ad"])
+        hata_mesaji = "Ek için ad ve PDF dosyası seçin."
+    else:
+        try:
+            ek = servisler.ek_ekle(request.user, form, ek_formu.cleaned_data["dosya"], ek_formu.cleaned_data["ad"])
+        except ValidationError as hata:
+            hata_mesaji = hata.messages[0]
+    if _json_istegi(request):
+        if hata_mesaji:
+            return JsonResponse({"hata": hata_mesaji}, status=400)
+        return JsonResponse({"id": ek.pk, "ad": ek.ad, "adres": _panel_ek_adresi(ek)})
+    if hata_mesaji:
+        messages.error(request, hata_mesaji)
+    else:
         messages.success(request, "PDF eklendi.")
-    except ValidationError as hata:
-        _hatalar(request, hata)
-    return redirect("panel:form", pk=pk)
+    return redirect(reverse("panel:form", args=[pk]) + "#belgeler")
 
 
 def ek_yaniti(ek: FormEki):
@@ -391,10 +403,15 @@ def ek_sil(request, pk: int, ek_pk: int):
     ek = get_object_or_404(FormEki, pk=ek_pk, form_id=pk)
     try:
         servisler.ek_sil(request.user, ek)
-        messages.success(request, "Ek kaldırıldı.")
     except ValidationError as hata:
+        if _json_istegi(request):
+            return JsonResponse({"hata": hata.messages[0]}, status=400)
         _hatalar(request, hata)
-    return redirect(reverse("panel:form", args=[pk]) + "#ekler")
+        return redirect(reverse("panel:form", args=[pk]) + "#belgeler")
+    if _json_istegi(request):
+        return JsonResponse({"tamam": True})
+    messages.success(request, "Ek kaldırıldı.")
+    return redirect(reverse("panel:form", args=[pk]) + "#belgeler")
 
 
 def duyurunun_formlari(duyuru: Duyuru):

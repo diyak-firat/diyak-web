@@ -27,7 +27,13 @@
     });
     // Sayılar kaydırıcının hemen altında, aynı genişlikte durur; uç etiketleri iki yanda.
     const sayilar = el('div', { class: 'olcek-sayilar', 'aria-hidden': 'true' });
-    for (const d of degerler) sayilar.append(el('span', {}, String(d)));
+    // Her sayı, başparmağın o değerdeki merkezinin altına konur: 10px + (genişlik - 20px) × oran.
+    degerler.forEach((d) => {
+      const oran = (d - enAz) / (enCok - enAz);
+      const sayi = el('span', {}, String(d));
+      sayi.style.left = `calc(10px + (100% - 20px) * ${oran})`;
+      sayilar.append(sayi);
+    });
     const kolon = el('div', { class: 'olcek-kolon' });
     kolon.append(kaydirici, sayilar);
     const satir = el('div', { class: 'olcek-kaydirici' });

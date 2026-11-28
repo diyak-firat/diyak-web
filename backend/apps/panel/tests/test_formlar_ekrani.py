@@ -309,6 +309,19 @@ def test_pdf_ekleri(client, tam_giris, editor, taslak):
     assert not taslak.ekler.exists()
 
 
+def test_pdf_ekleri_json_ile(client, tam_giris, editor, taslak):
+    """Oluşturucu PDF'leri sayfadan ayrılmadan yükler ve kaldırır."""
+    tam_giris(editor)
+    json_basligi = {"HTTP_ACCEPT": "application/json"}
+    yanit = client.post(reverse("panel:form_ek_ekle", args=[taslak.pk]), {"ad": "Kurallar", "dosya": pdf()}, **json_basligi)
+    ek = yanit.json()
+    assert ek["ad"] == "Kurallar" and ek["adres"] == reverse("panel:form_ek_indir", args=[taslak.pk, ek["id"]])
+    yanit = client.post(reverse("panel:form_ek_ekle", args=[taslak.pk]), {"ad": "Sahte", "dosya": SimpleUploadedFile("x.pdf", b"MZ", content_type="application/pdf")}, **json_basligi)
+    assert yanit.status_code == 400 and yanit.json()["hata"] == "Dosya PDF değil."
+    yanit = client.post(reverse("panel:form_ek_sil", args=[taslak.pk, ek["id"]]), **json_basligi)
+    assert yanit.json() == {"tamam": True} and not taslak.ekler.exists()
+
+
 def test_onizlemede_pdf_bagli_onay_ve_istege_bagli_riza(client, tam_giris, editor, yk, metin, taslak):
     from django.core.files.base import ContentFile
 
