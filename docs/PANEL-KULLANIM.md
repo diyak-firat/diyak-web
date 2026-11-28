@@ -239,7 +239,7 @@ Taslak ──▶ Onaya gönder ──▶ Yönetim Kurulu: kontrol listesi + Onay
               └──── Düzeltme iste ◀────┘
 ```
 
-Form sayfası üç sekmeden oluşur: **Form ve sorular** (başlık, açıklama, sorular), **Ayarlar** (tür, tarihler, kişisel veri, sahipler) ve **Ekler ve paylaşım** (PDF ekleri, paylaşım bağlantısı, karekod, formu kapatma). İlk iki sekmede sağda önizleme durur; **Kaydet** iki sekmedeki her şeyi birlikte kaydeder.
+Form sayfası üç sekmeden oluşur: **Form ve sorular** (başlık, açıklama, sorular, PDF belgeleri), **Ayarlar** (tür, tarihler, kişisel veri, sahipler) ve **Paylaşım** (bağlantı, karekod, formu kapatma). İlk iki sekmede sağda önizleme durur; **Kaydet** iki sekmedeki her şeyi birlikte kaydeder.
 
 ### Form açmak
 
@@ -256,7 +256,7 @@ Form Ad, Soyad, E-posta, Bölüm ve Sınıf sorularıyla hazır açılır; hepsi
   - tek seçim, açılır liste, çoklu seçim (seçenekleri her satıra bir tane yazın; isterseniz sona "Diğer: ___" eklenir)
   - tarih veya tarih-saat
   - ölçek (başı 0 veya 1, sonu 2–10; uçlara "Hiç" / "Çok" gibi etiket yazılabilir). Formda kaydırıcı olarak görünür; kişi kaydırarak veya ok tuşlarıyla seçer. Önizlemede deneyebilirsiniz
-  - onay kutusu (isterseniz forma eklediğiniz bir PDF'i bağlayın; formda "Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)" görünür)
+  - onay kutusu (isterseniz bir PDF bağlayın: sorunun içinden doğrudan yükleyebilir ya da Belgeler'e eklediğiniz bir PDF'i seçebilirsiniz; formda "Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)" görünür)
 - **Sıra:** her sorunun üstündeki **Yukarı** / **Aşağı** düğmeleriyle. **Sil** soruyu kaldırır.
 - **Görsel:** her soruya bir görsel eklenebilir (JPEG, PNG, WebP; konum gibi gizli bilgiler silinir).
 - Soru ve seçeneklere HTML veya bağlantı yazılamaz.
@@ -277,7 +277,7 @@ Sağdaki **Önizleme** siz yazdıkça formun ziyaretçiye nasıl görüneceğini
 - **Aydınlatma metni** ve **saklama süresi** (boşsa 10 yıl). Formun sonundaki "Aydınlatma metnini okudum ve anladım" kutusu zorunludur; ziyaretçi metnin tamamını ve üniversitedeki resmî kaynağını açabilir.
 - **Açık rıza sor:** aydınlatma metninin kapsamadığı bir izin için (ör. fotoğrafların sosyal medyada paylaşılması). Kutunun yanındaki cümleyi siz yazarsınız. Kutu **isteğe bağlıdır**: işaretlemeyen kişi de formu gönderebilir; kimin izin verdiği yanıtlarda görünür. Rıza, katılımın şartı yapılamaz.
 - **Form sahipleri:** yanıtları görecek ve formu erken kapatabilecek kişiler. Siz hazır seçili gelirsiniz.
-- **Kapak görseli** ve **PDF ekleri** (ör. katılım koşulları; yalnızca düz PDF, en fazla 10 MB, en fazla 5 ek). PDF'ler form kaydedildikten sonra sayfanın altındaki **PDF ekleri** bölümünden eklenir. Bir onay kutusu sorusuna bağlanan PDF o sorunun yanında, bağlanmayanlar formun başında indirme bağlantısı olarak görünür.
+- **Kapak görseli** ve **PDF ekleri** (ör. katılım koşulları; yalnızca düz PDF, en fazla 10 MB, en fazla 5 ek). PDF'ler **Form ve sorular** sekmesindeki **Belgeler** bölümünden veya onay kutusu sorusunun içinden eklenir; sayfa yenilenmez. Form hiç kaydedilmemişse önce bir kez **Kaydet**'e basın. Bir onay kutusu sorusuna bağlanan PDF o sorunun yanında, bağlanmayanlar formun başında indirme bağlantısı olarak görünür.
 
 **Kaydet** taslak olarak saklar; **Onaya gönder** Yönetim Kurulu'na iletir.
 

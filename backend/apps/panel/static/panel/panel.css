@@ -114,6 +114,15 @@ input[type='radio'] {
   flex-direction: column;
   gap: 24px;
 }
+@media (min-width: 901px) {
+  /* Masaüstünde menü sayfayla kaymaz; kendisi uzunsa kendi içinde kayar. */
+  .menu {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
 
 .menu-marka {
   padding: 0 24px;
@@ -302,7 +311,7 @@ button:hover,
 .form-alan label {
   font-weight: 500;
 }
-input:not([type='checkbox']):not([type='radio']),
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
 select,
 textarea {
   width: 100%;
@@ -1096,27 +1105,71 @@ fieldset.kume legend {
 .olcek-kolon {
   flex: 1;
 }
+/* Kaydırıcı elle çizilir: tarayıcıların farklı iç boşlukları ve "dolu kısım" boyaması olmadan
+   başparmak 1'de tam solda, en büyük değerde tam sağda durur. Başparmak 20px; sayılar buna göre dizilir. */
 .olcek-kaydirici input[type='range'] {
   width: 100%;
-  min-height: 44px;
-  accent-color: var(--navy);
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
   cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
 }
-.olcek-kaydirici input.secilmedi {
-  opacity: 0.45;
+.olcek-kaydirici input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.olcek-kaydirici input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.olcek-kaydirici input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  background: var(--navy);
+}
+.olcek-kaydirici input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  background: var(--navy);
+}
+/* Seçilmedi: içi boş başparmak */
+.olcek-kaydirici input.secilmedi::-webkit-slider-thumb {
+  background: var(--paper);
+}
+.olcek-kaydirici input.secilmedi::-moz-range-thumb {
+  background: var(--paper);
+}
+.olcek-kaydirici input[type='range']:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
 }
 .olcek-uc {
   font-size: 0.875rem;
   color: var(--muted);
 }
 .olcek-sayilar {
-  display: flex;
-  justify-content: space-between;
-  /* yaklaşık başparmak yarıçapı: uçtaki sayılar başparmağın uç konumlarına denk gelir */
-  padding: 0 5px;
+  position: relative;
+  height: 1.25em;
   font-family: var(--mono);
   font-size: 0.8125rem;
   color: var(--muted);
+}
+.olcek-sayilar span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
 }
 .olcek-alt {
   display: flex;

@@ -188,15 +188,7 @@
           alanKutusu('Sondaki etiket (isteğe bağlı)', metinGirdisi(alan.etiket_en_cok, (v) => guncelle('etiket_en_cok', v), { maxlength: 50, placeholder: 'ör. Çok' }))),
       );
     }
-    if (alan.tur === 'onay') {
-      if (sabit.ekler.length) {
-        const belgeler = [['', 'Yok'], ...sabit.ekler.map((e) => [e.id, `${e.ad} (PDF)`])];
-        govde.append(alanKutusu('Bağlı belge', secimGirdisi(belgeler, alan.ek ?? '', (v) => guncelle('ek', v ? Number(v) : '')),
-          'Formda “soru (belge, PDF)” şeklinde görünür, ör. “Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)”.'));
-      } else {
-        govde.append(oge('p', { class: 'form-yardim', metin: 'Bir PDF bağlamak için formu kaydedip sayfanın altındaki “PDF ekleri” bölümünden ekleyin; sonra burada seçin.' }));
-      }
-    }
+    if (alan.tur === 'onay') govde.append(belgeSecimi(alan));
     govde.append(gorselAlani(alan));
     return oge('div', { class: 'soru-kart' }, ust, govde);
   }
@@ -236,6 +228,112 @@
       }
     });
     return kutu;
+  }
+
+  // ---------- Belgeler (PDF) ----------
+  // PDF'ler "Form ve sorular" sekmesindeki Belgeler bölümünden ya da doğrudan onay sorusunun içinden
+  // yüklenir; sayfadan ayrılmadan (fetch) eklenip kaldırılır.
+
+  const belgeKutusu = form.querySelector('[data-belgeler]');
+  const csrf = () => form.elements.namedItem('csrfmiddlewaretoken').value;
+
+  async function belgeIstegi(adres, veri) {
+    veri.append('csrfmiddlewaretoken', csrf());
+    const yanit = await fetch(adres, { method: 'POST', body: veri, credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    const sonuc = await yanit.json().catch(() => ({}));
+    if (!yanit.ok) throw new Error(sonuc.hata || 'İşlem yapılamadı.');
+    return sonuc;
+  }
+
+  async function belgeYukle(dosya, ad) {
+    const veri = new FormData();
+    veri.append('ad', ad);
+    veri.append('dosya', dosya);
+    const ek = await belgeIstegi(belgeKutusu.dataset.ekEkle, veri);
+    sabit.ekler.push(ek);
+    belgeleriCiz();
+    return ek;
+  }
+
+  function belgeleriCiz() {
+    if (!belgeKutusu) return;
+    const liste = belgeKutusu.querySelector('[data-belge-listesi]');
+    const hata = belgeKutusu.querySelector('[data-belge-hata]');
+    liste.replaceChildren(...sabit.ekler.map((ek) => {
+      const kaldir = oge('button', { type: 'button', class: 'metin-dugme', metin: 'Kaldır', 'aria-label': `${ek.ad} belgesini kaldır` });
+      kaldir.addEventListener('click', async () => {
+        hata.hidden = true;
+        try {
+          await belgeIstegi(belgeKutusu.dataset.ekSil.replace(/\/0\/sil\/$/, `/${ek.id}/sil/`), new FormData());
+          sabit.ekler.splice(sabit.ekler.indexOf(ek), 1);
+          belgeleriCiz();
+          ciz();
+        } catch (h) {
+          hata.textContent = h.message;
+          hata.hidden = false;
+        }
+      });
+      return oge('li', {}, oge('a', { href: ek.adres, metin: `${ek.ad} (PDF)` }), ' ', kaldir);
+    }));
+    if (!sabit.ekler.length) liste.append(oge('li', { class: 'ikincil', metin: 'Henüz belge yok.' }));
+  }
+
+  function belgeSecimi(alan) {
+    const kutu = oge('div');
+    if (!belgeKutusu) {
+      kutu.append(oge('p', { class: 'form-yardim', metin: 'Bu soruya bir PDF (ör. etkinlik kuralları) bağlamak için formu önce bir kez kaydedin.' }));
+      return kutu;
+    }
+    if (sabit.ekler.length) {
+      const belgeler = [['', 'Yok'], ...sabit.ekler.map((e) => [e.id, `${e.ad} (PDF)`])];
+      kutu.append(alanKutusu('Bağlı belge', secimGirdisi(belgeler, alan.ek ?? '', (v) => {
+        if (v) alan.ek = Number(v);
+        else delete alan.ek;
+        kaydet();
+      }), 'Formda “soru (belge, PDF)” şeklinde görünür.'));
+    }
+    const dosya = oge('input', { type: 'file', accept: 'application/pdf,.pdf' });
+    const hata = oge('p', { class: 'form-hata', role: 'alert', hidden: true });
+    dosya.addEventListener('change', async () => {
+      if (!dosya.files.length) return;
+      hata.hidden = true;
+      try {
+        const ek = await belgeYukle(dosya.files[0], dosya.files[0].name.replace(/\.pdf$/i, ''));
+        alan.ek = ek.id;
+        ciz();
+      } catch (h) {
+        hata.textContent = h.message;
+        hata.hidden = false;
+      }
+    });
+    kutu.append(alanKutusu(sabit.ekler.length ? 'veya yeni PDF yükleyip bağla' : 'Bağlı belge (PDF, isteğe bağlı)', dosya), hata);
+    return kutu;
+  }
+
+  if (belgeKutusu) {
+    const ekle = belgeKutusu.querySelector('[data-belge-ekle]');
+    const adGirdisi = belgeKutusu.querySelector('[data-belge-adi]');
+    const dosyaGirdisi = belgeKutusu.querySelector('[data-belge-dosyasi]');
+    const hata = belgeKutusu.querySelector('[data-belge-hata]');
+    ekle.hidden = false;
+    ekle.addEventListener('click', async () => {
+      hata.hidden = true;
+      if (!dosyaGirdisi.files.length) {
+        hata.textContent = 'PDF dosyası seçin.';
+        hata.hidden = false;
+        return;
+      }
+      try {
+        await belgeYukle(dosyaGirdisi.files[0], adGirdisi.value.trim() || dosyaGirdisi.files[0].name.replace(/\.pdf$/i, ''));
+        adGirdisi.value = '';
+        dosyaGirdisi.value = '';
+        ciz();
+      } catch (h) {
+        hata.textContent = h.message;
+        hata.hidden = false;
+      }
+    });
+    belgeleriCiz();
   }
 
   function ciz() {
