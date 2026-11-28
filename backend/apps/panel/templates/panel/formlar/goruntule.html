@@ -1,6 +1,7 @@
 {% extends "panel/base.html" %}
 {% load static %}
 {% block baslik %}{{ form.baslik }} · DİYAK Panel{% endblock %}
+{% block govde_sinifi %}orta-sayfa{% endblock %}
 {% block icerik %}
 <header class="sayfa-basi">
   <div>
@@ -58,4 +59,5 @@
 {% include "panel/formlar/_islemler.html" %}
 {% include "panel/formlar/_paylas.html" %}
 <script src="{% static 'panel/onay.js' %}" defer></script>
+<script src="{% static 'panel/olcek.js' %}" defer></script>
 {% endblock %}

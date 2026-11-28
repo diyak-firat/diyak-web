@@ -5,8 +5,11 @@ from django.core.files.storage import default_storage
 from .sema import SECIMLI_TURLER, Tur
 
 
-def alanlari_hazirla(tanim: dict, ekler=()) -> list[dict]:
-    """``ekler``: formun FormEki'leri; onay sorusuna bağlı belge bağlantı olarak eklenir."""
+def alanlari_hazirla(tanim: dict, ekler=(), ek_adresi=None) -> list[dict]:
+    """``ekler``: formun FormEki'leri; onay sorusuna bağlı belge bağlantı olarak eklenir.
+
+    ``ek_adresi(ek)``: belgenin indirme adresi (panelde panel adresi, kayıt sayfasında herkese açık adres).
+    """
     ek_haritasi = {e.pk: e for e in ekler}
     alanlar = []
     for alan in tanim.get("alanlar", []):
@@ -17,7 +20,7 @@ def alanlari_hazirla(tanim: dict, ekler=()) -> list[dict]:
             a["gorsel_adresi"] = default_storage.url(alan["gorsel"])
         a["secimli"] = alan["tur"] in SECIMLI_TURLER
         if (ek := ek_haritasi.get(alan.get("ek"))) is not None:
-            a["belge"] = ek
+            a["belge"] = {"ad": ek.ad, "adres": ek_adresi(ek) if ek_adresi else ""}
         alanlar.append(a)
     return alanlar
 

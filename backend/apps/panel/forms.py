@@ -353,8 +353,8 @@ class FormAyarFormu(forms.Form):
     )
     tesekkur_mesaji = forms.CharField(
         label="Kayıt sonrası mesaj", max_length=300, required=False,
-        widget=forms.TextInput(attrs={"placeholder": "Kaydınız alındı."}),
-        help_text="ör. “Üyelik kaydınızı yaptınız!”",
+        help_text="ör. “Üyelik kaydınızı yaptınız!”. Boşsa türe göre “Kaydınız alındı.”, “Başvurunuz alındı.” "
+        "veya “Yanıtınız için teşekkürler.” görünür.",
     )
     tesekkur_baglantisi = forms.URLField(
         label="Kayıt sonrası bağlantı", max_length=500, required=False, assume_scheme="https",

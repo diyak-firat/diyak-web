@@ -7,12 +7,12 @@ Django kaçışlar (PANEL.md §7). Kayıt sayfası (A4) aynı yapıyı kullanır
   <h1>{{ form.baslik }}</h1>
   {% if form.aciklama %}<p class="form-aciklama">{{ form.aciklama|linebreaksbr }}</p>{% endif %}
   {% if form.etkinlik %}<p class="ikincil">{{ form.etkinlik.baslangic|date:"j F Y, H:i" }} · {{ form.etkinlik.yer }}</p>{% endif %}
-  {% for e in bagimsiz_ekler %}<p><a href="{{ e.dosya.url }}" download>{{ e.ad }} (PDF)</a></p>{% endfor %}
+  {% for e, adres in bagimsiz_ekler %}<p><a href="{{ adres }}">{{ e.ad }} (PDF)</a></p>{% endfor %}
   {% for a in alanlar %}
   {% if a.tur == 'onay' %}
   <div class="soru">
     {% if a.gorsel_adresi %}<img class="soru-gorseli" src="{{ a.gorsel_adresi }}" alt="">{% endif %}
-    <label class="secim-satiri-ic"><input type="checkbox" disabled> <span>{{ a.etiket }}{% if a.belge %} (<a href="{{ a.belge.dosya.url }}" download>{{ a.belge.ad }}, PDF</a>){% endif %}{% if a.zorunlu %} <span class="zorunlu" aria-label="zorunlu">*</span>{% endif %}</span></label>
+    <label class="secim-satiri-ic"><input type="checkbox" disabled> <span>{{ a.etiket }}{% if a.belge %} (<a href="{{ a.belge.adres }}">{{ a.belge.ad }}, PDF</a>){% endif %}{% if a.zorunlu %} <span class="zorunlu" aria-label="zorunlu">*</span>{% endif %}</span></label>
     {% if a.aciklama %}<p class="form-yardim">{{ a.aciklama }}</p>{% endif %}
   </div>
   {% else %}
@@ -28,7 +28,10 @@ Django kaçışlar (PANEL.md §7). Kayıt sayfası (A4) aynı yapıyı kullanır
     {% elif a.tur == 'acilir_liste' %}<select disabled><option>Seçin</option>{% for s in a.secenekler %}<option>{{ s }}</option>{% endfor %}{% if a.diger %}<option>Diğer</option>{% endif %}</select>
     {% elif a.tur == 'tarih' %}<input type="{% if a.kip == 'tarih' %}date{% else %}datetime-local{% endif %}" disabled>
     {% elif a.tur == 'olcek' %}
-      <div class="olcek">{% if a.etiket_en_az %}<span class="ikincil">{{ a.etiket_en_az }}</span>{% endif %}{% for d in a.olcek_degerleri %}<label><input type="radio" disabled> {{ d }}</label>{% endfor %}{% if a.etiket_en_cok %}<span class="ikincil">{{ a.etiket_en_cok }}</span>{% endif %}</div>
+      {# JavaScript açıkken olcek.js bu düğmeleri kaydırıcıya çevirir; kapalıyken düğmeler kullanılır. #}
+      <div class="olcek" data-olcek data-etiket="{{ a.etiket }}" data-zorunlu="{{ a.zorunlu|yesno:'1,' }}" data-uc-az="{{ a.etiket_en_az|default:'' }}" data-uc-cok="{{ a.etiket_en_cok|default:'' }}">
+        <div class="olcek-secenekler">{% if a.etiket_en_az %}<span class="ikincil">{{ a.etiket_en_az }}</span>{% endif %}{% for d in a.olcek_degerleri %}<label><input type="radio" value="{{ d }}" disabled> {{ d }}</label>{% endfor %}{% if a.etiket_en_cok %}<span class="ikincil">{{ a.etiket_en_cok }}</span>{% endif %}</div>
+      </div>
     {% else %}<input type="{% if a.tur == 'eposta' %}email{% else %}text{% endif %}" disabled{% if a.bicim == 'ogrenci_no' %} placeholder="Öğrenci numarası"{% elif a.bicim == 'telefon' %} placeholder="0555 123 45 67"{% endif %}>
     {% endif %}
   </fieldset>

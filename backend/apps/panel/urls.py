@@ -35,6 +35,7 @@ urlpatterns = [
     path("formlar/<int:pk>/sil/", formlar.sil, name="form_sil"),
     path("formlar/<int:pk>/karekod.<str:bicim>", formlar.karekod, name="form_karekod"),
     path("formlar/<int:pk>/ekler/", formlar.ek_ekle, name="form_ek_ekle"),
+    path("formlar/<int:pk>/ekler/<int:ek_pk>/", formlar.ek_indir, name="form_ek_indir"),
     path("formlar/<int:pk>/ekler/<int:ek_pk>/sil/", formlar.ek_sil, name="form_ek_sil"),
     path(
         "duyurular/<int:pk>/silme-istegi/<int:istek_pk>/onayla/",
