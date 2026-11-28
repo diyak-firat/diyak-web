@@ -261,7 +261,7 @@ IP adresi **saklanmaz**. Spam sınırlaması için gereken sayaçlar Redis'te k�
 | `olcek` | Tam sayı; başı ve sonu editör belirler (`en_az` 0–1, `en_cok` 2–10); isteğe bağlı iki uç etiketi (≤ 50) |
 | `onay` | Tek onay kutusu |
 
-Her alanın `id` (otomatik, değişmez), `tur`, `etiket` (≤ 200), `aciklama` (isteğe bağlı) ve `zorunlu` bilgisi vardır. **Alan sayısında sınır yoktur.**
+Her alanın `id` (otomatik, değişmez), `tur`, `etiket` (≤ 200), `aciklama` (isteğe bağlı, ≤ 500), `zorunlu` ve isteğe bağlı `gorsel` (soru görseli) bilgisi vardır. **Alan sayısında sınır yoktur.** Tekil alan zorunlu bir `eposta` veya `kisa_metin` alanı olmalıdır.
 
 - **"Diğer" seçeneği:** `tek_secim`, `acilir_liste` ve `coklu_secim` alanlarında `diger: true` ise sona "Diğer" eklenir; seçilince kısa bir metin kutusu (≤ 150) açılır ve doldurulması zorunlu olur.
 - **Görseller ve ekler (yalnızca editör yükler):** Forma bir kapak görseli ve her soruya isteğe bağlı bir görsel eklenebilir; ekip fotoğraflarıyla aynı akıştan geçer (Pillow ile yeniden kodlanır, EXIF silinir; K-27). Forma PDF ekleri (ör. katılım koşulları) eklenebilir: yalnızca PDF, ≤ 10 MB, dosya türü içerikten doğrulanır, ziyaretçiye indirme olarak sunulur. **Katılımcılar dosya yükleyemez** (§2).
