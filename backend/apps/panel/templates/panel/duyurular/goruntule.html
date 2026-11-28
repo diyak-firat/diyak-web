@@ -9,6 +9,9 @@
   <div class="etiketler">{% include "panel/duyurular/_durum.html" with d=duyuru %}</div>
 </header>
 
+{% if duyuru.durum == 'iptal' %}
+<p class="bilgi bolum-ici">Bu etkinlik iptal edildi{% if duyuru.etkinlik.iptal_tarihi %} ({{ duyuru.etkinlik.iptal_tarihi|date:"d.m.Y H:i" }}){% endif %}. Sitede görünmez; kayıt formu kapalı, yanıtlar saklama süresi sonunda kendiliğinden silinir.</p>
+{% endif %}
 {% if duyuru.durum == 'onay_bekliyor' %}
 <p class="bilgi bolum-ici">Bu duyuru Yönetim Kurulu onayını bekliyor; onay bekleyen içerik düzenlenemez.{% if geri_cekebilir %} Değiştirmek için önce taslağa geri alın.{% endif %}</p>
 {% endif %}
@@ -38,5 +41,13 @@
   {% csrf_token %}
   <button type="submit" class="dugme-ikincil">Taslağa geri al</button>
 </form>
+{% endif %}
+
+{% if silebilir or silme_istegi_gonderebilir or bekleyen_silme %}
+<section class="bolum" aria-labelledby="silme-bolumu">
+  <h2 id="silme-bolumu">Silme</h2>
+  {% include "panel/duyurular/_silme_bekleyen.html" %}
+  <div class="dugmeler dugmeler-sik">{% include "panel/duyurular/_silme.html" %}</div>
+</section>
 {% endif %}
 {% endblock %}

@@ -191,6 +191,15 @@ class DuyuruFormu(forms.Form):
         }
 
 
+class SilmeIstegiFormu(forms.Form):
+    gerekce = forms.CharField(
+        label="Neden silinmeli?",
+        max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 4}),
+        help_text="Başkan ve Başkan Yardımcısı isteği bu açıklamayla birlikte görür.",
+    )
+
+
 class DuzeltmeFormu(forms.Form):
     not_ = forms.CharField(
         label="Neyin düzeltilmesi gerekiyor?",

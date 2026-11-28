@@ -166,7 +166,7 @@ def test_yayindan_kaldirma_ve_yeniden_onay(editor, yk, taslak):
     akis.onayla(yk, d)
     d.refresh_from_db()
     assert d.yayin_tarihi == ilk_yayin
-    with pytest.raises(ValidationError):
+    with pytest.raises(PermissionDenied):  # yayımlanmış duyuruyu yalnızca Başkan / Yrd. siler (K-32)
         servisler.sil(yk, d)
 
 

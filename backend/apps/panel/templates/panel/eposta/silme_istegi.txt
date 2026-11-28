@@ -1,0 +1,11 @@
+{% autoescape off %}Merhaba,
+
+“{{ baslik }}” başlıklı duyuru için silme isteği gönderildi. Silme, Başkan veya Başkan Yardımcısı onaylayınca yapılır.
+
+İsteği ve gerekçesini panelde görmek için:
+{{ baglanti }}
+
+Bu bağlantı onay vermez; onay yalnızca panele kendi hesabınızla girerek verilir.
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

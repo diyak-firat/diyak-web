@@ -41,6 +41,10 @@ class Etkinlik(models.Model):
         "harita bağlantısı", max_length=500, blank=True, validators=[harita_baglantisi_dogrula],
         help_text="İsteğe bağlı. Google Haritalar'da yeri bulup “Paylaş”tan kopyaladığınız bağlantı.",
     )
+    iptal_tarihi = models.DateTimeField(
+        "iptal tarihi", null=True, blank=True,
+        help_text="Kayıt yanıtı olan etkinlik silinmez, iptal edilir (K-32).",
+    )
     olusturan = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )

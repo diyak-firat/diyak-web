@@ -225,3 +225,15 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Karar:** Paneldeki ayrı Etkinlikler ekranı kaldırıldı. Etkinlik, etiketi "Etkinlik" olan duyurunun içinden açılır ve düzenlenir: biçim (yüz yüze / çevrim içi, açılır liste), başlangıç, isteğe bağlı bitiş, yer ve yalnızca yüz yüze etkinlikte harita bağlantısı. Etkinliğin adı duyurunun başlığıdır. Duyurular listesine etkinlik tarihi sütunu ve "yaklaşan / geçmiş etkinlikler" süzgeci eklendi. `Etkinlik` modeli kalır; kayıt formları ona bağlanır.
 **Gerekçe:** Kullanıcı kararı (2026-11-28). Aynı iş (etkinlik açmak) iki yerden yapılabiliyordu ve iki yerdeki seçenekler farklıydı (duyurudan açılan etkinlikte bitiş ve çevrim içi yoktu); editörler hangisini kullanacağını bilemezdi. Etkinlik sitede zaten yalnızca bir duyurunun altında görünür. Tek yerden düzenlenince etkinliğin tarihi ve yeri duyuruyla aynı onay kuralına girer: yayındaki etkinliği yalnızca Yönetim Kurulu değiştirir.
 **Bedeli:** Duyurusu olmayan etkinlik açılamaz. Kayıt formu bir etkinliğe bağlanacaksa önce etkinlik duyurusu taslağı yazılır (yayımlanması gerekmez).
+
+### K-32 · Silme isteği ve Başkan onayı; yanıtı olan etkinlik iptal edilir
+**Tarih:** 2026-11-28
+**Karar:**
+- Editör ve Yönetim Kurulu yalnızca hiç yayımlanmamış, kayıt formu olmayan taslağı doğrudan siler.
+- Yayımlanmış duyuruyu veya formu olan etkinliği silmek için gerekçeli **silme isteği** gönderilir. Başkan veya Başkan Yardımcısı onaylar ya da reddeder.
+- Başkan ve Başkan Yardımcısı doğrudan silebilir. Herkes için silme önce bir onay penceresi açar; pencere neyin silineceğini yazar. JavaScript kapalıysa ayrı onay sayfası açılır.
+- Kayıt yanıtı alınmış etkinlik silinmez, **iptal edilir**: sitede görünmez, formları kapanır, yanıtlar saklama süresince kalır.
+**Gerekçe:** Kullanıcı kararı (2026-11-28). Kullanıcının sözleriyle: "kimse için yanlışlıkla sil e tıkladım etkinlik iptal oldu gibi bir durum yaşanmasın"; silmede yalnızca editörlere güvenilmemeli. Yanıtlar topluluğun en önemli verisidir ve saklama süresi aydınlatma metnine bağlıdır (K-29). Bir etkinliğin iptali bu süreyi kısaltmamalı; kişi talebiyle tek yanıt silme ayrı yoldan yapılır (§8).
+**Bedeli:**
+- Editör yayımlanmış bir yazım hatalı duyuruyu kendisi kaldıramaz; Yönetim Kurulu "yayından kaldır"ı kullanır, silmek için Başkan'ın onayı beklenir.
+- Silinen duyuruların içeriği geri gelmez (yalnızca yedekten); işlem kaydında kim, ne zaman, kimin isteğiyle sildiği kalır.

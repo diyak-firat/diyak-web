@@ -31,6 +31,10 @@ class Eylem(models.TextChoices):
     YANIT_GORUNTULEME = "yanit_goruntuleme", "Yanıtları görüntüleme"
     CSV_INDIRME = "csv_indirme", "CSV indirme"
     YANIT_SILME = "yanit_silme", "Yanıt silme"
+    SILME_ISTEGI = "silme_istegi", "Silme isteği"
+    SILME_REDDI = "silme_reddi", "Silme isteğini reddetme"
+    SILME = "silme", "Silme"
+    IPTAL = "iptal", "Etkinliği iptal etme"
 
 
 class IslemKaydi(models.Model):

@@ -10,7 +10,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29, K-30)
   - [x] Etkinlikler ekranı, harita bağlantısı (yalnızca Google Haritalar), duyuruda var olan etkinliği seçme
   - [x] Etkinlik duyurunun içine alındı (K-31): biçim açılır listesi (yüz yüze / çevrim içi), bitiş, harita yalnızca yüz yüzede; ayrı Etkinlikler ekranı kalktı, duyurular listesinde etkinlik süzgeci
-  - [ ] Silme isteği: editör ister, Başkan veya Başkan Yardımcısı onaylar; onlar silerken onay penceresi. Yanıtı olan etkinlik silinmez, iptal edilir (yanıtlar saklama süresince kalır)
+  - [x] Silme isteği (K-32): editör ister, Başkan veya Başkan Yardımcısı onaylar; onlar silerken onay penceresi. Yanıtı olan etkinlik silinmez, iptal edilir (yanıtlar saklama süresince kalır)
   - [ ] Form ayarı “aynı kişiden birden çok yanıt kabul et” (varsayılan açık)
   - [x] `formlar`: aydınlatma metni (sürümlü; ilk metin üniversitenin öğrenci topluluğu üyesi metni, şimdilik Admin'den yönetilir), form, yanıt, alan şeması ve yanıt doğrulaması
   - [ ] Form oluşturucu ekranı, editör ekleri (kapak ve soru görseli, PDF), onay kontrol listesi

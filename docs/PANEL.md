@@ -100,6 +100,9 @@ Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt fo
 | --- | :-: | :-: | :-: | :-: |
 | Duyuru taslağı oluştur / düzenle / onaya gönder | ✓ | ✓ | | |
 | Duyuruyu yayımla / yayından kaldır | | ✓ | | |
+| Hiç yayımlanmamış, formsuz kendi taslağını sil | ✓ | ✓ | | |
+| Silme isteği gönder (yayımlanmış veya formlu duyuru / etkinlik) | ✓ | ✓ | | |
+| Silme isteğini onayla / reddet, doğrudan sil | | Başkan, Başkan Yrd. | | |
 | Etkinlik ve form taslağı oluştur / onaya gönder | ✓ | ✓ | | |
 | Formu onaylayıp yanıtlara aç | | ✓ | | |
 | Formu erken kapat | form sahibi | ✓ | | |
@@ -161,7 +164,7 @@ duyurular.Duyuru
   govde             temizlenmiş HTML (§9)
   kapak_gorseli     dosya referansı, isteğe bağlı
   etkinlik          → etkinlikler.Etkinlik, isteğe bağlı
-  durum             taslak | onay_bekliyor | yayinda | kaldirildi
+  durum             taslak | onay_bekliyor | yayinda | kaldirildi | iptal (K-32)
   yayin_tarihi      yayımlanınca dolar
   olusturan, onaylayan, onay_notu, olusturma, guncelleme
 
@@ -170,6 +173,12 @@ etkinlikler.Etkinlik           Ayrı ekranı yok; etkinlik etiketli duyurunun i�
   baslangic (tarih-saat), bitis (isteğe bağlı), yer
   cevrim_ici        bool (ekranda "Biçim: yüz yüze / çevrim içi")
   harita_baglantisi yalnızca Google Haritalar, yalnızca yüz yüze etkinlikte
+  iptal_tarihi      yanıtı olan etkinlik silinmez, iptal edilir (K-32)
+
+duyurular.SilmeIstegi         Editörün silme isteği; Başkan veya Başkan Yrd. karar verir (K-32)
+  duyuru, isteyen, gerekce, durum (bekliyor | onaylandi | reddedildi)
+  karar_veren, karar_notu, olusturma, karar_tarihi
+  Bir duyuru için aynı anda tek bekleyen istek olur
 
 formlar.AydinlatmaMetni       Sürümlü: yanıt hangi metne onay verdiyse o kayıtlıdır
   baslik, metin, surum, yururluk_tarihi
@@ -356,6 +365,16 @@ Etkinlikten sonra form sahibi veya Yönetim Kurulu, yanıt tablosunda her kayıt
 - Not yalnızca o formun yanıtlarını görmeye yetkili kişilere görünür; kayıt olan kişiye, herkese açık sayfaya, CSV'ye ve API'ye çıkmaz.
 - Saklama süresi dolup silinen yanıtlar hesaba katılmaz.
 - Not bir öneridir; kimse otomatik olarak reddedilmez. Seçimi form sahibi ve Yönetim Kurulu yapar.
+
+### Silme (K-32)
+
+Yanlışlıkla tek tıkla hiçbir şey silinmez:
+
+- Editör ve Yönetim Kurulu yalnızca **hiç yayımlanmamış ve kayıt formu olmayan** kendi taslağını (Yönetim Kurulu her taslağı) doğrudan siler.
+- Diğer her durumda (yayımlanmış duyuru, formu olan etkinlik) **silme isteği** gönderilir: gerekçe yazılır, Başkan ve Başkan Yardımcısı'na e-posta gider (yalnızca başlık ve bağlantı). Biri onaylar veya not yazarak reddeder; isteyene e-posta gider.
+- Başkan ve Başkan Yardımcısı doğrudan silebilir. Her silmede önce **onay penceresi** çıkar ve neyin silineceğini söyler ("duyuru, etkinlik ve bağlı N kayıt formu silinecek").
+- **Kayıt yanıtı alınmış etkinlik silinmez, iptal edilir:** duyuru `iptal` olur ve sitede görünmez, yanıtı olan formlar kapanır, yanıtsız formlar silinir. Yanıtlar saklama süresi sonunda gece göreviyle silinir. İptal edilen duyuru düzenlenmez.
+- Silme, iptal, istek ve ret işlem kaydına yazılır.
 
 ### Kişi verilerinin silinmesini isterse
 

@@ -49,3 +49,35 @@ def duzeltme_epostasi_gonder(nesne, tur="duyuru", adres_adi="panel:duyuru", basl
         {"tur": tur, "baslik": baslik or nesne.baslik, "baglanti": settings.PANEL_ADRESI + adres},
     )
     send_mail(f"DİYAK Panel: {tur} için düzeltme istendi", metin, None, [nesne.olusturan.email])
+
+
+def _baskan_ve_yardimci_epostalari(haric=None) -> list[str]:
+    from apps.accounts.models import ATAMA_YETKILI_GOREVLER, Rol, RolAtamasi
+
+    sorgu = RolAtamasi.objects.etkin().filter(rol=Rol.YONETIM_KURULU, gorev_adi__in=ATAMA_YETKILI_GOREVLER)
+    if haric is not None:
+        sorgu = sorgu.exclude(kullanici=haric)
+    return sorted(set(sorgu.values_list("kullanici__email", flat=True)))
+
+
+def silme_istegi_epostasi_gonder(istek) -> None:
+    """Başkan ve Başkan Yardımcısı'na: yalnızca başlık ve panel bağlantısı (gerekçe panelde)."""
+    alicilar = _baskan_ve_yardimci_epostalari(haric=istek.isteyen)
+    if not alicilar:
+        return
+    metin = render_to_string(
+        "panel/eposta/silme_istegi.txt",
+        {
+            "baslik": istek.duyuru.baslik,
+            "baglanti": settings.PANEL_ADRESI + reverse("panel:duyuru", args=[istek.duyuru_id]),
+        },
+    )
+    send_mail("DİYAK Panel: onay bekleyen 1 silme isteği var", metin, None, alicilar)
+
+
+def silme_karari_epostasi_gonder(isteyen, baslik: str, onaylandi: bool) -> None:
+    if isteyen is None or not isteyen.is_active:
+        return
+    metin = render_to_string("panel/eposta/silme_karari.txt", {"baslik": baslik, "onaylandi": onaylandi})
+    konu = "silme isteğiniz onaylandı" if onaylandi else "silme isteğiniz reddedildi"
+    send_mail(f"DİYAK Panel: {konu}", metin, None, [isteyen.email])

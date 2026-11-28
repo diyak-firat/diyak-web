@@ -1,0 +1,14 @@
+{% extends "panel/base.html" %}
+{% block baslik %}Silme isteği · {{ duyuru.baslik }} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi"><div><p class="ust-baslik"><a href="{% url 'panel:duyuru' duyuru.pk %}">Geri dön</a></p><h1>Silme isteği gönder</h1></div></header>
+<p class="aciklama">“{{ duyuru.baslik }}” Başkan veya Başkan Yardımcısı onaylayınca silinir. Kayıt yanıtı alınmış etkinlik silinmez, iptal edilir; yanıtlar saklama süresince kalır.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% with a=form.gerekce %}{% include "panel/_alan.html" %}{% endwith %}
+  <div class="dugmeler">
+    <button type="submit">İsteği gönder</button>
+    <a href="{% url 'panel:duyuru' duyuru.pk %}">Vazgeç</a>
+  </div>
+</form>
+{% endblock %}
