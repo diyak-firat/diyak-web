@@ -114,4 +114,6 @@ def ek_ekle(kullanici, form: Form, dosya, ad: str) -> FormEki:
 def ek_sil(kullanici, ek: FormEki) -> None:
     if not duzenleyebilir_mi(kullanici, ek.form):
         raise PermissionDenied("Bu formu düzenleme yetkiniz yok.")
+    if kullanan := [a["etiket"] for a in ek.form.alanlar["alanlar"] if a.get("ek") == ek.pk]:
+        raise ValidationError(f"Bu PDF “{kullanan[0]}” sorusuna bağlı; önce sorudan kaldırın.")
     ek.delete()

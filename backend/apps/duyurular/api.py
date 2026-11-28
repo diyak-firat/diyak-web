@@ -28,6 +28,7 @@ class EtkinlikSerializer(serializers.ModelSerializer):
         simdi = timezone.now()
         form = (
             Form.objects.filter(etkinlik=etkinlik, durum=FormDurumu.ACIK, kapanis__gt=simdi)
+            .exclude(kayit_usulu=KayitUsulu.ANKET)  # anket sitede düğme çıkarmaz (K-35)
             .filter(Q(acilis__isnull=True) | Q(acilis__lte=simdi))
             .order_by("kapanis")
             .first()

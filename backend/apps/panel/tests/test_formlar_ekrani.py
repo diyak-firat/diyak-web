@@ -291,8 +291,36 @@ def test_pdf_ekleri(client, tam_giris, editor, taslak):
     client.post(adres, {"ad": "Betikli", "dosya": pdf(b"/OpenAction << /S /JavaScript /JS (app.alert(1)) >>")})
     assert taslak.ekler.count() == 1
     ek = taslak.ekler.get()
+    # Onay sorusuna bağlı PDF kaldırılamaz; önce sorudan ayrılır.
+    taslak.alanlar["alanlar"].append({"id": "kural", "tur": "onay", "etiket": "Kuralları okudum", "zorunlu": True, "ek": ek.pk})
+    taslak.save()
+    sayfa = client.get(reverse("panel:form", args=[taslak.pk]))
+    assert {"id": ek.pk, "ad": "Katılım koşulları"} in sayfa.context["olusturucu"]["ekler"]
+    yanit = client.post(reverse("panel:form_ek_sil", args=[taslak.pk, ek.pk]), follow=True)
+    assert "sorusuna bağlı" in yanit.content.decode() and taslak.ekler.exists()
+    taslak.alanlar["alanlar"].pop()
+    taslak.save()
     client.post(reverse("panel:form_ek_sil", args=[taslak.pk, ek.pk]))
     assert not taslak.ekler.exists()
+
+
+def test_onizlemede_pdf_bagli_onay_ve_istege_bagli_riza(client, tam_giris, editor, yk, metin, taslak):
+    from django.core.files.base import ContentFile
+
+    from apps.formlar.models import FormEki
+
+    ek = FormEki.objects.create(form=taslak, ad="Kurallar", dosya=ContentFile(b"%PDF-1.4\n%%EOF", name="k.pdf"))
+    taslak.alanlar["alanlar"].append({"id": "kural", "tur": "onay", "etiket": "Kuralları okudum, kabul ediyorum", "zorunlu": True, "ek": ek.pk})
+    taslak.acik_riza_gerekli, taslak.acik_riza_metni = True, "Fotoğrafımın paylaşılmasına izin veriyorum."
+    taslak.kayit_usulu = "anket"
+    taslak.save()
+    akis.onaya_gonder(editor, taslak)
+    tam_giris(yk)
+    sayfa = client.get(reverse("panel:form", args=[taslak.pk])).content.decode()
+    assert "Kuralları okudum, kabul ediyorum (<a" in sayfa and "Kurallar, PDF</a>)" in sayfa
+    assert "(isteğe bağlı)" in sayfa and ">Gönder</button>" in sayfa
+    assert "Metnin resmî kaynağı" in sayfa and "acikriza.firat.edu.tr" in sayfa
+    assert "Kurallar (PDF)" not in sayfa  # soruya bağlı ek başta ayrıca listelenmez
 
 
 # ---------- Site API'si: duyurunun altındaki düğme ----------
@@ -313,5 +341,7 @@ def test_api_kayit_dugmesi(client, editor, yk, metin):
     assert kayit()["dugme"] == "Yedek listeye kaydol" and kayit()["yedek_liste"] is True
     Form.objects.filter(pk=form.pk).update(kayit_usulu="basvuru")
     assert kayit()["dugme"] == "Başvur"
+    Form.objects.filter(pk=form.pk).update(kayit_usulu="anket")
+    assert kayit() is None  # anket sitede "Kayıt ol" düğmesi çıkarmaz
     Form.objects.filter(pk=form.pk).update(durum=FormDurumu.KAPALI)
     assert kayit() is None

@@ -15,9 +15,9 @@
 {% endif %}
 
 <dl class="bilgiler">
-  <dt>Kayıt usulü</dt><dd>{{ form.get_kayit_usulu_display }}</dd>
+  <dt>Form türü</dt><dd>{{ form.get_kayit_usulu_display }}</dd>
   <dt>Açılış – kapanış</dt><dd>{{ form.acilis|date:"d.m.Y H:i"|default:"onaylanınca" }} – {{ form.kapanis|date:"d.m.Y H:i"|default:"—" }}</dd>
-  <dt>Kontenjan</dt><dd>{% if form.kontenjan %}{{ kayit_sayisi }} / {{ form.kontenjan }}{% else %}sınırsız ({{ kayit_sayisi }} kişi){% endif %}</dd>
+  {% if form.kayit_usulu != 'anket' %}<dt>Kontenjan</dt><dd>{% if form.kontenjan %}{{ kayit_sayisi }} / {{ form.kontenjan }}{% else %}sınırsız ({{ kayit_sayisi }} kişi){% endif %}</dd>{% endif %}
   <dt>Aynı kişiden birden çok yanıt</dt><dd>{{ form.coklu_yanit|yesno:"kabul edilir,kabul edilmez" }}</dd>
   <dt>Aydınlatma metni</dt><dd>{{ form.aydinlatma_metni }}</dd>
   <dt>Saklama süresi</dt><dd>{{ form.saklama_gun }} gün{% if form.silinme_tarihi %} (yanıtlar {{ form.silinme_tarihi|date:"d.m.Y" }} tarihinde silinir){% endif %}</dd>

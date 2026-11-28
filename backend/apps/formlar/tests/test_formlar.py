@@ -147,7 +147,7 @@ def test_onay_akisi_formu_acar(metin, editor, yk):
     [
         ({"kapanis": None}, "Kapanış tarihi girilmeli"),
         ({"kapanis": timezone.now() - timedelta(days=1)}, "geçmiş"),
-        ({"acik_riza_gerekli": True}, "açık rıza metni"),
+        ({"acik_riza_gerekli": True}, "kutunun yanındaki cümle"),
         ({"alanlar": {"surum": 1, "alanlar": []}, "tekil_alan": ""}, "en az bir soru"),
     ],
 )
@@ -224,13 +224,40 @@ def test_aydinlatma_onayi_her_zaman_zorunlu(metin):
     assert cevaplari_dogrula(form, {"aydinlatma_onayi": "on"}).cevaplar == {}
 
 
-def test_acik_riza_gerekliyse_zorunlu(metin):
-    form = form_yap(metin, acik_riza_gerekli=True, acik_riza_metni="Fotoğrafımın paylaşılmasına rıza veriyorum.")
-    with pytest.raises(ValidationError) as hata:
-        cevaplari_dogrula(form, gonderi())
-    assert "acik_riza" in hata.value.message_dict
+def test_acik_riza_istege_bagli(metin):
+    """Açık rıza hizmetin ön şartı yapılamaz (K-35): işaretlemeyen de gönderebilir, sonuç kaydedilir."""
+    form = form_yap(metin, acik_riza_gerekli=True, acik_riza_metni="Fotoğrafımın paylaşılmasına izin veriyorum.")
+    assert cevaplari_dogrula(form, gonderi()).acik_riza is False
     assert cevaplari_dogrula(form, gonderi(acik_riza="on")).acik_riza is True
+    # Form açık rıza sormuyorsa gönderilen değer yok sayılır.
+    assert cevaplari_dogrula(form_yap(metin), gonderi(acik_riza="on")).acik_riza is False
 
+
+def test_form_turu_dugme_ve_anket(metin):
+    assert form_yap(metin).dugme_yazisi == "Kayıt ol"
+    assert form_yap(metin, kayit_usulu="basvuru").tesekkur == "Başvurunuz alındı."
+    anket = form_yap(metin, kayit_usulu="anket", kontenjan=40)
+    assert anket.dugme_yazisi == "Gönder" and anket.kontenjan is None  # ankette kontenjan yok
+    assert form_yap(metin, tesekkur_mesaji="Üyelik kaydınızı yaptınız!").tesekkur == "Üyelik kaydınızı yaptınız!"
+
+
+def test_onay_sorusuna_pdf_baglanir(metin):
+    from django.core.files.base import ContentFile
+
+    from apps.formlar.models import FormEki
+
+    form = form_yap(metin)
+    baska = form_yap(metin)
+    ek = FormEki.objects.create(form=form, ad="Kurallar", dosya=ContentFile(b"%PDF-1.4\n%%EOF", name="k.pdf"))
+    baska_ek = FormEki.objects.create(form=baska, ad="Başka", dosya=ContentFile(b"%PDF-1.4\n%%EOF", name="b.pdf"))
+    soru = {"id": "kural", "tur": "onay", "etiket": "Kuralları okudum, kabul ediyorum", "zorunlu": True}
+    form.alanlar["alanlar"].append({**soru, "ek": baska_ek.pk})
+    with pytest.raises(ValidationError):  # başka formun eki bağlanamaz
+        form.save()
+    form.alanlar["alanlar"][-1]["ek"] = ek.pk
+    form.save()
+    with pytest.raises(ValidationError):
+        form_yap(metin, alanlar={"surum": 1, "alanlar": [{**soru, "ek": "x"}]}, tekil_alan="")
 
 def test_zorunlu_alanlar_ve_bilinmeyen_anahtarlar(metin):
     with pytest.raises(ValidationError) as hata:

@@ -24,8 +24,8 @@ from apps.accounts.models import Rol, RolAtamasi
 from apps.duyurular.models import Duyuru, Etiket
 from apps.etkinlikler.models import Etkinlik
 from apps.formlar import dosyalar, servisler
-from apps.formlar.gorunum import alanlari_hazirla
-from apps.formlar.models import AydinlatmaMetni, Form, FormDurumu, FormEki
+from apps.formlar.gorunum import alanlari_hazirla, bagimsiz_ekler
+from apps.formlar.models import DUGME_YAZISI, VARSAYILAN_TESEKKUR, AydinlatmaMetni, Form, FormDurumu, FormEki
 from apps.formlar.sema import (
     BICIMLER,
     SECIMLI_TURLER,
@@ -96,6 +96,9 @@ def _olusturucu_verisi(form: Form | None) -> dict:
         "bicimler": BICIMLER,
         "kipler": TARIH_KIPLERI,
         "kilitli": kilitli,
+        "ekler": [{"id": e.pk, "ad": e.ad} for e in form.ekler.all()] if form is not None else [],
+        "dugmeler": {k: v for k, v in DUGME_YAZISI.items()},
+        "tesekkurler": {k: v for k, v in VARSAYILAN_TESEKKUR.items()},
         "medya": settings.MEDIA_URL,
     }
 
@@ -191,7 +194,8 @@ def _duzenleme_baglami(request, ayar, form):
 def _ortak_baglam(request, form: Form) -> dict:
     k = request.user
     return {
-        "alanlar": alanlari_hazirla(form.alanlar),
+        "alanlar": alanlari_hazirla(form.alanlar, form.ekler.all()),
+        "bagimsiz_ekler": bagimsiz_ekler(form),
         "kapatabilir": servisler.kapatabilir_mi(k, form),
         "silebilir": servisler.silebilir_mi(k, form),
         "yanit_sayisi": form.yanitlar.count(),
@@ -358,8 +362,11 @@ def ek_ekle(request, pk: int):
 @hazirlayan
 def ek_sil(request, pk: int, ek_pk: int):
     ek = get_object_or_404(FormEki, pk=ek_pk, form_id=pk)
-    servisler.ek_sil(request.user, ek)
-    messages.success(request, "Ek kaldırıldı.")
+    try:
+        servisler.ek_sil(request.user, ek)
+        messages.success(request, "Ek kaldırıldı.")
+    except ValidationError as hata:
+        _hatalar(request, hata)
     return redirect("panel:form", pk=pk)
 
 

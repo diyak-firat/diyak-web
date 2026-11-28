@@ -14,6 +14,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
   - [x] Form ayarı “aynı kişiden birden çok yanıt kabul et” (varsayılan açık, K-33); kontenjanda en son yanıt sayılır (kayıt sayfasında uygulanacak)
   - [x] `formlar`: aydınlatma metni (sürümlü; ilk metin üniversitenin öğrenci topluluğu üyesi metni, şimdilik Admin'den yönetilir), form, yanıt, alan şeması ve yanıt doğrulaması
   - [x] Form oluşturucu (K-34): Formlar ekranı, duyurudan “Kayıt formu ekle”, sorular, ayarlar, kapak ve soru görseli, PDF ekleri, onay kontrol listesi, paylaşım bağlantısı ve karekod, kayıt sonrası mesaj ve bağlantı, API'de duyurunun kayıt düğmesi
+  - [x] Form türü (Kayıt / Başvuru / Anket; düğme yazısı türe göre), onay sorusuna PDF bağlama, aydınlatma metninin resmî kaynağı, isteğe bağlı açık rıza (K-35)
   - [ ] Herkese açık kayıt sayfası: kayıt usulü (ilk gelen + yedek / başvuru), kontenjan kilidi (aynı kişi tek sayılır), tekil alan, “başka bir yanıt gönder”, kayıt sonrası mesaj ve bağlantı (tek yanıtlı formda tarayıcıyı hatırlama), PDF eklerini indirme olarak sunma, kapanış, onay e-postası, spam koruması
 
 ## Sıradaki

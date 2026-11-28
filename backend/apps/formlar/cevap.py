@@ -6,7 +6,7 @@ ile denetler. Gönderilen veride şu anahtarlar okunur:
 - ``<alan_id>``: alanın değeri (çoklu seçimde birden çok değer)
 - ``<alan_id>__diger``: "Diğer" seçildiyse yazılan metin
 - ``aydinlatma_onayi``: her formda zorunlu, kaldırılamaz
-- ``acik_riza``: form açık rıza istiyorsa zorunlu
+- ``acik_riza``: form açık rıza soruyorsa isteğe bağlı kutu (rıza ön şart yapılamaz, K-35)
 
 Tanımda olmayan anahtarlar yok sayılır. Kaydedilen ``cevaplar`` tanımdaki her alanı içerir
 (boş bırakılan isteğe bağlı alan ``None``, boş çoklu seçim ``[]``, işaretsiz onay ``False``).
@@ -203,8 +203,6 @@ def cevaplari_dogrula(form, veri) -> Sonuc:
     if not _isaretli(veri, AYDINLATMA_ANAHTARI):
         hatalar[AYDINLATMA_ANAHTARI] = ["Devam etmek için aydınlatma metnini okuduğunuzu onaylayın."]
     acik_riza = _isaretli(veri, ACIK_RIZA_ANAHTARI) if form.acik_riza_gerekli else False
-    if form.acik_riza_gerekli and not acik_riza:
-        hatalar[ACIK_RIZA_ANAHTARI] = ["Bu form açık rızanız olmadan gönderilemez."]
     if hatalar:
         raise ValidationError(hatalar)
     tekil = None

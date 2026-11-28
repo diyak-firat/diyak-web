@@ -7,8 +7,15 @@ Django kaçışlar (PANEL.md §7). Kayıt sayfası (A4) aynı yapıyı kullanır
   <h1>{{ form.baslik }}</h1>
   {% if form.aciklama %}<p class="form-aciklama">{{ form.aciklama|linebreaksbr }}</p>{% endif %}
   {% if form.etkinlik %}<p class="ikincil">{{ form.etkinlik.baslangic|date:"j F Y, H:i" }} · {{ form.etkinlik.yer }}</p>{% endif %}
-  {% for e in form.ekler.all %}<p><a href="{{ e.dosya.url }}" download>{{ e.ad }} (PDF)</a></p>{% endfor %}
+  {% for e in bagimsiz_ekler %}<p><a href="{{ e.dosya.url }}" download>{{ e.ad }} (PDF)</a></p>{% endfor %}
   {% for a in alanlar %}
+  {% if a.tur == 'onay' %}
+  <div class="soru">
+    {% if a.gorsel_adresi %}<img class="soru-gorseli" src="{{ a.gorsel_adresi }}" alt="">{% endif %}
+    <label class="secim-satiri-ic"><input type="checkbox" disabled> <span>{{ a.etiket }}{% if a.belge %} (<a href="{{ a.belge.dosya.url }}" download>{{ a.belge.ad }}, PDF</a>){% endif %}{% if a.zorunlu %} <span class="zorunlu" aria-label="zorunlu">*</span>{% endif %}</span></label>
+    {% if a.aciklama %}<p class="form-yardim">{{ a.aciklama }}</p>{% endif %}
+  </div>
+  {% else %}
   <fieldset class="soru">
     <legend>{{ a.etiket }}{% if a.zorunlu %} <span class="zorunlu" aria-label="zorunlu">*</span>{% endif %}</legend>
     {% if a.aciklama %}<p class="form-yardim">{{ a.aciklama }}</p>{% endif %}
@@ -22,22 +29,22 @@ Django kaçışlar (PANEL.md §7). Kayıt sayfası (A4) aynı yapıyı kullanır
     {% elif a.tur == 'tarih' %}<input type="{% if a.kip == 'tarih' %}date{% else %}datetime-local{% endif %}" disabled>
     {% elif a.tur == 'olcek' %}
       <div class="olcek">{% if a.etiket_en_az %}<span class="ikincil">{{ a.etiket_en_az }}</span>{% endif %}{% for d in a.olcek_degerleri %}<label><input type="radio" disabled> {{ d }}</label>{% endfor %}{% if a.etiket_en_cok %}<span class="ikincil">{{ a.etiket_en_cok }}</span>{% endif %}</div>
-    {% elif a.tur == 'onay' %}<label class="secim-satiri-ic"><input type="checkbox" disabled> Evet</label>
     {% else %}<input type="{% if a.tur == 'eposta' %}email{% else %}text{% endif %}" disabled{% if a.bicim == 'ogrenci_no' %} placeholder="Öğrenci numarası"{% elif a.bicim == 'telefon' %} placeholder="0555 123 45 67"{% endif %}>
     {% endif %}
   </fieldset>
+  {% endif %}
   {% empty %}
   <p class="bos-durum">Henüz soru yok.</p>
   {% endfor %}
   <fieldset class="soru">
     <legend>Kişisel veriler</legend>
     <label class="secim-satiri-ic"><input type="checkbox" disabled> <span><a href="#aydinlatma-metni">Aydınlatma metnini</a> okudum ve anladım. <span class="zorunlu">*</span></span></label>
-    {% if form.acik_riza_gerekli %}<label class="secim-satiri-ic"><input type="checkbox" disabled> <span>{{ form.acik_riza_metni }} <span class="zorunlu">*</span></span></label>{% endif %}
+    {% if form.acik_riza_gerekli %}<label class="secim-satiri-ic"><input type="checkbox" disabled> <span>{{ form.acik_riza_metni }} <span class="ikincil">(isteğe bağlı)</span></span></label>{% endif %}
   </fieldset>
-  <details id="aydinlatma-metni" class="ust-bosluk"><summary>{{ form.aydinlatma_metni.baslik }}</summary><div class="aydinlatma-metni">{{ form.aydinlatma_metni.metin|linebreaks }}</div></details>
-  <p class="ust-bosluk"><button type="button" disabled>{% if form.kayit_usulu == 'basvuru' %}Başvur{% else %}Kayıt ol{% endif %}</button></p>
+  <details id="aydinlatma-metni" class="ust-bosluk"><summary>{{ form.aydinlatma_metni.baslik }}</summary><div class="aydinlatma-metni">{{ form.aydinlatma_metni.metin|linebreaks }}{% if form.aydinlatma_metni.kaynak_adresi %}<p><a href="{{ form.aydinlatma_metni.kaynak_adresi }}" target="_blank" rel="noopener noreferrer">Metnin resmî kaynağı</a></p>{% endif %}</div></details>
+  <p class="ust-bosluk"><button type="button" disabled>{{ form.dugme_yazisi }}</button></p>
   <div class="bilgi ust-bosluk">
-    <p><strong>Gönderimden sonra:</strong> {{ form.tesekkur_mesaji|default:"Kaydınız alındı." }}</p>
+    <p><strong>Gönderimden sonra:</strong> {{ form.tesekkur }}</p>
     {% if form.tesekkur_baglantisi %}<p><a href="{{ form.tesekkur_baglantisi }}" target="_blank" rel="noopener noreferrer">{{ form.tesekkur_baglantisi }}</a></p>{% endif %}
   </div>
 </article>

@@ -188,6 +188,15 @@
           alanKutusu('Sondaki etiket (isteğe bağlı)', metinGirdisi(alan.etiket_en_cok, (v) => guncelle('etiket_en_cok', v), { maxlength: 50, placeholder: 'ör. Çok' }))),
       );
     }
+    if (alan.tur === 'onay') {
+      if (sabit.ekler.length) {
+        const belgeler = [['', 'Yok'], ...sabit.ekler.map((e) => [e.id, `${e.ad} (PDF)`])];
+        govde.append(alanKutusu('Bağlı belge', secimGirdisi(belgeler, alan.ek ?? '', (v) => guncelle('ek', v ? Number(v) : '')),
+          'Formda “soru (belge, PDF)” şeklinde görünür, ör. “Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)”.'));
+      } else {
+        govde.append(oge('p', { class: 'form-yardim', metin: 'Bir PDF bağlamak için formu kaydedip sayfanın altındaki “PDF ekleri” bölümünden ekleyin; sonra burada seçin.' }));
+      }
+    }
     govde.append(gorselAlani(alan));
     return oge('div', { class: 'soru-kart' }, ust, govde);
   }
@@ -277,7 +286,13 @@
       for (let i = a.en_az; i <= a.en_cok; i += 1) o.append(oge('label', {}, oge('input', { type: 'radio', disabled: true }), ` ${i}`));
       if (a.etiket_en_cok) o.append(oge('span', { class: 'ikincil', metin: a.etiket_en_cok }));
       k.append(o);
-    } else if (a.tur === 'onay') k.append(secim('checkbox', 'Evet'));
+    } else if (a.tur === 'onay') {
+      const belge = sabit.ekler.find((e) => e.id === a.ek);
+      const etiket = oge('span', {}, a.etiket || '[Soru]', belge ? ` (${belge.ad}, PDF)` : '', zorunlu);
+      const kutu = oge('div', { class: 'soru' }, oge('label', { class: 'secim-satiri-ic' }, oge('input', { type: 'checkbox', disabled: true }), etiket));
+      if (a.aciklama) kutu.append(oge('p', { class: 'form-yardim', metin: a.aciklama }));
+      return kutu;
+    }
     else {
       const yer = { ogrenci_no: 'Öğrenci numarası', telefon: '0555 123 45 67' }[a.bicim];
       k.append(oge('input', { type: a.tur === 'eposta' ? 'email' : 'text', disabled: true, placeholder: yer }));
@@ -286,6 +301,9 @@
   }
 
   function onizle() {
+    // Ankette kontenjan ve yedek liste yok (sunucu da boşaltır).
+    const kontenjan = form.querySelector('[data-kontenjan-alani]');
+    if (kontenjan) kontenjan.hidden = deger('kayit_usulu') === 'anket';
     if (!onizleme) return;
     const parcalar = [oge('h1', { metin: deger('baslik') || '[Başlık]' })];
     if (deger('aciklama')) parcalar.push(oge('p', { class: 'form-aciklama', metin: deger('aciklama') }));
@@ -293,11 +311,11 @@
     const kisisel = oge('fieldset', { class: 'soru' }, oge('legend', { metin: 'Kişisel veriler' }));
     kisisel.append(oge('label', { class: 'secim-satiri-ic' }, oge('input', { type: 'checkbox', disabled: true }), ' Aydınlatma metnini okudum ve anladım. ', oge('span', { class: 'zorunlu', metin: '*' })));
     if (deger('acik_riza_gerekli')) {
-      kisisel.append(oge('label', { class: 'secim-satiri-ic' }, oge('input', { type: 'checkbox', disabled: true }), ` ${deger('acik_riza_metni') || '[Açık rıza metni]'} `, oge('span', { class: 'zorunlu', metin: '*' })));
+      kisisel.append(oge('label', { class: 'secim-satiri-ic' }, oge('input', { type: 'checkbox', disabled: true }), ` ${deger('acik_riza_metni') || '[Açık rıza cümlesi]'} `, oge('span', { class: 'ikincil', metin: '(isteğe bağlı)' })));
     }
     parcalar.push(kisisel);
-    parcalar.push(oge('p', { class: 'ust-bosluk' }, oge('button', { type: 'button', disabled: true, metin: deger('kayit_usulu') === 'basvuru' ? 'Başvur' : 'Kayıt ol' })));
-    const sonra = oge('div', { class: 'bilgi ust-bosluk' }, oge('p', {}, oge('strong', { metin: 'Gönderimden sonra: ' }), deger('tesekkur_mesaji') || 'Kaydınız alındı.'));
+    parcalar.push(oge('p', { class: 'ust-bosluk' }, oge('button', { type: 'button', disabled: true, metin: sabit.dugmeler[deger('kayit_usulu')] || 'Gönder' })));
+    const sonra = oge('div', { class: 'bilgi ust-bosluk' }, oge('p', {}, oge('strong', { metin: 'Gönderimden sonra: ' }), deger('tesekkur_mesaji') || sabit.tesekkurler[deger('kayit_usulu')] || 'Yanıtınız alındı.'));
     if (deger('tesekkur_baglantisi')) sonra.append(oge('p', { metin: deger('tesekkur_baglantisi') }));
     parcalar.push(sonra);
     onizleme.replaceChildren(...parcalar);

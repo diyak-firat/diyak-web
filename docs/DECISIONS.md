@@ -259,3 +259,16 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Bedeli:**
 - Kayıt sonrası bağlantı, formu gönderen herkese görünür; bağlantıyı Yönetim Kurulu onay kontrol listesinde doğrular.
 - Sitedeki düğmenin durumu (ör. kontenjan dolunca "Yedek listeye kaydol") site yeniden derlenince güncellenir. Kayıt sayfası her zaman güncel durumu kendisi gösterir.
+
+### K-35 · Form türü, PDF'li onay sorusu, isteğe bağlı açık rıza
+**Tarih:** 2026-11-28
+**Karar:**
+- "Kayıt usulü" ayarı **Form türü** oldu: Kayıt (ilk gelen), Başvuru, Anket / geri bildirim. Son düğmenin yazısı türe göre sabittir (Kayıt ol / Başvur / Gönder); editör değiştiremez. Anket kontenjan almaz ve etkinliğe bağlı olsa bile sitede düğme çıkarmaz. Veritabanında alan adı `kayit_usulu` olarak kaldı, yalnızca seçenek eklendi.
+- Onay kutusu sorusuna formun PDF eklerinden biri bağlanabilir: "Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)". Bağlanmayan PDF'ler formun başında indirme bağlantısıdır.
+- Aydınlatma onayı zorunlu kalır; formda metnin tamamı ve resmî kaynağının bağlantısı gösterilir.
+- Açık rıza kutusu **isteğe bağlıdır**; işaretlemeyen de formu gönderir. Kutunun yanındaki cümleyi editör yazar.
+**Gerekçe:** Kullanıcı kararları (2026-11-28).
+- Etkinliğe bağlı bir memnuniyet anketinin sonunda "Kayıt ol" yazması ve sitede ikinci bir kayıt düğmesi çıkarması editörü yanıltıyordu.
+- KVKK'ya göre hizmetin ön şartı yapılan açık rıza geçersiz sayılır.
+- Açık rıza tek bir somut izindir (ör. fotoğraf paylaşımı); ayrı bir belge gerektirmez.
+**Bedeli:** Serbest düğme yazısı yok: üyelik kaydı gibi formlar da "Kayıt ol" ile biter.
