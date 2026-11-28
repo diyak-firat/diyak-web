@@ -29,32 +29,24 @@ def duzenleyebilir_mi(kullanici, duyuru: Duyuru | None = None) -> bool:
     return False
 
 
-def _etkinligi_esle(kullanici, duyuru: Duyuru, etkinlik_bilgisi: dict | None, etkinlik: Etkinlik | None) -> None:
-    """Etkinlik etiketli duyuruya etkinlik bağlar.
+def _etkinligi_esle(kullanici, duyuru: Duyuru, etkinlik_bilgisi: dict | None) -> None:
+    """Etkinlik etiketli duyurunun etkinliğini açar veya günceller (K-31).
 
-    ``etkinlik`` verilirse var olan etkinlik bağlanır (bilgileri Etkinlikler ekranında düzenlenir).
-    Verilmezse ``etkinlik_bilgisi`` ile yeni etkinlik açılır ya da bağlı olan güncellenir.
+    Etkinlik yalnızca duyurunun içinden düzenlenir; bu yüzden yayındaki duyurunun etkinliğini de
+    duyuru gibi yalnızca Yönetim Kurulu değiştirir. Etkinliğin adı duyurunun başlığıdır.
     """
-    if duyuru.etiket != Etiket.ETKINLIK:
-        return
-    if etkinlik is not None:
-        duyuru.etkinlik = etkinlik
-        return
-    if not etkinlik_bilgisi:
+    if duyuru.etiket != Etiket.ETKINLIK or not etkinlik_bilgisi:
         return
     if duyuru.etkinlik is None:
-        duyuru.etkinlik = Etkinlik.objects.create(ad=duyuru.baslik, olusturan=kullanici, **etkinlik_bilgisi)
-    else:
-        for alan, deger in etkinlik_bilgisi.items():
-            setattr(duyuru.etkinlik, alan, deger)
-        duyuru.etkinlik.ad = duyuru.baslik
-        duyuru.etkinlik.save()
+        duyuru.etkinlik = Etkinlik(olusturan=kullanici)
+    for alan, deger in etkinlik_bilgisi.items():
+        setattr(duyuru.etkinlik, alan, deger)
+    duyuru.etkinlik.ad = duyuru.baslik
+    duyuru.etkinlik.full_clean(exclude=["olusturan"])
+    duyuru.etkinlik.save()
 
 
-def kaydet_duyuru(
-    kullanici, veri: dict, duyuru: Duyuru | None = None, etkinlik_bilgisi: dict | None = None,
-    etkinlik: Etkinlik | None = None,
-) -> Duyuru:
+def kaydet_duyuru(kullanici, veri: dict, duyuru: Duyuru | None = None, etkinlik_bilgisi: dict | None = None) -> Duyuru:
     """Yeni duyuru oluşturur veya var olanı günceller. ``veri``: baslik, etiket, ozet, govde."""
     if not duzenleyebilir_mi(kullanici, duyuru):
         raise PermissionDenied("Bu duyuruyu düzenleme yetkiniz yok.")
@@ -68,7 +60,7 @@ def kaydet_duyuru(
         for alan in ALANLAR:
             if alan in veri:
                 setattr(duyuru, alan, veri[alan])
-        _etkinligi_esle(kullanici, duyuru, etkinlik_bilgisi, etkinlik)
+        _etkinligi_esle(kullanici, duyuru, etkinlik_bilgisi)
         yayindaydi = duyuru.pk is not None and duyuru.durum == Durum.YAYINDA
         if duyuru.durum == Durum.KALDIRILDI:
             duyuru.durum = Durum.TASLAK

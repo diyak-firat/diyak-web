@@ -8,7 +8,6 @@ from django.http import QueryDict
 from django.utils import timezone
 
 from apps.accounts.models import Rol
-from apps.etkinlikler import servisler as etkinlik_servisi
 from apps.etkinlikler.models import Etkinlik
 from apps.formlar.cevap import cevaplari_dogrula, tekil_normalize
 from apps.formlar.models import AydinlatmaMetni, Form, FormDurumu, Katilim, Yanit, YanitDurumu
@@ -130,14 +129,6 @@ def test_yanit_gelince_alan_silinemez_ama_yeni_alan_eklenebilir(metin):
     form.alanlar["alanlar"] = [a for a in form.alanlar["alanlar"] if a["id"] != "bolum"]
     with pytest.raises(ValidationError):
         form.save()
-
-
-def test_formu_olan_etkinlik_silinemez(metin, editor):
-    etkinlik = Etkinlik.objects.create(ad="Atölye", baslangic=GELECEK, yer="[Salon]")
-    form_yap(metin, etkinlik=etkinlik)
-    assert not etkinlik_servisi.silinebilir_mi(etkinlik)
-    with pytest.raises(ValidationError):
-        etkinlik_servisi.sil(editor, etkinlik)
 
 
 def test_onay_akisi_formu_acar(metin, editor, yk):

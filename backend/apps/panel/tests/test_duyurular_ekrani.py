@@ -206,6 +206,68 @@ def test_etkinlik_alanlari(client, tam_giris, editor):
     assert timezone.localtime(d.etkinlik.baslangic).strftime("%Y-%m-%d %H:%M") == "2027-03-14 15:00"
 
 
+def test_cevrim_ici_etkinlik_bitis_ve_harita(client, tam_giris, editor):
+    tam_giris(editor)
+    veri = form(
+        etiket="etkinlik", etkinlik_bicimi="cevrim_ici", etkinlik_baslangic="2027-03-14T15:00",
+        etkinlik_bitis="2027-03-14T17:00", etkinlik_yer="Google Meet", etkinlik_harita="https://maps.app.goo.gl/x",
+    )
+    client.post(reverse("panel:duyuru_yeni"), veri)
+    e = Duyuru.objects.get().etkinlik
+    assert e.cevrim_ici and e.harita_baglantisi == ""  # çevrim içi etkinliğin haritası tutulmaz
+    assert timezone.localtime(e.bitis).strftime("%H:%M") == "17:00" and e.ad == VERI["baslik"]
+    # Düzenleme ekranı kaydedilmiş bilgileri doldurur.
+    sayfa = client.get(reverse("panel:duyuru", args=[Duyuru.objects.get().pk])).content.decode()
+    assert 'value="cevrim_ici" selected' in sayfa and 'value="2027-03-14T17:00"' in sayfa
+
+
+def test_yuz_yuze_etkinlik_haritasi_ve_bitis_kurali(client, tam_giris, editor):
+    tam_giris(editor)
+    temel = form(etiket="etkinlik", etkinlik_bicimi="yuz_yuze", etkinlik_baslangic="2027-03-14T15:00", etkinlik_yer="[Salon]")
+    yanit = client.post(reverse("panel:duyuru_yeni"), {**temel, "etkinlik_bitis": "2027-03-14T14:00"})
+    assert "Bitiş başlangıçtan önce olamaz" in yanit.content.decode() and not Duyuru.objects.exists()
+    yanit = client.post(reverse("panel:duyuru_yeni"), {**temel, "etkinlik_harita": "https://kotu.example/maps"})
+    assert not Duyuru.objects.exists()
+    client.post(reverse("panel:duyuru_yeni"), {**temel, "etkinlik_harita": "https://maps.app.goo.gl/x"})
+    e = Duyuru.objects.get().etkinlik
+    assert not e.cevrim_ici and e.harita_baglantisi == "https://maps.app.goo.gl/x"
+
+
+def test_ayri_etkinlikler_ekrani_yok(client, tam_giris, editor):
+    tam_giris(editor)
+    sayfa = client.get(reverse("panel:duyurular")).content.decode()
+    assert "/panel/etkinlikler/" not in sayfa and ">Etkinlikler<" not in sayfa
+    assert client.get("/panel/etkinlikler/").status_code == 404
+
+
+def test_yaklasan_etkinlik_suzgeci(client, tam_giris, editor):
+    from apps.etkinlikler.models import Etkinlik
+
+    simdi = timezone.now()
+    for ad, fark in [("Yarınki atölye", 5), ("Eski atölye", -5)]:
+        e = Etkinlik.objects.create(ad=ad, baslangic=simdi + timedelta(days=fark), yer="[Salon]")
+        Duyuru.objects.create(**{**VERI, "baslik": ad, "etiket": Etiket.ETKINLIK}, etkinlik=e)
+    Duyuru.objects.create(**{**VERI, "baslik": "Sıradan duyuru"})
+    tam_giris(editor)
+    sayfa = client.get(reverse("panel:duyurular"), {"zaman": "yaklasan"}).content.decode()
+    assert "Yarınki atölye" in sayfa and "Eski atölye" not in sayfa and "Sıradan duyuru" not in sayfa
+    sayfa = client.get(reverse("panel:duyurular"), {"zaman": "gecmis"}).content.decode()
+    assert "Eski atölye" in sayfa and "Yarınki atölye" not in sayfa
+
+
+def test_yayindaki_etkinligi_editor_degistiremez(client, tam_giris, editor, yk):
+    d = servisler.kaydet_duyuru(
+        editor, {**VERI, "etiket": Etiket.ETKINLIK},
+        etkinlik_bilgisi={"baslangic": timezone.now() + timedelta(days=3), "yer": "[Salon]"},
+    )
+    akis.onayla(yk, akis.onaya_gonder(editor, d))
+    tam_giris(editor)
+    veri = form(etiket="etkinlik", etkinlik_baslangic="2027-03-14T15:00", etkinlik_yer="Sessiz değişiklik")
+    assert client.post(reverse("panel:duyuru", args=[d.pk]), veri).status_code == 403
+    d.etkinlik.refresh_from_db()
+    assert d.etkinlik.yer == "[Salon]"
+
+
 def test_govdedeki_script_temizlenir_ve_onizlemede_calismaz(client, tam_giris, editor):
     tam_giris(editor)
     client.post(reverse("panel:duyuru_yeni"), form(govde='<p>a</p><script>alert(1)</script><img src=x onerror="alert(2)">'))

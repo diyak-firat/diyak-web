@@ -219,3 +219,9 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Editör forma kapak görseli, sorulara görsel ve PDF ekleri ekleyebilir. Katılımcı tarafında dosya yükleme yok.
 **Gerekçe:** Kullanıcı kararları (2026-11-28). Başvuru usulü, daha önce kayıt olup katılmayanları ikinci sıraya koyma isteğiyle (K-29) birlikte çalışır. Öğrenci numarası biçimi, formlar arası eşleştirmeyi e-postadan daha güvenilir yapar. Görseller K-27 akışından geçer.
 **Bedeli:** PDF ekleri K-27'nin görsel istisnasını genişletir: PDF yeniden kodlanamaz. Bu yüzden yalnızca editör yükler, tür içerikten doğrulanır, boyut sınırlıdır ve ziyaretçiye indirme (`Content-Disposition: attachment`, `nosniff`) olarak sunulur, sayfa içinde açılmaz.
+
+### K-31 · Etkinlik, duyurunun bir parçasıdır
+**Tarih:** 2026-11-28
+**Karar:** Paneldeki ayrı Etkinlikler ekranı kaldırıldı. Etkinlik, etiketi "Etkinlik" olan duyurunun içinden açılır ve düzenlenir: biçim (yüz yüze / çevrim içi, açılır liste), başlangıç, isteğe bağlı bitiş, yer ve yalnızca yüz yüze etkinlikte harita bağlantısı. Etkinliğin adı duyurunun başlığıdır. Duyurular listesine etkinlik tarihi sütunu ve "yaklaşan / geçmiş etkinlikler" süzgeci eklendi. `Etkinlik` modeli kalır; kayıt formları ona bağlanır.
+**Gerekçe:** Kullanıcı kararı (2026-11-28). Aynı iş (etkinlik açmak) iki yerden yapılabiliyordu ve iki yerdeki seçenekler farklıydı (duyurudan açılan etkinlikte bitiş ve çevrim içi yoktu); editörler hangisini kullanacağını bilemezdi. Etkinlik sitede zaten yalnızca bir duyurunun altında görünür. Tek yerden düzenlenince etkinliğin tarihi ve yeri duyuruyla aynı onay kuralına girer: yayındaki etkinliği yalnızca Yönetim Kurulu değiştirir.
+**Bedeli:** Duyurusu olmayan etkinlik açılamaz. Kayıt formu bir etkinliğe bağlanacaksa önce etkinlik duyurusu taslağı yazılır (yayımlanması gerekmez).
