@@ -214,6 +214,26 @@ class Form(models.Model):
         eposta_alanlari = [a for a in self.alanlar.get("alanlar", []) if a["tur"] == sema.Tur.EPOSTA]
         return next((a for a in eposta_alanlari if a["id"] == self.tekil_alan), None) or next(iter(eposta_alanlari), None)
 
+    def dolu_yer_sayisi(self) -> int:
+        """Kontenjandan düşen kişi sayısı: kabul edilenler; aynı kişinin birden çok yanıtı tek sayılır."""
+        kabul = self.yanitlar.filter(durum="kabul")
+        return (
+            kabul.filter(tekil_deger__isnull=False).values("tekil_deger").distinct().count()
+            + kabul.filter(tekil_deger__isnull=True).count()
+        )
+
+    def kontenjan_doldu(self) -> bool:
+        return self.kontenjan is not None and self.dolu_yer_sayisi() >= self.kontenjan
+
+    def acik_mi(self, simdi=None) -> bool:
+        """Şu an yanıt alıyor mu (durum açık, açılış gelmiş, kapanış geçmemiş)."""
+        simdi = simdi or timezone.now()
+        return (
+            self.durum == FormDurumu.ACIK
+            and (self.acilis is None or self.acilis <= simdi)
+            and (self.kapanis is None or self.kapanis > simdi)
+        )
+
     def kayit_sayisi(self) -> int:
         """Kontenjan için kişi sayısı: aynı kişinin birden çok yanıtı tek sayılır (K-33)."""
         yanitlar = self.yanitlar.exclude(durum="ret")

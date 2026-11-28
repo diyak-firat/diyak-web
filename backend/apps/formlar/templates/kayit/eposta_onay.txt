@@ -1,0 +1,20 @@
+{% autoescape off %}Merhaba,
+
+“{{ form.baslik }}” formunu doldurdunuz. {{ form.tesekkur }}
+{% if yanit.durum == 'yedek' %}
+Kontenjan dolu olduğu için yedek listedesiniz. Yer açılırsa size haber verilecek.
+{% elif yanit.durum == 'basvurdu' and form.kayit_usulu == 'basvuru' %}
+Başvurular kapanıştan sonra değerlendirilecek ve sonuç size bildirilecek.
+{% endif %}{% if form.etkinlik %}
+Etkinlik: {{ form.etkinlik.ad }}
+Tarih: {{ form.etkinlik.baslangic|date:"j F Y, H:i" }}
+Yer: {{ form.etkinlik.yer }}{% if form.etkinlik.cevrim_ici %} (çevrim içi){% endif %}
+{% endif %}{% if form.tesekkur_baglantisi %}
+Bağlantı: {{ form.tesekkur_baglantisi }}
+{% endif %}{% if iletisim %}
+Kaydınızı iptal etmek veya bilgilerinizin silinmesini istemek için: {{ iletisim }}
+{% endif %}
+Verdiğiniz yanıtlar bu e-postada yer almaz.
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

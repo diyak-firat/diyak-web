@@ -19,6 +19,8 @@ urlpatterns = [
     path("api/duyurular/", duyuru_api.DuyuruListesi.as_view(), name="api_duyurular"),
     path("api/duyurular/<slug:slug>/", duyuru_api.DuyuruAyrintisi.as_view(), name="api_duyuru"),
     path("api/ekip/", ekip_api.ekip, name="api_ekip"),
+    # Formun doldurulan sayfası herkese açıktır; panelden ayrı tutulur (canlıda sitenin alan adı altında).
+    path("kayit/", include("apps.formlar.urls")),
     path("", include("apps.panel.urls")),
 ]
 

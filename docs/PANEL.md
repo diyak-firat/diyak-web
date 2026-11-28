@@ -137,8 +137,10 @@ Tüm ekranlar Türkçe.
 
 **Herkese açık sayfalar** (panel dışında, sitenin tasarımıyla):
 
-- `/kayit/<slug>/`: Form sayfası. Form kapalıysa veya kontenjan dolduysa bunu açıkça söyler.
-- `/kayit/<slug>/tamam/`: Gönderim sonrası teşekkür sayfası.
+- `/kayit/<slug>/`: Formun doldurulan sayfası. Giriş gerektirmez. Yalnızca onaylanmış (açık veya kapalı) form görünür; taslak ve onay bekleyen form 404 verir. Kapalıysa "Kayıtlar kapandı", açılış gelmediyse açılış tarihini söyler; kontenjan dolduysa yedek listeye alınacağını söyler ve düğme "Yedek listeye kaydol" olur. JavaScript kapalıyken de çalışır (ölçek numaralı düğmelere döner).
+- `/kayit/<slug>/tamam/`: Gönderim sonrası pencere: kayıt sonrası mesaj, varsa bağlantı ve simgeli kopyalama düğmesi, yedek listedeyse bunu söyleyen not, birden çok yanıt kabul eden formda "Başka bir yanıt gönder".
+- `/kayit/<slug>/belge/<id>/`: Formun PDF eki, her zaman indirme olarak.
+- Gönderimden sonra tarayıcıya imzalı bir çerez bırakılır (yalnızca yanıt kimliği, 1 yıl). Tek yanıt kabul eden formda kişi yeniden geldiğinde form yerine aynı pencere görünür (K-34).
 
 ## 6. Veri modeli
 
@@ -362,7 +364,7 @@ Editör: form taslağı ──▶ onaya gönder ──▶ Yönetim Kurulu: kontr
   - **İlk gelen:** kontenjan dolana kadar gelen kayıtlar `kabul` olur. Kontenjan dolunca form kapanmaz; yeni kayıtlar `yedek` olur ve kişiye "yedek listedesiniz" denir. Form sahibi yedekten kabule alabilir.
   - **Başvuru:** kontenjandan bağımsız başvuru alınır (`basvurdu`). Kapanıştan sonra form sahibi veya Yönetim Kurulu her başvuruyu `kabul`, `yedek` veya `ret` olarak işaretler; seçimde önceki katılmama notu (§8 Katılım) görünür. Formda e-posta alanı varsa sonuç e-postası gönderilebilir.
   - **Anket / geri bildirim:** kontenjan, yedek liste ve seçim yoktur; son düğme "Gönder" olur. Etkinliğe bağlansa bile sitede duyurunun altında düğme çıkarmaz (ör. etkinlik sonrası memnuniyet anketi).
-- Formda e-posta alanı varsa katılımcıya kısa bir onay e-postası gider (etkinlik adı, tarih, yer, kaydı iptal etmek için iletişim adresi).
+- Formda e-posta alanı varsa katılımcıya kısa bir onay e-postası gider (form adı, kayıt sonrası mesaj, yedek listedeyse bu bilgi, etkinlik tarihi ve yeri, kayıt sonrası bağlantı, kaydı iptal etmek için topluluk adresi `TOPLULUK_EPOSTASI`). **Verilen yanıtlar e-postaya girmez.** E-posta gidemezse kayıt yine alınır.
 
 **Ziyaretçinin forma ulaşması (K-34):**
 
@@ -431,7 +433,7 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 - Görseller (duyuru kapağı, ekip fotoğrafları) güvenli yükleme akışıyla gelir (ARCHITECTURE.md). Sunucuda yeniden boyutlandırılır ve EXIF bilgisi silinir.
 
 **Herkese açık formlar**
-- Spam koruması: gizli tuzak alan + IP başına istek sınırı (Redis'te kısa süreli sayaç, IP veritabanına yazılmaz).
+- Spam koruması: gizli tuzak alan; imzalı sayfa açılış zamanı (3 saniyeden hızlı veya imzasız gönderim reddedilir); IP başına saatte 20 gönderim sınırı (Valkey'de IP'nin tuzlu özetiyle tutulan kısa süreli sayaç, IP veritabanına yazılmaz; sayaca ulaşılamazsa kayıt yine alınır). Bota hata gösterilmez, başarı sayfası gösterilir, hiçbir şey kaydedilmez.
 - CSRF koruması açık.
 - Hata mesajları başka formlar veya kişiler hakkında bilgi vermez.
 

@@ -94,6 +94,8 @@ PANEL_ADRESI = env("PANEL_ADRESI", "http://localhost:8000").rstrip("/")
 # Herkese açık kayıt sayfalarının adresi (sitenin alan adı; panel adresi VPN arkasında olabilir).
 # Paylaşım bağlantısı ve karekod bundan üretilir.
 KAYIT_ADRESI = env("KAYIT_ADRESI", PANEL_ADRESI).rstrip("/")
+# Kayıt onay e-postasında "kaydınızı iptal etmek için" yazılan topluluk adresi (boşsa satır çıkmaz).
+TOPLULUK_EPOSTASI = env("TOPLULUK_EPOSTASI", "")
 
 # 2FA (PANEL.md §9): TOTP, telefon uygulamasıyla. Hatalı kodlarda django-otp bekleme süresi uygular.
 OTP_TOTP_ISSUER = "DİYAK Panel"

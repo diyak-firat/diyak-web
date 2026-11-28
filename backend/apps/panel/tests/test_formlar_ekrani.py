@@ -387,7 +387,7 @@ def test_api_kayit_dugmesi(client, editor, yk, metin):
     assert kayit() is None  # taslak form sitede görünmez
     akis.onayla(yk, akis.onaya_gonder(editor, form))
     assert kayit()["dugme"] == "Kayıt ol" and kayit()["adres"].endswith(f"/kayit/{form.slug}/")
-    Yanit.objects.create(form=form, cevaplar={}, tekil_deger="a@ornek.org", aydinlatma_surumu=metin)
+    Yanit.objects.create(form=form, cevaplar={}, tekil_deger="a@ornek.org", aydinlatma_surumu=metin, durum="kabul")
     assert kayit()["dugme"] == "Yedek listeye kaydol" and kayit()["yedek_liste"] is True
     Form.objects.filter(pk=form.pk).update(kayit_usulu="basvuru")
     assert kayit()["dugme"] == "Başvur"

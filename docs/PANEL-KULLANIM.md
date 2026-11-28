@@ -311,6 +311,17 @@ Formun sayfasının altındaki **Paylaş** kutusunda:
 
 Bağlantı form onaylanmadan da görünür ve değişmez; afişi önceden hazırlayabilirsiniz. Bağlantı form açılınca çalışır. Etkinliğe bağlı form açıkken sitede duyurunun altında **Kayıt ol** (başvuru usulünde **Başvur**) düğmesi de çıkar.
 
+### Ziyaretçi formu nasıl görür
+
+Paylaşım bağlantısı, karekod veya sitedeki "Kayıt ol" düğmesi formun doldurulan sayfasını açar. Sayfa sitenin görünümündedir, giriş gerektirmez, telefonda da çalışır.
+
+- Zorunlu sorular yıldızla işaretlidir. Eksik veya hatalı alan varsa form gönderilmez, en üstte uyarı çıkar ve hatalı alanların altında ne yapılması gerektiği yazar; girilenler kaybolmaz.
+- Ölçek soruları kaydırıcıyla, PDF'ler tıklanınca indirilerek, aydınlatma metni açılır kutuda gösterilir.
+- Gönderince **kayıt sonrası mesaj** ve varsa **bağlantı** (yanında kopyalama simgesi) bir pencerede görünür. Kontenjan dolduysa kişiye yedek listede olduğu söylenir.
+- Formda e-posta sorusu varsa kişiye kısa bir onay e-postası gider; verdiği yanıtlar e-postada yer almaz.
+- Form tek yanıt kabul ediyorsa aynı tarayıcıdan yeniden gelen kişi formu değil, aynı pencereyi görür; başka bir cihazdan aynı e-postayla yeniden gönderirse "Bu e-posta ile zaten kayıt olunmuş" uyarısı alır.
+- Form kapalıysa "Kayıtlar kapandı", henüz açılmadıysa açılış tarihi gösterilir.
+
 ### Açık form
 
 - **Değiştirmek:** açık formu yalnızca Yönetim Kurulu düzenleyebilir; değişiklik işlem kaydına yazılır. Yanıt geldikten sonra var olan sorular silinemez ve türü değiştirilemez; yeni soru eklenebilir, yazımlar düzeltilebilir.
@@ -364,7 +375,7 @@ Bu ekranlar eklendikçe rehbere adım adım bölümleri yazılacak:
 
 | Bölüm | Kimler | Ne yapılacak |
 | --- | --- | --- |
-| **Kayıt sayfası** | Ziyaretçiler | Formun herkese açık sayfası, kayıt onay e-postası, kayıt sonrası mesaj ve bağlantı |
+| **Yanıtlar** | Form sahibi, Yönetim Kurulu, Danışman | Yanıt tablosu, CSV indirme, katılım işaretleme, kabul / yedek / ret |
 | **Yanıtlar** | Form sahibi, Yönetim Kurulu, Danışman | Yanıtları görme, CSV indirme, tek yanıt silme |
 
 Ortak kural: yayına giden her şey (duyuru, form, ekip değişikliği) bir Yönetim Kurulu üyesinin panelde **Onayla**ya basmasıyla yayımlanır. E-postadaki bir bağlantıya tıklamak onay vermez.
