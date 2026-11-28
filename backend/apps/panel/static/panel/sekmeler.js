@@ -31,6 +31,19 @@
     });
   });
 
+  // Adım düğmeleri ("Devam", "Önceki"): ilgili sekmeyi açar ve sayfayı adımların başına kaydırır.
+  document.querySelectorAll('[data-adim-git]').forEach((dugme) => {
+    dugme.addEventListener('click', () => {
+      const sekme = document.getElementById(dugme.dataset.adimGit);
+      if (!sekme) return;
+      sec(sekme, true);
+      cubuk.scrollIntoView({ block: 'start' });
+    });
+  });
+  document.querySelectorAll('[data-adim-gecisi]').forEach((oge) => {
+    oge.hidden = false;
+  });
+
   const hedef = location.hash && document.querySelector(location.hash);
   const hata = document.querySelector('[data-sekme] .form-hata');
   const ilk =

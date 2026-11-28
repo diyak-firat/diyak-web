@@ -1236,3 +1236,19 @@ fieldset.kume legend {
     gap: 40px;
   }
 }
+
+/* Adım geçişi (form oluşturucu): "Önceki" solda, ilerleme düğmeleri sağda */
+.adim-gecisi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.adim-gecisi .dugmeler {
+  margin: 0;
+  margin-left: auto;
+}

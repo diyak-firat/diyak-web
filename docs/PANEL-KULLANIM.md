@@ -239,7 +239,13 @@ Taslak ──▶ Onaya gönder ──▶ Yönetim Kurulu: kontrol listesi + Onay
               └──── Düzeltme iste ◀────┘
 ```
 
-Form sayfası üç sekmeden oluşur: **Form ve sorular** (başlık, açıklama, sorular, PDF belgeleri), **Ayarlar** (tür, tarihler, kişisel veri, sahipler) ve **Paylaşım** (bağlantı, karekod, formu kapatma). İlk iki sekmede sağda önizleme durur; **Kaydet** iki sekmedeki her şeyi birlikte kaydeder.
+Form üç adımda hazırlanır:
+
+1. **Form ve sorular:** başlık, açıklama, sorular, PDF belgeleri. Bitince **Devam: Ayarlar →**.
+2. **Ayarlar ve onay:** tür, tarihler, kayıt sonrası mesaj, kişisel veri, sahipler. Sonunda **Taslak olarak kaydet** (sonra devam etmek için) veya **Onaya gönder**. İki adımdaki her şey birlikte kaydedilir; **← Önceki** ile geri dönüp düzeltebilirsiniz.
+3. **Paylaşım:** bağlantı, karekod, formu kapatma. Form bir kez kaydedildikten sonra görünür.
+
+İlk iki adımda sağda önizleme durur. Kaydetmeden sayfadan çıkmaya çalışırsanız tarayıcı uyarır.
 
 ### Form açmak
 
@@ -279,7 +285,7 @@ Sağdaki **Önizleme** siz yazdıkça formun ziyaretçiye nasıl görüneceğini
 - **Form sahipleri:** yanıtları görecek ve formu erken kapatabilecek kişiler. Siz hazır seçili gelirsiniz.
 - **Kapak görseli** ve **PDF ekleri** (ör. katılım koşulları; yalnızca düz PDF, en fazla 10 MB, en fazla 5 ek). PDF'ler **Form ve sorular** sekmesindeki **Belgeler** bölümünden veya onay kutusu sorusunun içinden eklenir; sayfa yenilenmez. Form hiç kaydedilmemişse önce bir kez **Kaydet**'e basın. Bir onay kutusu sorusuna bağlanan PDF o sorunun yanında, bağlanmayanlar formun başında indirme bağlantısı olarak görünür.
 
-**Kaydet** taslak olarak saklar; **Onaya gönder** Yönetim Kurulu'na iletir.
+**Taslak olarak kaydet** formu saklar ve aynı adımda bırakır; **Onaya gönder** Yönetim Kurulu'na iletir. Açık bir formu düzenleyen Yönetim Kurulu üyesi bu adımda **Değişiklikleri kaydet** düğmesini görür.
 
 ### Onaylamak (Yönetim Kurulu)
 

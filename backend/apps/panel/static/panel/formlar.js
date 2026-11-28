@@ -454,6 +454,17 @@
     if (!onizleme || !onizleme.contains(olay.target)) onizle();
   };
   form.addEventListener('input', ayarDegisti);
+  // Kaydedilmemiş değişiklik varken sayfadan çıkılırsa tarayıcı uyarır.
+  let kirli = false;
+  form.addEventListener('input', (olay) => {
+    if (!onizleme || !onizleme.contains(olay.target)) kirli = true;
+  });
+  form.addEventListener('submit', () => {
+    kirli = false;
+  });
+  window.addEventListener('beforeunload', (olay) => {
+    if (kirli) olay.preventDefault();
+  });
   // Metin kutuları zaten "input" ile güncellenir; odak çıkınca gelen "change" önizlemeyi ikinci kez
   // çizip imlecin altındaki öğeyi değiştirmesin.
   form.addEventListener('change', (olay) => {
