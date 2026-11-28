@@ -4,7 +4,8 @@
   metnin içeriği ve saklama süresi değiştirilemez, yeni sürüm açılır.
 - ``Form.alanlar`` her kayıtta ``sema.tanim_dogrula`` ile denetlenir. Yanıt gelmiş formda var olan
   alanlar silinemez ve türü değişemez (``sema.degisiklik_dogrula``).
-- ``Yanit`` kişisel veri taşır; ``(form, tekil_deger)`` benzersizdir.
+- ``Yanit`` kişisel veri taşır. Form tek yanıt kabul ediyorsa aynı tekil değerle ikinci yanıt
+  veritabanında reddedilir (``tekil_kilit``); varsayılan, birden çok yanıt kabul etmektir (K-33).
 """
 
 from datetime import timedelta
@@ -88,6 +89,11 @@ class Form(models.Model):
     kapak_gorseli = models.FileField("kapak görseli", upload_to="formlar/kapak/", blank=True)
     alanlar = models.JSONField("alanlar", default=sema.varsayilan_tanim)
     tekil_alan = models.CharField("tekil alan", max_length=20, blank=True, default=sema.VARSAYILAN_TEKIL_ALAN)
+    coklu_yanit = models.BooleanField(
+        "aynı kişiden birden çok yanıt kabul et", default=True,
+        help_text="Açıkken kişi yanlış doldurduğu formu yeniden gönderebilir; kontenjanda en son yanıtı sayılır. "
+        "Kapalıyken tekil alandaki aynı değerle ikinci yanıt reddedilir.",
+    )
     aydinlatma_metni = models.ForeignKey(
         AydinlatmaMetni, on_delete=models.PROTECT, related_name="formlar", verbose_name="aydınlatma metni"
     )
@@ -142,8 +148,10 @@ class Form(models.Model):
                 {"saklama_gun": f"Saklama süresi aydınlatma metnindeki süreden ({self.aydinlatma_metni.saklama_gun} gün) uzun olamaz."}
             )
         if self.pk and self.yanitlar.exists():
-            eski = Form.objects.only("alanlar").get(pk=self.pk).alanlar
-            sema.degisiklik_dogrula(eski, self.alanlar)
+            eski = Form.objects.only("alanlar", "coklu_yanit", "tekil_alan").get(pk=self.pk)
+            sema.degisiklik_dogrula(eski.alanlar, self.alanlar)
+            if (eski.coklu_yanit, eski.tekil_alan) != (self.coklu_yanit, self.tekil_alan):
+                raise ValidationError("Yanıt geldikten sonra tekil alan ve birden çok yanıt ayarı değiştirilemez.")
 
     def silinme_tarihi_hesapla(self):
         """Etkinlik bitişi (yoksa kapanış, o da yoksa etkinlik başlangıcı) + saklama süresi (§6)."""
@@ -223,6 +231,9 @@ class Yanit(models.Model):
     form = models.ForeignKey(Form, on_delete=models.PROTECT, related_name="yanitlar")
     cevaplar = models.JSONField("cevaplar")
     tekil_deger = models.CharField("tekil değer", max_length=254, null=True, blank=True)
+    # Form tek yanıt kabul ediyorsa tekil_deger'in kopyası; veritabanı aynı kişinin ikinci yanıtını reddeder.
+    # Birden çok yanıt kabul eden formda boştur (K-33).
+    tekil_kilit = models.CharField(max_length=254, null=True, blank=True, editable=False)
     aydinlatma_surumu = models.ForeignKey(
         AydinlatmaMetni, on_delete=models.PROTECT, related_name="+", verbose_name="onaylanan aydınlatma metni"
     )
@@ -237,10 +248,14 @@ class Yanit(models.Model):
         ordering = ["gonderim", "pk"]
         constraints = [
             models.UniqueConstraint(
-                fields=["form", "tekil_deger"], condition=models.Q(tekil_deger__isnull=False), name="yanit_tekil_deger"
+                fields=["form", "tekil_kilit"], condition=models.Q(tekil_kilit__isnull=False), name="yanit_tekil_kilit"
             ),
         ]
         indexes = [models.Index(fields=["tekil_deger", "katilim"], name="yanit_tekil_katilim")]
+
+    def save(self, *args, **kwargs):
+        self.tekil_kilit = None if self.form.coklu_yanit else self.tekil_deger
+        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         # Kişisel veri içermez (Admin, işlem kaydı, hata iletileri).

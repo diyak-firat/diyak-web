@@ -11,10 +11,10 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
   - [x] Etkinlikler ekranı, harita bağlantısı (yalnızca Google Haritalar), duyuruda var olan etkinliği seçme
   - [x] Etkinlik duyurunun içine alındı (K-31): biçim açılır listesi (yüz yüze / çevrim içi), bitiş, harita yalnızca yüz yüzede; ayrı Etkinlikler ekranı kalktı, duyurular listesinde etkinlik süzgeci
   - [x] Silme isteği (K-32): editör ister, Başkan veya Başkan Yardımcısı onaylar; onlar silerken onay penceresi. Yanıtı olan etkinlik silinmez, iptal edilir (yanıtlar saklama süresince kalır)
-  - [ ] Form ayarı “aynı kişiden birden çok yanıt kabul et” (varsayılan açık)
+  - [x] Form ayarı “aynı kişiden birden çok yanıt kabul et” (varsayılan açık, K-33); kontenjanda en son yanıt sayılır (kayıt sayfasında uygulanacak)
   - [x] `formlar`: aydınlatma metni (sürümlü; ilk metin üniversitenin öğrenci topluluğu üyesi metni, şimdilik Admin'den yönetilir), form, yanıt, alan şeması ve yanıt doğrulaması
   - [ ] Form oluşturucu ekranı, editör ekleri (kapak ve soru görseli, PDF), onay kontrol listesi
-  - [ ] Herkese açık kayıt sayfası: kayıt usulü (ilk gelen + yedek / başvuru), kontenjan kilidi, tekil alan, kapanış, onay e-postası, spam koruması
+  - [ ] Herkese açık kayıt sayfası: kayıt usulü (ilk gelen + yedek / başvuru), kontenjan kilidi (aynı kişi tek sayılır), tekil alan, “başka bir yanıt gönder”, kapanış, onay e-postası, spam koruması
 
 ## Sıradaki
 

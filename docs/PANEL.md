@@ -195,7 +195,8 @@ formlar.Form
   kapak_gorseli     isteğe bağlı (editör yükler)
   ekler             → FormEki (PDF), isteğe bağlı
   alanlar           JSON (§7 şeması), sayı sınırı yok
-  tekil_alan        alan kimliği, isteğe bağlı (ör. "eposta": aynı değerle ikinci gönderim engellenir)
+  tekil_alan        alan kimliği, isteğe bağlı (ör. "eposta"): aynı kişinin yanıtlarını tanır
+  coklu_yanit       bool, varsayılan true: aynı kişiden birden çok yanıt kabul et (K-33)
   aydinlatma_metni  → AydinlatmaMetni (zorunlu)
   acik_riza_gerekli bool + acik_riza_metni
   saklama_gun       int, zorunlu; varsayılan aydınlatma metnindeki süre (K-29), metindekinden uzun olamaz
@@ -206,7 +207,8 @@ formlar.Form
 formlar.Yanit
   form              → Form
   cevaplar          JSON {alan_id: değer}   (tüm alanlar, varsayılanlar dahil)
-  tekil_deger       tekil_alan seçildiyse onun normalize edilmiş değeri; (form, tekil_deger) benzersiz
+  tekil_deger       tekil_alan seçildiyse onun normalize edilmiş değeri
+  tekil_kilit       form tek yanıt kabul ediyorsa tekil_deger'in kopyası; (form, tekil_kilit) benzersiz
   aydinlatma_surumu → AydinlatmaMetni (zorunlu)
   acik_riza         bool (gerekliyse true olmalı)
   gonderim          tarih-saat
@@ -346,7 +348,7 @@ Editör: form taslağı ──▶ onaya gönder ──▶ Yönetim Kurulu: kontr
 
 **Gönderim:**
 
-- Tekil alan seçildiyse (varsayılan: e-posta) aynı değerle ikinci gönderim engellenir: "Bu e-postayla zaten kayıt olunmuş".
+- **Aynı kişinin yeni yanıtı (K-33):** Form ayarı "aynı kişiden birden çok yanıt kabul et" varsayılan olarak açıktır; yanlış dolduran kişi formu yeniden gönderebilir ve onay sayfasında "başka bir yanıt gönder" bağlantısı bulunur. Aynı kişi tekil alanla (varsayılan: e-posta) tanınır; yanıt tablosunda yanıtları birlikte görünür ve **kontenjanda tek kişi sayılır, en son yanıtı geçerlidir**. Ayar kapatılırsa aynı değerle ikinci gönderim engellenir: "Bu e-postayla zaten kayıt olunmuş". Yanıt geldikten sonra bu ayar ve tekil alan değiştirilemez.
 - Kontenjan ve kapanış kontrolü gönderim anında veritabanı kilidiyle yapılır, son yerde yarış durumu olmaz.
 - **Kayıt usulü (K-30), form ayarında seçilir:**
   - **İlk gelen:** kontenjan dolana kadar gelen kayıtlar `kabul` olur. Kontenjan dolunca form kapanmaz; yeni kayıtlar `yedek` olur ve kişiye "yedek listedesiniz" denir. Form sahibi yedekten kabule alabilir.
