@@ -4,6 +4,8 @@ Yalnızca yayımlanmış duyurular döner. Alanlar tek tek yazılır; hazırlaya
 gibi panel içi bilgiler API'de yoktur. Salt okunurdur, giriş gerektirmez.
 """
 
+from django.db.models import Q
+from django.utils import timezone
 from rest_framework import generics, serializers
 from rest_framework.permissions import AllowAny
 
@@ -13,9 +15,31 @@ from .models import Durum, Duyuru
 
 
 class EtkinlikSerializer(serializers.ModelSerializer):
+    kayit = serializers.SerializerMethodField()
+
     class Meta:
         model = Etkinlik
-        fields = ["baslangic", "bitis", "yer", "cevrim_ici", "harita_baglantisi"]
+        fields = ["baslangic", "bitis", "yer", "cevrim_ici", "harita_baglantisi", "kayit"]
+
+    def get_kayit(self, etkinlik) -> dict | None:
+        """Sitede duyurunun altındaki düğme: yalnızca şu an kayıt alan form (yoksa null)."""
+        from apps.formlar.models import Form, FormDurumu, KayitUsulu
+
+        simdi = timezone.now()
+        form = (
+            Form.objects.filter(etkinlik=etkinlik, durum=FormDurumu.ACIK, kapanis__gt=simdi)
+            .filter(Q(acilis__isnull=True) | Q(acilis__lte=simdi))
+            .order_by("kapanis")
+            .first()
+        )
+        if form is None:
+            return None
+        if form.kayit_usulu == KayitUsulu.BASVURU:
+            dugme, yedek = "Başvur", False
+        else:
+            yedek = form.kontenjan is not None and form.kayit_sayisi() >= form.kontenjan
+            dugme = "Yedek listeye kaydol" if yedek else "Kayıt ol"
+        return {"adres": form.kayit_adresi, "dugme": dugme, "yedek_liste": yedek, "kapanis": form.kapanis}
 
 
 class DuyuruSerializer(serializers.ModelSerializer):

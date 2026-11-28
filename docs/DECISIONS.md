@@ -245,3 +245,17 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Bedeli:**
 - Bir kişinin tablo satırı birden çok olabilir; kontenjan hesabı ve CSV'de "en son yanıt" kuralı uygulanmalı (kayıt sayfası ve A5).
 - Başkası bir kişinin e-postasını yazarak onun adına yeni yanıt gönderebilir. Eski yanıt silinmez, ikisi de tabloda görünür; form sahibi fark eder. Kontenjanlı ve hassas formlarda ayar kapatılabilir.
+
+### K-34 · Formun paylaşımı: duyuru düğmesi, bağlantı, karekod; kayıt sonrası bağlantı
+**Tarih:** 2026-11-28
+**Karar:**
+- Etkinliğe bağlı açık form, sitede etkinlik duyurusunun altında "Kayıt ol" / "Başvur" düğmesiyle açılır.
+- Her form için panelde paylaşım bağlantısı ve karekod (PNG, SVG) üretilir; karekod için var olan `segno` kullanılır.
+- Kayıt sayfaları sitenin alan adı altındadır (`KAYIT_ADRESI`), panel adresinde değil.
+- Forma "kayıt sonrası mesaj" ve "kayıt sonrası bağlantı" (ör. WhatsApp grubu) eklendi.
+- Tek yanıt kabul eden formda tarayıcı hatırlanır ve yeniden gelen kişiye form yerine bu mesaj ve bağlantı gösterilir.
+- Kopyalama düğmesi yalnızca simgedir (ekran okuyucu için adı "Bağlantıyı kopyala").
+**Gerekçe:** Kullanıcı kararı (2026-11-28). Etkinliğe bağlı olmayan formlar (üyelik kaydı, anket) sosyal medyada ve afişte paylaşılacak. Üyelik kaydı resmî değil pratik bir kayıt; sonunda topluluğun WhatsApp grubuna katılım bağlantısı verilecek. PANEL.md'deki "QR kod kapsam dışı" maddesi bilet/giriş karekodu içindi; paylaşım karekodu kapsama alındı.
+**Bedeli:**
+- Kayıt sonrası bağlantı, formu gönderen herkese görünür; bağlantıyı Yönetim Kurulu onay kontrol listesinde doğrular.
+- Sitedeki düğmenin durumu (ör. kontenjan dolunca "Yedek listeye kaydol") site yeniden derlenince güncellenir. Kayıt sayfası her zaman güncel durumu kendisi gösterir.

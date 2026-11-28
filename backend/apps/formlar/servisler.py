@@ -1,0 +1,117 @@
+"""Form işlemleri. Yetki ve işlem kaydı burada; görünümler yalnızca bu fonksiyonları çağırır.
+
+Düzenleme kuralı (duyurularla aynı, PANEL.md §8):
+- Taslağı Editör ve Yönetim Kurulu düzenler.
+- Onay bekleyen form düzenlenmez; önce geri çekilir veya düzeltme istenir.
+- Açık veya kapalı formu yalnızca Yönetim Kurulu düzenler; her düzenleme işlem kaydına
+  "yayımlama" olarak düşer. Yanıt geldiyse yalnızca soru eklenebilir ve etiketler düzeltilebilir (§7).
+"""
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+
+from apps.accounts.yetki import icerik_hazirlayabilir_mi, onaylayabilir_mi
+from apps.denetim.kayit import kaydet
+from apps.denetim.models import Eylem
+
+from . import dosyalar
+from .models import Form, FormDurumu, FormEki
+
+AYAR_ALANLARI = (
+    "baslik", "aciklama", "etkinlik", "acilis", "kapanis", "kontenjan", "kayit_usulu", "coklu_yanit",
+    "tekil_alan", "aydinlatma_metni", "saklama_gun", "acik_riza_gerekli", "acik_riza_metni",
+    "tesekkur_mesaji", "tesekkur_baglantisi", "alanlar",
+)
+EN_FAZLA_EK = 5
+
+
+def duzenleyebilir_mi(kullanici, form: Form | None = None) -> bool:
+    if form is None or form.durum == FormDurumu.TASLAK:
+        return icerik_hazirlayabilir_mi(kullanici)
+    if form.durum in (FormDurumu.ACIK, FormDurumu.KAPALI):
+        return onaylayabilir_mi(kullanici)
+    return False
+
+
+def sahibi_mi(kullanici, form: Form) -> bool:
+    return form.pk is not None and form.sahipler.filter(pk=kullanici.pk).exists()
+
+
+def kaydet_form(kullanici, veri: dict, form: Form | None = None, sahipler=None, kapak=None, kapak_kaldir=False) -> Form:
+    """Yeni form açar veya var olanı günceller. ``veri``: AYAR_ALANLARI'ndan gelenler."""
+    if not duzenleyebilir_mi(kullanici, form):
+        raise PermissionDenied("Bu formu düzenleme yetkiniz yok.")
+    with transaction.atomic():
+        if form is None:
+            form = Form(olusturan=kullanici)
+        else:
+            form = Form.objects.select_for_update().get(pk=form.pk)
+            if not duzenleyebilir_mi(kullanici, form):
+                raise PermissionDenied("Bu formu düzenleme yetkiniz yok.")
+        etkinlik = veri.get("etkinlik", form.etkinlik if form.etkinlik_id else None)
+        if etkinlik is not None and etkinlik.iptal_tarihi is not None and etkinlik.pk != form.etkinlik_id:
+            raise ValidationError({"etkinlik": "İptal edilmiş etkinliğe form bağlanamaz."})
+        for alan in AYAR_ALANLARI:
+            if alan in veri:
+                setattr(form, alan, veri[alan])
+        if kapak is not None:
+            form.kapak_gorseli = dosyalar.gorsel_isle(kapak, dosyalar.KAPAK_GENISLIGI)
+        elif kapak_kaldir:
+            form.kapak_gorseli = ""
+        acikti = form.pk is not None and form.durum in (FormDurumu.ACIK, FormDurumu.KAPALI)
+        form.save()
+        if sahipler:
+            form.sahipler.set(sahipler)
+        if not form.sahipler.exists():
+            form.sahipler.add(kullanici)
+        if acikti:
+            kaydet(Eylem.YAYIMLAMA, kullanici=kullanici, nesne=form, ayrinti={"yayindaki_duzenleme": True})
+    return form
+
+
+def kapatabilir_mi(kullanici, form: Form) -> bool:
+    if form.durum != FormDurumu.ACIK:
+        return False
+    return onaylayabilir_mi(kullanici) or (sahibi_mi(kullanici, form) and icerik_hazirlayabilir_mi(kullanici))
+
+
+def erken_kapat(kullanici, form: Form) -> Form:
+    with transaction.atomic():
+        form = Form.objects.select_for_update().get(pk=form.pk)
+        if not kapatabilir_mi(kullanici, form):
+            raise PermissionDenied("Bu formu kapatma yetkiniz yok.")
+        form.durum = FormDurumu.KAPALI
+        form.save()
+        kaydet(Eylem.FORM_KAPAMA, kullanici=kullanici, nesne=form)
+    return form
+
+
+def silebilir_mi(kullanici, form: Form) -> bool:
+    """Yalnızca hiç onaylanmamış ve yanıtı olmayan taslak silinir; açılmış formlar kapatılır."""
+    if form.durum != FormDurumu.TASLAK or form.onaylayan_id is not None or form.yanitlar.exists():
+        return False
+    return (form.olusturan_id == kullanici.pk and icerik_hazirlayabilir_mi(kullanici)) or onaylayabilir_mi(kullanici)
+
+
+def sil(kullanici, form: Form) -> None:
+    with transaction.atomic():
+        form = Form.objects.select_for_update().get(pk=form.pk)
+        if not silebilir_mi(kullanici, form):
+            raise PermissionDenied("Bu formu silme yetkiniz yok.")
+        kaydet(Eylem.SILME, kullanici=kullanici, nesne=form)
+        form.delete()
+
+
+def ek_ekle(kullanici, form: Form, dosya, ad: str) -> FormEki:
+    if not duzenleyebilir_mi(kullanici, form):
+        raise PermissionDenied("Bu formu düzenleme yetkiniz yok.")
+    if form.ekler.count() >= EN_FAZLA_EK:
+        raise ValidationError(f"Bir forma en fazla {EN_FAZLA_EK} PDF eklenebilir.")
+    ad = " ".join((ad or "").split())[:150] or "Ek"
+    return FormEki.objects.create(form=form, ad=ad, dosya=dosyalar.pdf_dogrula(dosya), sira=form.ekler.count())
+
+
+def ek_sil(kullanici, ek: FormEki) -> None:
+    if not duzenleyebilir_mi(kullanici, ek.form):
+        raise PermissionDenied("Bu formu düzenleme yetkiniz yok.")
+    ek.delete()

@@ -131,6 +131,7 @@ def _duzenleme_baglami(request, form, duyuru):
         "yk": yetki.onaylayabilir_mi(request.user),
         "simdi": timezone.now(),
         **(_silme_baglami(request, duyuru) if duyuru else {}),
+        **(_kayit_baglami(request, duyuru) if duyuru else {}),
     }
 
 
@@ -156,6 +157,7 @@ def detay(request, pk: int):
             and (yetki.onaylayabilir_mi(k) or (duyuru.olusturan_id == k.pk and yetki.icerik_hazirlayabilir_mi(k))),
             "duzeltme_formu": DuzeltmeFormu(),
             **_silme_baglami(request, duyuru),
+            **_kayit_baglami(request, duyuru),
         },
     )
 
@@ -254,6 +256,18 @@ def _silme_baglami(request, duyuru: Duyuru) -> dict:
         "silme_karari_verebilir": karar,
         "yanit_alinmis": servisler.yanit_alinmis_mi(duyuru),
         "form_sayisi": servisler._formlar(duyuru).count(),
+    }
+
+
+def _kayit_baglami(request, duyuru: Duyuru) -> dict:
+    """Etkinlik duyurusundaki "Kayıt formu" bölümü."""
+    from .formlar import duyurunun_formlari
+
+    if duyuru.etiket != Etiket.ETKINLIK or not duyuru.etkinlik_id:
+        return {}
+    return {
+        "kayit_formlari": duyurunun_formlari(duyuru),
+        "form_ekleyebilir": duyuru.durum != Durum.IPTAL and yetki.icerik_hazirlayabilir_mi(request.user),
     }
 
 

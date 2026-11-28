@@ -183,6 +183,9 @@ def ana(request):
         if baskan_veya_yardimcisi_mi(k)
         else None
     )
+    from apps.formlar.models import Form, FormDurumu
+
+    form_bekleyenler = Form.objects.filter(durum=FormDurumu.ONAY_BEKLIYOR).order_by("guncelleme") if onaylayabilir_mi(k) else None
     taslaklarim = (
         Duyuru.objects.filter(olusturan=k, durum__in=[Durum.TASLAK, Durum.ONAY_BEKLIYOR]).order_by("-guncelleme")
         if icerik_hazirlayabilir_mi(k)
@@ -196,6 +199,7 @@ def ana(request):
             "onay_bekleyenler": onay_bekleyenler,
             "ekip_bekleyen": ekip_bekleyen,
             "silme_istekleri": silme_istekleri,
+            "form_bekleyenler": form_bekleyenler,
             "taslaklarim": taslaklarim,
         },
     )

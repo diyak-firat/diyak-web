@@ -1,0 +1,6 @@
+{% comment %}Yalnızca simgeli kopyalama düğmesi. hedef: kopyalanacak metni taşıyan öğenin id'si (kopyala.js).{% endcomment %}
+<button type="button" class="simge-dugme" data-kopyala="{{ hedef }}" aria-label="Bağlantıyı kopyala" title="Bağlantıyı kopyala">
+  <svg class="simge-kopyala" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
+  <svg class="simge-tamam" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+</button>
+<span class="gorunmez" role="status" data-kopyala-durum></span>

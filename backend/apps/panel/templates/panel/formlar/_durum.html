@@ -1,0 +1,1 @@
+<span class="etiket{% if f.durum == 'acik' %} etiket-koyu{% elif f.durum == 'kapali' or f.durum == 'arsiv' %} etiket-cizgi{% endif %}">{{ f.get_durum_display }}</span>

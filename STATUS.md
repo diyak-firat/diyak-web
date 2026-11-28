@@ -13,8 +13,8 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
   - [x] Silme isteği (K-32): editör ister, Başkan veya Başkan Yardımcısı onaylar; onlar silerken onay penceresi. Yanıtı olan etkinlik silinmez, iptal edilir (yanıtlar saklama süresince kalır)
   - [x] Form ayarı “aynı kişiden birden çok yanıt kabul et” (varsayılan açık, K-33); kontenjanda en son yanıt sayılır (kayıt sayfasında uygulanacak)
   - [x] `formlar`: aydınlatma metni (sürümlü; ilk metin üniversitenin öğrenci topluluğu üyesi metni, şimdilik Admin'den yönetilir), form, yanıt, alan şeması ve yanıt doğrulaması
-  - [ ] Form oluşturucu ekranı, editör ekleri (kapak ve soru görseli, PDF), onay kontrol listesi
-  - [ ] Herkese açık kayıt sayfası: kayıt usulü (ilk gelen + yedek / başvuru), kontenjan kilidi (aynı kişi tek sayılır), tekil alan, “başka bir yanıt gönder”, kapanış, onay e-postası, spam koruması
+  - [x] Form oluşturucu (K-34): Formlar ekranı, duyurudan “Kayıt formu ekle”, sorular, ayarlar, kapak ve soru görseli, PDF ekleri, onay kontrol listesi, paylaşım bağlantısı ve karekod, kayıt sonrası mesaj ve bağlantı, API'de duyurunun kayıt düğmesi
+  - [ ] Herkese açık kayıt sayfası: kayıt usulü (ilk gelen + yedek / başvuru), kontenjan kilidi (aynı kişi tek sayılır), tekil alan, “başka bir yanıt gönder”, kayıt sonrası mesaj ve bağlantı (tek yanıtlı formda tarayıcıyı hatırlama), PDF eklerini indirme olarak sunma, kapanış, onay e-postası, spam koruması
 
 ## Sıradaki
 

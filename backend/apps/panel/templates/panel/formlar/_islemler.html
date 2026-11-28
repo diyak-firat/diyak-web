@@ -1,0 +1,9 @@
+{% if kapatabilir or silebilir %}
+<section class="bolum" aria-labelledby="diger-islemler">
+  <h2 id="diger-islemler">Diğer işlemler</h2>
+  <div class="dugmeler dugmeler-sik">
+    {% if kapatabilir %}<form method="post" action="{% url 'panel:form_kapat' form.pk %}" data-onay-iste="Form kapanacak ve yeni yanıt alınmayacak. Emin misiniz?">{% csrf_token %}<button type="submit" class="dugme-ikincil">Formu şimdi kapat</button></form>{% endif %}
+    {% if silebilir %}<form method="post" action="{% url 'panel:form_sil' form.pk %}" data-onay-iste="Taslak form kalıcı olarak silinecek. Emin misiniz?">{% csrf_token %}<button type="submit" class="dugme-ikincil">Taslağı sil</button></form>{% endif %}
+  </div>
+</section>
+{% endif %}

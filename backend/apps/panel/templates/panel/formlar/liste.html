@@ -1,0 +1,39 @@
+{% extends "panel/base.html" %}
+{% block baslik %}Formlar · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div><p class="ust-baslik">Formlar</p><h1>Formlar</h1></div>
+  {% if yeni_yazabilir %}<a class="dugme" href="{% url 'panel:form_yeni' %}">Yeni form</a>{% endif %}
+</header>
+<p class="aciklama">Etkinlik kaydı, başvuru, üyelik kaydı veya anket. Etkinliğe bağlı formu etkinlik duyurusunun sayfasındaki “Kayıt formu ekle” düğmesiyle de açabilirsiniz.</p>
+
+<form method="get" class="filtre" aria-label="Formları filtrele">
+  <div class="form-alan">
+    <label for="durum">Durum</label>
+    <select id="durum" name="durum">
+      <option value="">Tümü</option>
+      {% for deger, ad in durumlar %}<option value="{{ deger }}"{% if deger == secili_durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="dugme-ikincil">Filtrele</button>
+</form>
+
+<div class="tablo-kutu">
+  <table>
+    <thead><tr><th scope="col">Başlık</th><th scope="col">Etkinlik</th><th scope="col">Durum</th><th scope="col">Yanıt</th><th scope="col">Kapanış</th></tr></thead>
+    <tbody>
+      {% for f in formlar %}
+      <tr>
+        <td><a href="{% url 'panel:form' f.pk %}">{{ f.baslik }}</a>{% if f.durum == 'taslak' and f.onay_notu %} <span class="etiket etiket-cizgi">Düzeltme istendi</span>{% endif %}</td>
+        <td>{% if f.etkinlik %}{{ f.etkinlik.ad }}{% else %}—{% endif %}</td>
+        <td>{% include "panel/formlar/_durum.html" %}</td>
+        <td class="tarih">{{ f.yanit_sayisi }}{% if f.kontenjan %} / {{ f.kontenjan }}{% endif %}</td>
+        <td class="tarih">{% if f.kapanis %}{{ f.kapanis|date:"d.m.Y H:i" }}{% else %}—{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="bos-durum">{% if secili_durum %}Bu filtreye uyan form yok.{% elif yeni_yazabilir %}Henüz form yok. “Yeni form”a basarak başlayın.{% else %}Henüz form yok.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -301,3 +301,108 @@ class EkipOnayFormu(forms.Form):
         max_length=300,
         help_text="Yönetim Kurulu onay ekranında görür. ör. “İletişim Birimi'ne iki yeni üye eklendi.”",
     )
+
+
+_TARIH_SAAT = {
+    "widget": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+    "input_formats": ["%Y-%m-%dT%H:%M"],
+}
+
+
+class FormAyarFormu(forms.Form):
+    """Form oluşturucu: ayarlar ve soruların JSON tanımı (PANEL.md §7). Kurallar modelde denetlenir."""
+
+    baslik = forms.CharField(label="Başlık", max_length=200)
+    aciklama = forms.CharField(
+        label="Açıklama", max_length=2000, required=False, widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Formun başında görünür. Düz metin.",
+    )
+    etkinlik = forms.ModelChoiceField(
+        label="Bağlı etkinlik", queryset=None, required=False, empty_label="Etkinliğe bağlı değil",
+        help_text="Bağlıysa sitede etkinlik duyurusunun altında “Kayıt ol” / “Başvur” düğmesi çıkar.",
+    )
+    acilis = forms.DateTimeField(label="Açılış", required=False, help_text="Boşsa onaylanınca açılır.", **_TARIH_SAAT)
+    kapanis = forms.DateTimeField(label="Kapanış", required=False, **_TARIH_SAAT)
+    kontenjan = forms.IntegerField(label="Kontenjan", required=False, min_value=1, help_text="Boşsa sınırsız.")
+    kayit_usulu = forms.ChoiceField(label="Kayıt usulü")
+    coklu_yanit = forms.BooleanField(
+        label="Aynı kişiden birden çok yanıt kabul et", required=False,
+        help_text="Yanlış dolduran kişi yeniden gönderebilir; kontenjanda en son yanıtı sayılır.",
+    )
+    tekil_alan = forms.CharField(
+        label="Aynı kişiyi tanıyan alan", required=False, max_length=20, widget=forms.Select,
+        help_text="Zorunlu bir e-posta veya kısa metin sorusu. Katılım notu da buna göre eşleşir.",
+    )
+    aydinlatma_metni = forms.ModelChoiceField(label="Aydınlatma metni", queryset=None, empty_label=None)
+    saklama_gun = forms.IntegerField(
+        label="Saklama süresi (gün)", min_value=1, required=False,
+        help_text="Boşsa aydınlatma metnindeki süre (3650 gün = 10 yıl). Daha uzun olamaz.",
+    )
+    acik_riza_gerekli = forms.BooleanField(label="Açık rıza iste", required=False)
+    acik_riza_metni = forms.CharField(
+        label="Açık rıza metni", required=False, max_length=2000, widget=forms.Textarea(attrs={"rows": 3})
+    )
+    tesekkur_mesaji = forms.CharField(
+        label="Kayıt sonrası mesaj", max_length=300, required=False,
+        widget=forms.TextInput(attrs={"placeholder": "Kaydınız alındı."}),
+        help_text="ör. “Üyelik kaydınızı yaptınız!”",
+    )
+    tesekkur_baglantisi = forms.URLField(
+        label="Kayıt sonrası bağlantı", max_length=500, required=False, assume_scheme="https",
+        help_text="İsteğe bağlı, ör. WhatsApp grubu. Yalnızca formu gönderen kişi görür; yanında kopyalama düğmesi olur.",
+        widget=forms.URLInput(attrs={"placeholder": "https://chat.whatsapp.com/…"}),
+    )
+    sahipler = forms.ModelMultipleChoiceField(
+        label="Form sahipleri", queryset=None, widget=forms.CheckboxSelectMultiple, required=False,
+        help_text="Yanıtları görür, formu erken kapatabilir. Kimse seçilmezse formu hazırlayan sahip olur.",
+    )
+    kapak = forms.FileField(label="Kapak görseli", required=False, help_text="JPEG, PNG veya WebP; en fazla 10 MB.")
+    kapak_kaldir = forms.BooleanField(label="Kapak görselini kaldır", required=False)
+    alanlar = forms.CharField(widget=forms.HiddenInput, required=False)
+
+    def __init__(self, *args, etkinlikler=None, sahip_adaylari=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.formlar.models import AydinlatmaMetni, KayitUsulu
+
+        self.fields["etkinlik"].queryset = etkinlikler
+        self.fields["etkinlik"].label_from_instance = lambda e: f"{e.ad} · {timezone.localtime(e.baslangic):%d.%m.%Y %H:%M}"
+        self.fields["aydinlatma_metni"].queryset = AydinlatmaMetni.objects.all()
+        self.fields["kayit_usulu"].choices = KayitUsulu.choices
+        self.fields["sahipler"].queryset = sahip_adaylari
+        self.fields["sahipler"].label_from_instance = lambda k: k.get_full_name() or k.email
+
+    def clean_alanlar(self):
+        import json
+
+        metin = self.cleaned_data.get("alanlar") or ""
+        try:
+            return json.loads(metin)
+        except ValueError:
+            raise forms.ValidationError("Sorular okunamadı; sayfayı yenileyip tekrar deneyin.") from None
+
+    def clean(self):
+        temiz = super().clean()
+        if temiz.get("acik_riza_gerekli") and not (temiz.get("acik_riza_metni") or "").strip():
+            self.add_error("acik_riza_metni", "Açık rıza istenecekse metnini yazın.")
+        return temiz
+
+    def ayarlar(self) -> dict:
+        v = dict(self.cleaned_data)
+        for anahtar in ("kapak", "kapak_kaldir", "sahipler"):
+            v.pop(anahtar, None)
+        return v
+
+
+class FormOnayFormu(forms.Form):
+    """Onay kontrol listesi (PANEL.md §8): hepsi işaretlenmeden form onaylanmaz."""
+
+    gerekli = forms.BooleanField(label="İstenen bilgiler etkinlik için gerçekten gerekli; gereksiz kişisel veri istenmiyor.")
+    ozel_nitelikli = forms.BooleanField(label="Özel nitelikli veri (sağlık, din, TC kimlik no vb.) sorulmuyor.")
+    aydinlatma = forms.BooleanField(label="Aydınlatma metni doğru ve güncel.")
+    saklama = forms.BooleanField(label="Saklama süresi makul.")
+    sahipler = forms.BooleanField(label="Form sahipleri doğru kişiler; kayıt sonrası bağlantı (varsa) doğru adres.")
+
+
+class FormEkiFormu(forms.Form):
+    ad = forms.CharField(label="Görünen ad", max_length=150, help_text="ör. “Katılım koşulları”")
+    dosya = forms.FileField(label="PDF", help_text="Yalnızca PDF, en fazla 10 MB.")

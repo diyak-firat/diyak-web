@@ -1,0 +1,21 @@
+{% load static %}
+<section class="bolum" aria-labelledby="paylas">
+  <h2 id="paylas">Paylaş</h2>
+  {% if form.durum != 'acik' %}<p class="bilgi bolum-ici">Bağlantı ve karekod form onaylanıp açılınca çalışır. Şimdiden afişe koyabilirsiniz; adres değişmez.</p>{% endif %}
+  <div class="paylas">
+    <div>
+      <label for="kayit-adresi">Formun bağlantısı</label>
+      <div class="kopyala-satiri">
+        <input id="kayit-adresi" type="text" value="{{ form.kayit_adresi }}" readonly>
+        {% include "panel/_kopyala_dugmesi.html" with hedef="kayit-adresi" %}
+      </div>
+      <p class="form-yardim">Sosyal medyada, e-postada veya WhatsApp'ta paylaşabilirsiniz.{% if form.etkinlik %} Sitede etkinlik duyurusunun altında da düğme olarak görünür.{% endif %}</p>
+      <p class="dugmeler ust-bosluk">
+        <a class="dugme dugme-ikincil" href="{% url 'panel:form_karekod' form.pk 'png' %}">Karekod (PNG)</a>
+        <a class="dugme dugme-ikincil" href="{% url 'panel:form_karekod' form.pk 'svg' %}">Karekod (SVG, baskı için)</a>
+      </p>
+    </div>
+    <img class="karekod" src="{% url 'panel:form_karekod' form.pk 'svg' %}" width="160" height="160" alt="Formun bağlantısına giden karekod">
+  </div>
+</section>
+<script src="{% static 'panel/kopyala.js' %}" defer></script>

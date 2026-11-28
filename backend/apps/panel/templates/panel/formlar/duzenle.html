@@ -1,0 +1,130 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block baslik %}{% if form %}{{ form.baslik }}{% else %}Yeni form{% endif %} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:formlar' %}">Formlar</a>{% if duyuru %} · <a href="{% url 'panel:duyuru' duyuru.pk %}">{{ duyuru.baslik }}</a>{% endif %}</p>
+    <h1>{% if form %}Formu düzenle{% else %}Yeni form{% endif %}</h1>
+  </div>
+  {% if form %}<div class="etiketler">{% include "panel/formlar/_durum.html" with f=form %}</div>{% endif %}
+</header>
+
+{% if form.durum == 'taslak' and form.onay_notu %}
+<div class="bilgi bolum-ici"><p><strong>Yönetim Kurulu düzeltme istedi:</strong></p><p class="ust-bosluk">{{ form.onay_notu|linebreaksbr }}</p></div>
+{% endif %}
+{% if form.durum == 'acik' or form.durum == 'kapali' %}
+<p class="bilgi bolum-ici">Bu form {% if form.durum == 'acik' %}açık{% else %}kapalı{% endif %}. Kaydettiğiniz değişiklik onay beklemeden geçerli olur ve işlem kaydına yazılır.{% if olusturucu.kilitli %} Yanıt geldiği için var olan sorular silinemez ve türü değiştirilemez; yeni soru ekleyebilir, yazımları düzeltebilirsiniz.{% endif %}</p>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" novalidate id="form-ayarlari" data-form-olusturucu>
+  {% csrf_token %}
+  {% if ayar.non_field_errors %}<div class="form-hata bolum-ici" role="alert">{% for h in ayar.non_field_errors %}<p>{{ h }}</p>{% endfor %}</div>{% endif %}
+  <div class="duzen-iki">
+    <div>
+      <fieldset class="kume">
+        <legend>Genel</legend>
+        {% with a=ayar.baslik %}{% include "panel/_alan.html" %}{% endwith %}
+        {% with a=ayar.aciklama %}{% include "panel/_alan.html" %}{% endwith %}
+        {% with a=ayar.etkinlik %}{% include "panel/_alan.html" %}{% endwith %}
+        {% if form.kapak_gorseli %}<p><img class="kapak-kucuk" src="{{ form.kapak_gorseli.url }}" alt="Şu anki kapak görseli"></p>{% with a=ayar.kapak_kaldir %}{% include "panel/_onay_alani.html" %}{% endwith %}{% endif %}
+        {% with a=ayar.kapak %}{% include "panel/_alan.html" %}{% endwith %}
+      </fieldset>
+
+      <fieldset class="kume">
+        <legend>Sorular</legend>
+        {{ ayar.alanlar }}
+        {% for h in ayar.alanlar.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+        <div data-sorular></div>
+        <div class="soru-ekle" data-soru-ekle hidden>
+          <label for="yeni-soru-turu">Yeni soru</label>
+          <div class="kopyala-satiri">
+            <select id="yeni-soru-turu">{% for deger, ad in olusturucu.turler.items %}<option value="{{ deger }}">{{ ad }}</option>{% endfor %}</select>
+            <button type="button" class="dugme-ikincil" data-soru-ekle-dugme>Soru ekle</button>
+          </div>
+        </div>
+        <p class="form-yardim">Formun sonunda “Aydınlatma metnini okudum ve anladım” kutusu her zaman bulunur; kaldırılamaz.</p>
+        <noscript><p class="form-hata">Form oluşturucu JavaScript gerektirir. Ayarları kaydedebilirsiniz; soruları düzenlemek için JavaScript'i açın.</p></noscript>
+      </fieldset>
+
+      <fieldset class="kume">
+        <legend>Kayıt</legend>
+        <div class="alan-cifti">
+          {% with a=ayar.acilis %}{% include "panel/_alan.html" %}{% endwith %}
+          {% with a=ayar.kapanis %}{% include "panel/_alan.html" %}{% endwith %}
+        </div>
+        <div class="alan-cifti">
+          {% with a=ayar.kontenjan %}{% include "panel/_alan.html" %}{% endwith %}
+          {% with a=ayar.kayit_usulu %}{% include "panel/_alan.html" %}{% endwith %}
+        </div>
+        {% with a=ayar.coklu_yanit %}{% include "panel/_onay_alani.html" %}{% endwith %}
+        <div class="form-alan">
+          <label for="id_tekil_alan">{{ ayar.tekil_alan.label }}</label>
+          <select name="tekil_alan" id="id_tekil_alan" data-tekil-alan data-secili="{{ ayar.tekil_alan.value|default:'' }}"><option value="">Yok</option></select>
+          <p class="form-yardim">{{ ayar.tekil_alan.help_text }}</p>
+          {% for h in ayar.tekil_alan.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset class="kume">
+        <legend>Kayıt sonrası</legend>
+        {% with a=ayar.tesekkur_mesaji %}{% include "panel/_alan.html" %}{% endwith %}
+        {% with a=ayar.tesekkur_baglantisi %}{% include "panel/_alan.html" %}{% endwith %}
+      </fieldset>
+
+      <fieldset class="kume">
+        <legend>Kişisel veri</legend>
+        {% with a=ayar.aydinlatma_metni %}{% include "panel/_alan.html" %}{% endwith %}
+        {% with a=ayar.saklama_gun %}{% include "panel/_alan.html" %}{% endwith %}
+        {% with a=ayar.acik_riza_gerekli %}{% include "panel/_onay_alani.html" %}{% endwith %}
+        {% with a=ayar.acik_riza_metni %}{% include "panel/_alan.html" %}{% endwith %}
+      </fieldset>
+
+      <fieldset class="kume">
+        <legend>{{ ayar.sahipler.label }}</legend>
+        <div class="secim-listesi">{% for s in ayar.sahipler %}<div class="secim-satiri-ic">{{ s.tag }}<label for="{{ s.id_for_label }}">{{ s.choice_label }}</label></div>{% endfor %}</div>
+        <p class="form-yardim">{{ ayar.sahipler.help_text }}</p>
+        {% for h in ayar.sahipler.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+      </fieldset>
+
+      <div class="dugmeler">
+        <button type="submit" name="islem" value="kaydet" class="dugme-ikincil">Kaydet</button>
+        {% if not form or form.durum == 'taslak' %}<button type="submit" name="islem" value="onaya_gonder">Onaya gönder</button>{% endif %}
+      </div>
+    </div>
+
+    <section class="onizleme-kutu" aria-labelledby="onizleme-baslik">
+      <h2 id="onizleme-baslik" class="ust-baslik">Önizleme</h2>
+      <div class="form-gorunum" data-form-onizleme aria-live="off"></div>
+    </section>
+  </div>
+</form>
+
+{% if form %}
+<section class="bolum" aria-labelledby="ekler">
+  <h2 id="ekler">PDF ekleri</h2>
+  {% for e in form.ekler.all %}
+  <form method="post" action="{% url 'panel:form_ek_sil' form.pk e.pk %}" class="ek-satiri">
+    {% csrf_token %}<a href="{{ e.dosya.url }}" download>{{ e.ad }}</a>
+    <button type="submit" class="metin-dugme">Kaldır</button>
+  </form>
+  {% empty %}<p class="bos-durum">Ek yok. Katılım koşulları gibi belgeleri PDF olarak ekleyebilirsiniz; ziyaretçi indirir.</p>
+  {% endfor %}
+  <form method="post" action="{% url 'panel:form_ek_ekle' form.pk %}" enctype="multipart/form-data" class="ust-bosluk">
+    {% csrf_token %}
+    <div class="alan-cifti">
+      {% with a=ek_formu.ad %}{% include "panel/_alan.html" %}{% endwith %}
+      {% with a=ek_formu.dosya %}{% include "panel/_alan.html" %}{% endwith %}
+    </div>
+    <button type="submit" class="dugme-ikincil">PDF ekle</button>
+  </form>
+</section>
+
+{% include "panel/formlar/_islemler.html" %}
+{% include "panel/formlar/_paylas.html" %}
+{% endif %}
+
+{{ olusturucu|json_script:"olusturucu-verisi" }}
+<script src="{% static 'panel/onay.js' %}" defer></script>
+<script src="{% static 'panel/formlar.js' %}" defer data-gorsel-yukleme="{% url 'panel:form_gorsel' %}"></script>
+{% endblock %}
