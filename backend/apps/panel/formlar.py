@@ -14,7 +14,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Count, Q
-from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -25,6 +25,7 @@ from apps.accounts.models import Rol, RolAtamasi
 from apps.duyurular.models import Duyuru, Etiket
 from apps.etkinlikler.models import Etkinlik
 from apps.formlar import dosyalar, servisler
+from apps.formlar.dosyalar import ek_yaniti
 from apps.formlar.gorunum import alanlari_hazirla, bagimsiz_ekler
 from apps.formlar.models import DUGME_YAZISI, VARSAYILAN_TESEKKUR, AydinlatmaMetni, Form, FormDurumu, FormEki
 from apps.formlar.sema import (
@@ -384,15 +385,6 @@ def ek_ekle(request, pk: int):
     else:
         messages.success(request, "PDF eklendi.")
     return redirect(reverse("panel:form", args=[pk]) + "#belgeler")
-
-
-def ek_yaniti(ek: FormEki):
-    """PDF eki her zaman indirme olarak, görünen adıyla verilir; tarayıcıda açılmaz (K-30)."""
-    ad = " ".join(ek.ad.replace("/", " ").replace("\\", " ").split())[:150] or "ek"
-    yanit = FileResponse(ek.dosya.open("rb"), as_attachment=True, filename=f"{ad}.pdf", content_type="application/pdf")
-    yanit["X-Content-Type-Options"] = "nosniff"
-    yanit["Content-Security-Policy"] = "default-src 'none'; sandbox"
-    return yanit
 
 
 @goruntuleyen

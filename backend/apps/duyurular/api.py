@@ -39,7 +39,7 @@ class EtkinlikSerializer(serializers.ModelSerializer):
         if form.kayit_usulu == KayitUsulu.BASVURU:
             dugme, yedek = "Başvur", False
         else:
-            yedek = form.kontenjan is not None and form.kayit_sayisi() >= form.kontenjan
+            yedek = form.kontenjan_doldu()
             dugme = "Yedek listeye kaydol" if yedek else "Kayıt ol"
         return {"adres": form.kayit_adresi, "dugme": dugme, "yedek_liste": yedek, "kapanis": form.kapanis}
 

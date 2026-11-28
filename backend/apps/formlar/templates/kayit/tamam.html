@@ -1,0 +1,20 @@
+{% extends "kayit/temel.html" %}
+{% load static %}
+{% block icerik %}
+<section class="pencere-kutu" aria-labelledby="tamam-baslik">
+  <svg class="tamam-simgesi" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+  <p class="ust-baslik">{{ form.baslik }}</p>
+  <h1 id="tamam-baslik">{{ form.tesekkur }}</h1>
+  {% if tekrar %}<p>Bu formu bu tarayıcıdan daha önce doldurdunuz.</p>{% endif %}
+  {% if yanit.durum == 'yedek' %}<p class="bilgi">Kontenjan dolu olduğu için yedek listedesiniz. Yer açılırsa size haber verilecek.</p>{% endif %}
+  {% if yanit.durum == 'basvurdu' and form.kayit_usulu == 'basvuru' %}<p>Başvurular kapanıştan sonra değerlendirilecek.</p>{% endif %}
+  {% if form.tesekkur_baglantisi %}
+  <div class="baglanti-satiri">
+    <a id="tesekkur-baglantisi" href="{{ form.tesekkur_baglantisi }}" target="_blank" rel="noopener noreferrer">{{ form.tesekkur_baglantisi }}</a>
+    {% include "panel/_kopyala_dugmesi.html" with hedef="tesekkur-baglantisi" %}
+  </div>
+  {% endif %}
+  {% if form.coklu_yanit and form.acik_mi %}<p class="ust-bosluk"><a href="{% url 'kayit:form' form.slug %}">Başka bir yanıt gönder</a></p>{% endif %}
+</section>
+{% endblock %}
+{% block betikler %}<script src="{% static 'panel/kopyala.js' %}" defer></script>{% endblock %}

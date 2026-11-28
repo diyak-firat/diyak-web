@@ -1,0 +1,13 @@
+{% extends "kayit/temel.html" %}
+{% block icerik %}
+<section class="pencere-kutu" aria-labelledby="kapali-baslik">
+  <p class="ust-baslik">{{ form.baslik }}</p>
+  {% if acilmadi %}
+  <h1 id="kapali-baslik">Bu form henüz açılmadı</h1>
+  <p>Form {{ form.acilis|date:"j F Y, H:i" }} tarihinde açılacak.</p>
+  {% else %}
+  <h1 id="kapali-baslik">{% if form.kayit_usulu == 'anket' %}Bu form artık yanıt almıyor{% else %}Kayıtlar kapandı{% endif %}</h1>
+  <p>Bu form artık yanıt almıyor. İlginiz için teşekkürler.</p>
+  {% endif %}
+</section>
+{% endblock %}

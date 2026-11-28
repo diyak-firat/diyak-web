@@ -124,3 +124,50 @@ def ek_sil(kullanici, ek: FormEki) -> None:
     if kullanan := [a["etiket"] for a in ek.form.alanlar["alanlar"] if a.get("ek") == ek.pk]:
         raise ValidationError(f"Bu PDF “{kullanan[0]}” sorusuna bağlı; önce sorudan kaldırın.")
     ek.delete()
+
+
+# --- Kayıt (formun doldurulan sayfası, PANEL.md §8) -------------------------
+
+
+class KayitKapali(Exception):
+    """Form yanıt almıyor (kapandı, açılmadı)."""
+
+
+def kayit_al(form: Form, veri) -> "Yanit":
+    """Gönderilen veriyi doğrular ve yanıtı kaydeder. Hata varsa ``ValidationError({alan: [...]})``.
+
+    Kontenjan, kapanış ve tek yanıt denetimi form satırı kilitlenerek yapılır; son yerde yarış olmaz.
+    Durum:
+    - Başvuru ve anket: ``basvurdu``.
+    - Kayıt (ilk gelen): kontenjan doluysa ``yedek``, değilse ``kabul``. Aynı kişi (tekil değer) yeniden
+      gönderirse kontenjanda tek sayılır: yeni yanıt önceki yanıtının durumunu alır (K-33).
+    """
+    from .cevap import cevaplari_dogrula
+    from .models import KayitUsulu, Yanit, YanitDurumu
+
+    sonuc = cevaplari_dogrula(form, veri)
+    with transaction.atomic():
+        form = Form.objects.select_for_update().get(pk=form.pk)
+        if not form.acik_mi():
+            raise KayitKapali
+        onceki = None
+        if sonuc.tekil_deger is not None:
+            onceki = form.yanitlar.filter(tekil_deger=sonuc.tekil_deger).order_by("-gonderim", "-pk").first()
+            if onceki is not None and not form.coklu_yanit:
+                alan = form.alanlar and next((a for a in form.alanlar["alanlar"] if a["id"] == form.tekil_alan), None)
+                ad = (alan or {}).get("etiket", "bilgi").replace("I", "ı").replace("İ", "i").lower()
+                raise ValidationError({form.tekil_alan: [f"Bu {ad} ile zaten kayıt olunmuş."]})
+        if form.kayit_usulu != KayitUsulu.ILK_GELEN:
+            durum = YanitDurumu.BASVURDU
+        elif onceki is not None and onceki.durum in (YanitDurumu.KABUL, YanitDurumu.YEDEK):
+            durum = onceki.durum
+        else:
+            durum = YanitDurumu.YEDEK if form.kontenjan_doldu() else YanitDurumu.KABUL
+        return Yanit.objects.create(
+            form=form,
+            cevaplar=sonuc.cevaplar,
+            tekil_deger=sonuc.tekil_deger,
+            aydinlatma_surumu=form.aydinlatma_metni,
+            acik_riza=sonuc.acik_riza,
+            durum=durum,
+        )

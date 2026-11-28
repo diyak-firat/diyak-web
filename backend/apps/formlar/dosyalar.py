@@ -64,3 +64,14 @@ def pdf_dogrula(dosya) -> ContentFile:
     if _PDF_YASAK.search(icerik):
         raise ValidationError("Bu PDF betik, otomatik eylem veya gömülü dosya içeriyor; düz bir PDF olarak yeniden kaydedin.")
     return ContentFile(icerik, name=f"{uuid.uuid4().hex}.pdf")
+
+
+def ek_yaniti(ek):
+    """PDF eki her zaman indirme olarak, görünen adıyla verilir; tarayıcıda açılmaz (K-30)."""
+    from django.http import FileResponse
+
+    ad = " ".join(ek.ad.replace("/", " ").replace("\\", " ").split())[:150] or "ek"
+    yanit = FileResponse(ek.dosya.open("rb"), as_attachment=True, filename=f"{ad}.pdf", content_type="application/pdf")
+    yanit["X-Content-Type-Options"] = "nosniff"
+    yanit["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    return yanit

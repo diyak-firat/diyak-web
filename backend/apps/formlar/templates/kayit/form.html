@@ -1,0 +1,102 @@
+{% extends "kayit/temel.html" %}
+{% load static %}
+{% block icerik %}
+<article class="form-sayfasi">
+  {% if form.kapak_gorseli %}<img class="kapak" src="{{ form.kapak_gorseli.url }}" alt="">{% endif %}
+  <h1>{{ form.baslik }}</h1>
+  {% if form.etkinlik %}
+  <p class="etkinlik-bilgisi">{{ form.etkinlik.baslangic|date:"j F Y, H:i" }}{% if form.etkinlik.bitis %} – {% if form.etkinlik.bitis|date:"Ymd" == form.etkinlik.baslangic|date:"Ymd" %}{{ form.etkinlik.bitis|date:"H:i" }}{% else %}{{ form.etkinlik.bitis|date:"j F Y, H:i" }}{% endif %}{% endif %} · {% if form.etkinlik.harita_baglantisi %}<a href="{{ form.etkinlik.harita_baglantisi }}" target="_blank" rel="noopener noreferrer">{{ form.etkinlik.yer }}</a>{% else %}{{ form.etkinlik.yer }}{% endif %}{% if form.etkinlik.cevrim_ici %} (çevrim içi){% endif %}</p>
+  {% endif %}
+  {% if form.aciklama %}<p class="aciklama">{{ form.aciklama|linebreaksbr }}</p>{% endif %}
+  {% for e, adres in bagimsiz_ekler %}<p class="belge"><a href="{{ adres }}">{{ e.ad }} (PDF)</a></p>{% endfor %}
+  {% if form.kapanis %}<p class="ikincil">Son başvuru: {{ form.kapanis|date:"j F Y, H:i" }}</p>{% endif %}
+  {% if kontenjan_doldu %}<p class="bilgi">Kontenjan doldu. Kaydınız yedek listeye alınır; yer açılırsa size haber verilir.</p>{% endif %}
+
+  {% if hata_var %}
+  <div class="hata-ozeti" role="alert" tabindex="-1" id="hata-ozeti">
+    <p><strong>Form gönderilemedi.</strong> İşaretli alanları düzeltin.</p>
+    {% for h in genel_hatalar %}<p>{{ h }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="{{ zaman_alani }}" value="{{ acilis_imzasi }}">
+    <div class="tuzak" aria-hidden="true"><label>Web siteniz <input type="text" name="{{ tuzak_alani }}" tabindex="-1" autocomplete="off"></label></div>
+
+    {% for a in alanlar %}
+    {% if a.tur == 'onay' %}
+    <div class="soru{% if a.hatalar %} hatali{% endif %}">
+      {% if a.gorsel_adresi %}<img class="soru-gorseli" src="{{ a.gorsel_adresi }}" alt="">{% endif %}
+      <label class="secim"><input type="checkbox" name="{{ a.id }}" value="on"{% if a.deger == 'on' %} checked{% endif %}{% if a.zorunlu %} required{% endif %}{% if a.hatalar %} aria-invalid="true" aria-describedby="h-{{ a.id }}"{% endif %}> <span>{{ a.etiket }}{% if a.belge %} (<a href="{{ a.belge.adres }}">{{ a.belge.ad }}, PDF</a>){% endif %}{% if a.zorunlu %} <span class="zorunlu" aria-hidden="true">*</span>{% endif %}</span></label>
+      {% if a.aciklama %}<p class="yardim">{{ a.aciklama }}</p>{% endif %}
+      {% for h in a.hatalar %}<p class="hata" id="h-{{ a.id }}">{{ h }}</p>{% endfor %}
+    </div>
+    {% elif a.tur == 'tek_secim' or a.tur == 'coklu_secim' or a.tur == 'olcek' %}
+    <fieldset class="soru{% if a.hatalar %} hatali{% endif %}"{% if a.hatalar %} aria-describedby="h-{{ a.id }}"{% endif %}>
+      <legend>{{ a.etiket }}{% if a.zorunlu %} <span class="zorunlu" aria-hidden="true">*</span><span class="gorunmez"> (zorunlu)</span>{% endif %}</legend>
+      {% if a.aciklama %}<p class="yardim">{{ a.aciklama }}</p>{% endif %}
+      {% if a.gorsel_adresi %}<img class="soru-gorseli" src="{{ a.gorsel_adresi }}" alt="">{% endif %}
+      {% if a.tur == 'olcek' %}
+      <div class="olcek" data-olcek data-etiket="{{ a.etiket }}" data-zorunlu="{{ a.zorunlu|yesno:'1,' }}" data-uc-az="{{ a.etiket_en_az|default:'' }}" data-uc-cok="{{ a.etiket_en_cok|default:'' }}">
+        <div class="olcek-secenekler">{% if a.etiket_en_az %}<span class="ikincil">{{ a.etiket_en_az }}</span>{% endif %}{% for d in a.olcek_degerleri %}<label><input type="radio" name="{{ a.id }}" value="{{ d }}"{% if a.deger == d|stringformat:'s' %} checked{% endif %}> {{ d }}</label>{% endfor %}{% if a.etiket_en_cok %}<span class="ikincil">{{ a.etiket_en_cok }}</span>{% endif %}</div>
+      </div>
+      {% else %}
+      {% for s in a.secenekler %}
+      <label class="secim"><input type="{% if a.tur == 'tek_secim' %}radio{% else %}checkbox{% endif %}" name="{{ a.id }}" value="{{ s }}"{% if s in a.secilenler %} checked{% endif %}> <span>{{ s }}</span></label>
+      {% endfor %}
+      {% if a.diger %}
+      <label class="secim"><input type="{% if a.tur == 'tek_secim' %}radio{% else %}checkbox{% endif %}" name="{{ a.id }}" value="{{ diger_degeri }}"{% if diger_degeri in a.secilenler %} checked{% endif %}> <span>Diğer:</span></label>
+      <input class="diger-metni" type="text" name="{{ a.id }}{{ diger_eki }}" value="{{ a.diger_deger }}" maxlength="150" aria-label="{{ a.etiket }}: diğer">
+      {% endif %}
+      {% if a.en_fazla %}<p class="yardim">En fazla {{ a.en_fazla }} seçim.</p>{% endif %}
+      {% endif %}
+      {% for h in a.hatalar %}<p class="hata" id="h-{{ a.id }}">{{ h }}</p>{% endfor %}
+    </fieldset>
+    {% else %}
+    <div class="soru{% if a.hatalar %} hatali{% endif %}">
+      <label for="s-{{ a.id }}">{{ a.etiket }}{% if a.zorunlu %} <span class="zorunlu" aria-hidden="true">*</span><span class="gorunmez"> (zorunlu)</span>{% endif %}</label>
+      {% if a.aciklama %}<p class="yardim" id="y-{{ a.id }}">{{ a.aciklama }}</p>{% endif %}
+      {% if a.gorsel_adresi %}<img class="soru-gorseli" src="{{ a.gorsel_adresi }}" alt="">{% endif %}
+      {% if a.tur == 'uzun_metin' %}
+      <textarea id="s-{{ a.id }}" name="{{ a.id }}" rows="4" maxlength="2000"{% if a.zorunlu %} required{% endif %}{% if a.hatalar %} aria-invalid="true" aria-describedby="h-{{ a.id }}"{% endif %}>{{ a.deger }}</textarea>
+      {% elif a.tur == 'acilir_liste' %}
+      <select id="s-{{ a.id }}" name="{{ a.id }}"{% if a.zorunlu %} required{% endif %}{% if a.hatalar %} aria-invalid="true" aria-describedby="h-{{ a.id }}"{% endif %}>
+        <option value="">Seçin</option>
+        {% for s in a.secenekler %}<option value="{{ s }}"{% if a.deger == s %} selected{% endif %}>{{ s }}</option>{% endfor %}
+        {% if a.diger %}<option value="{{ diger_degeri }}"{% if a.deger == diger_degeri %} selected{% endif %}>Diğer</option>{% endif %}
+      </select>
+      {% if a.diger %}<input class="diger-metni" type="text" name="{{ a.id }}{{ diger_eki }}" value="{{ a.diger_deger }}" maxlength="150" placeholder="“Diğer” seçtiyseniz yazın" aria-label="{{ a.etiket }}: diğer">{% endif %}
+      {% elif a.tur == 'tarih' %}
+      <input id="s-{{ a.id }}" name="{{ a.id }}" type="{% if a.kip == 'tarih' %}date{% else %}datetime-local{% endif %}" value="{{ a.deger }}"{% if a.en_erken %} min="{{ a.en_erken }}"{% endif %}{% if a.en_gec %} max="{{ a.en_gec }}"{% endif %}{% if a.zorunlu %} required{% endif %}{% if a.hatalar %} aria-invalid="true" aria-describedby="h-{{ a.id }}"{% endif %}>
+      {% else %}
+      <input id="s-{{ a.id }}" name="{{ a.id }}" value="{{ a.deger }}"
+        {% if a.tur == 'eposta' %}type="email" autocomplete="email" maxlength="254"{% elif a.bicim == 'telefon' %}type="tel" autocomplete="tel" maxlength="30" placeholder="0555 123 45 67"{% elif a.bicim == 'ogrenci_no' %}type="text" inputmode="numeric" maxlength="15"{% else %}type="text" maxlength="200"{% if a.id == 'ad' %} autocomplete="given-name"{% elif a.id == 'soyad' %} autocomplete="family-name"{% endif %}{% endif %}
+        {% if a.zorunlu %} required{% endif %}{% if a.hatalar %} aria-invalid="true" aria-describedby="h-{{ a.id }}"{% endif %}>
+      {% endif %}
+      {% for h in a.hatalar %}<p class="hata" id="h-{{ a.id }}">{{ h }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    <fieldset class="soru kisisel">
+      <legend>Kişisel veriler</legend>
+      <label class="secim"><input type="checkbox" name="aydinlatma_onayi" value="on" required{% if aydinlatma_isaretli %} checked{% endif %}{% if aydinlatma_hatasi %} aria-invalid="true" aria-describedby="h-aydinlatma"{% endif %}> <span><a href="#aydinlatma-metni">Aydınlatma metnini</a> okudum ve anladım. <span class="zorunlu" aria-hidden="true">*</span></span></label>
+      {% for h in aydinlatma_hatasi %}<p class="hata" id="h-aydinlatma">{{ h }}</p>{% endfor %}
+      {% if form.acik_riza_gerekli %}
+      <label class="secim"><input type="checkbox" name="acik_riza" value="on"{% if acik_riza_isaretli %} checked{% endif %}> <span>{{ form.acik_riza_metni }} <span class="ikincil">(isteğe bağlı)</span></span></label>
+      {% endif %}
+      <details id="aydinlatma-metni">
+        <summary>{{ form.aydinlatma_metni.baslik }}</summary>
+        <div class="aydinlatma-metni">{{ form.aydinlatma_metni.metin|linebreaks }}{% if form.aydinlatma_metni.kaynak_adresi %}<p><a href="{{ form.aydinlatma_metni.kaynak_adresi }}" target="_blank" rel="noopener noreferrer">Metnin resmî kaynağı</a></p>{% endif %}</div>
+      </details>
+    </fieldset>
+
+    <p class="gonder"><button type="submit">{% if kontenjan_doldu %}Yedek listeye kaydol{% else %}{{ form.dugme_yazisi }}{% endif %}</button></p>
+  </form>
+</article>
+{% endblock %}
+{% block betikler %}
+<script src="{% static 'panel/olcek.js' %}" defer></script>
+<script src="{% static 'kayit/kayit.js' %}" defer></script>
+{% endblock %}
