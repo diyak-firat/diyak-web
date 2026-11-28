@@ -47,13 +47,13 @@ def kaydet_etkinlik(kullanici, veri: dict, etkinlik: Etkinlik | None = None) -> 
 
 
 def silinebilir_mi(etkinlik: Etkinlik) -> bool:
-    """Hiçbir duyuruya bağlı olmayan etkinlik silinebilir (A4'te: formu olmayan)."""
-    return not etkinlik.duyurular.exists()
+    """Hiçbir duyuruya ve forma bağlı olmayan etkinlik silinebilir."""
+    return not etkinlik.duyurular.exists() and not etkinlik.formlar.exists()
 
 
 def sil(kullanici, etkinlik: Etkinlik) -> None:
     if not icerik_hazirlayabilir_mi(kullanici):
         raise PermissionDenied("Etkinlik silme yetkiniz yok.")
     if not silinebilir_mi(etkinlik):
-        raise ValidationError("Bu etkinlik bir duyuruya bağlı; önce duyurudan ayırın.")
+        raise ValidationError("Bu etkinlik bir duyuruya veya forma bağlı; önce onlardan ayırın.")
     etkinlik.delete()
