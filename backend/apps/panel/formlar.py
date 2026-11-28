@@ -25,6 +25,7 @@ from apps.accounts.models import Rol, RolAtamasi
 from apps.duyurular.models import Duyuru, Etiket
 from apps.etkinlikler.models import Etkinlik
 from apps.formlar import dosyalar, servisler
+from apps.formlar import yanitlar as yanit_kurallari
 from apps.formlar.dosyalar import ek_yaniti
 from apps.formlar.gorunum import alanlari_hazirla, bagimsiz_ekler
 from apps.formlar.models import DUGME_YAZISI, VARSAYILAN_TESEKKUR, AydinlatmaMetni, Form, FormDurumu, FormEki
@@ -125,10 +126,18 @@ def liste(request):
         formlar = formlar.filter(durum=durum)
     else:
         durum = ""
+    k = request.user
+    if yetki.onaylayabilir_mi(k) or yetki.rolu_var(k, Rol.DANISMAN):
+        yanit_gorulen = None  # hepsi
+    elif yetki.icerik_hazirlayabilir_mi(k):
+        yanit_gorulen = set(Form.objects.filter(sahipler=k).values_list("pk", flat=True))
+    else:
+        yanit_gorulen = set()
     return render(
         request,
         "panel/formlar/liste.html",
         {
+            "yanit_gorulen": yanit_gorulen,
             "formlar": formlar,
             "durumlar": FormDurumu.choices,
             "secili_durum": durum,
@@ -211,6 +220,7 @@ def _ortak_baglam(request, form: Form) -> dict:
     return {
         "alanlar": alanlari_hazirla(form.alanlar, form.ekler.all(), _panel_ek_adresi),
         "bagimsiz_ekler": [(e, _panel_ek_adresi(e)) for e in bagimsiz_ekler(form)],
+        "yanit_gorebilir": yanit_kurallari.goruntuleyebilir_mi(k, form),
         "kapatabilir": servisler.kapatabilir_mi(k, form),
         "silebilir": servisler.silebilir_mi(k, form),
         "yanit_sayisi": form.yanitlar.count(),

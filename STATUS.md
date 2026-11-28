@@ -7,16 +7,9 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ## Şu an
 
-- [ ] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29, K-30)
-  - [x] Etkinlikler ekranı, harita bağlantısı (yalnızca Google Haritalar), duyuruda var olan etkinliği seçme
-  - [x] Etkinlik duyurunun içine alındı (K-31): biçim açılır listesi (yüz yüze / çevrim içi), bitiş, harita yalnızca yüz yüzede; ayrı Etkinlikler ekranı kalktı, duyurular listesinde etkinlik süzgeci
-  - [x] Silme isteği (K-32): editör ister, Başkan veya Başkan Yardımcısı onaylar; onlar silerken onay penceresi. Yanıtı olan etkinlik silinmez, iptal edilir (yanıtlar saklama süresince kalır)
-  - [x] Form ayarı “aynı kişiden birden çok yanıt kabul et” (varsayılan açık, K-33); kontenjanda en son yanıt sayılır (kayıt sayfasında uygulanacak)
-  - [x] `formlar`: aydınlatma metni (sürümlü; ilk metin üniversitenin öğrenci topluluğu üyesi metni, şimdilik Admin'den yönetilir), form, yanıt, alan şeması ve yanıt doğrulaması
-  - [x] Form oluşturucu (K-34): Formlar ekranı, duyurudan “Kayıt formu ekle”, sorular, ayarlar, kapak ve soru görseli, PDF ekleri, onay kontrol listesi, paylaşım bağlantısı ve karekod, kayıt sonrası mesaj ve bağlantı, API'de duyurunun kayıt düğmesi
-  - [x] Form türü (Kayıt / Başvuru / Anket; düğme yazısı türe göre), onay sorusuna PDF bağlama, aydınlatma metninin resmî kaynağı, isteğe bağlı açık rıza (K-35)
-  - [x] Form sayfası adım adım (1. Form ve sorular → 2. Ayarlar ve onay → 3. Paylaşım; kaydet ve onaya gönder yalnızca 2. adımda; PDF'ler sorularla aynı sekmede) ve geniş; panel menüsü sabit; ölçek kaydırıcı; PDF görünen adıyla indirilir; önizlemede aydınlatma metni ve PDF bağlantısı
-  - [x] Formun doldurulan sayfası `/kayit/<adres>/`: kayıt usulüne göre kabul / yedek / başvuru, kontenjan kilidi (aynı kişi tek sayılır), tek yanıt denetimi, kapanış ve açılış, kayıt sonrası pencere ve kopyalama simgesi, tek yanıtlı formda tarayıcıyı hatırlama, tuzak alan + zaman imzası + IP ve form başına sınır (10 dakikada 300; gönderene otomatik e-posta yok), PDF'ler indirme olarak
+- [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası
+- [x] **A5 · Yanıtlar ve saklama**: yanıt tablosu (arama, durum süzgeci, sayfalama), durum ve katılım işaretleme, katılmama notu, CSV (formül enjeksiyonu korumalı, BOM), tek yanıt silme (YK, onay penceresi), görüntüleme / CSV / silme işlem kaydında; gece görevi: kapanışı geçen formu kapatma, silinme tarihi gelen yanıtları silme ve arşivleme, kapanışsız formda yanıt başına saklama
+- [ ] **A6 · Cilalama**: ana ekranda açık formlar ve doluluk oranları, son 7 günün yanıt sayıları (PANEL.md §5); rehberi panelde **Yardım** sayfası olarak gösterme; aydınlatma metni sürümleri için panel ekranı (şimdilik Admin); rehbere sahte veriyle ekran görüntüleri
 
 ## Sıradaki
 
@@ -77,9 +70,6 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] **Astro'nun gündemi `/api/duyurular/`'dan, ekip sayfasını `/api/ekip/`'ten çekmesi** (K-26: hosting kararından sonra). Aynı işte: yayımla ve yayından kaldırda Cloudflare Pages deploy hook'u (1 dakikalık pencerede birleştirme, Redis veya zamanlayıcı gerekir); geçişte gündemde gerçek Markdown gönderisi varsa `faz1_aktar` ile panele aktarma (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
 - [ ] Duyuruya kapak görseli (dosya yükleme akışı A3'te kurulunca)
 - [ ] A3 · Ekip sayfası: panelden yönetim, yayın onayı, fotoğraflar, `ekip.json`'dan aktarım. Akademik danışman ve ekip üyelerinin gerçek bilgileri ilk kez bu arayüzden girilecek; panelin ilk gerçek testi olur (o zamana kadar `ekip.json` yer tutucu kalır)
-- [ ] A4 · Etkinlikler ve formlar: hazır ama kaldırılabilir alanlar, zorunlu aydınlatma onayı, onay kontrol listesi, herkese açık form sayfası
-- [ ] A5 · Yanıtlar ve saklama: tablo, CSV, otomatik silme
-- [ ] A6 · Cilalama: aydınlatma metni sürümleri için panel ekranı (şimdilik Admin); rehberi (`docs/PANEL-KULLANIM.md`) panelin içinde **Yardım** sayfası olarak göster; rehbere deneme ortamında sahte veriyle alınmış ekran görüntüleri ekle
 
 ### Operasyon kayıtları
 

@@ -429,7 +429,7 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 **Girdi ve çıktı**
 - Duyuru metni editörden HTML olarak gelir ve **kaydedilmeden önce** `nh3` ile izin listesine göre temizlenir. İzin listesi: `p, br, h2, h3, strong, em, a[href], ul, ol, li, blockquote`. Bağlantılar `rel="noopener noreferrer"` alır, yalnızca `https:` ve `mailto:` adreslerine izin verilir.
 - Form etiketleri ve yanıtlar her zaman kaçışlanarak gösterilir. Hiçbir yerde `|safe` / `mark_safe` kullanılmaz (temizlenmiş duyuru gövdesi hariç).
-- **CSV dışa aktarımı:** `=`, `+`, `-`, `@`, tab veya satır başı ile başlayan hücrelerin başına `'` eklenir (Excel formül enjeksiyonu). Dosya UTF-8 BOM ile yazılır ki Türkçe karakterler Excel'de doğru açılsın.
+- **CSV dışa aktarımı:** `=`, `+`, `-`, `@`, tab veya satır başı ile başlayan hücrelerin başına `'` eklenir (Excel formül enjeksiyonu). Dosya UTF-8 BOM ile ve noktalı virgülle ayrılarak yazılır ki Türkçe Excel'de doğru açılsın. Katılmama notu CSV'ye girmez. Yanıt sayfaları ve CSV tarayıcı önbelleğine alınmaz.
 - Görseller (duyuru kapağı, ekip fotoğrafları) güvenli yükleme akışıyla gelir (ARCHITECTURE.md). Sunucuda yeniden boyutlandırılır ve EXIF bilgisi silinir.
 
 **Herkese açık formlar**

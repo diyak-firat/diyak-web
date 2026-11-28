@@ -1,0 +1,92 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block govde_sinifi %}genis-sayfa{% endblock %}
+{% block baslik %}Yanıtlar · {{ form.baslik }} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:formlar' %}">Formlar</a> · <a href="{% url 'panel:form' form.pk %}">{{ form.baslik }}</a></p>
+    <h1>Yanıtlar</h1>
+  </div>
+  {% if yonetebilir %}<a class="dugme dugme-ikincil" href="{% url 'panel:form_yanitlar_csv' form.pk %}">CSV indir</a>{% endif %}
+</header>
+
+<p class="bilgi bolum-ici">{% if form.silinme_tarihi %}Bu yanıtlar <strong>{{ form.silinme_tarihi|date:"d.m.Y" }}</strong> tarihinde otomatik silinecek.{% else %}Her yanıt, gönderildiği günden {{ form.saklama_gun }} gün sonra otomatik silinir.{% endif %} Yanıtlar kişisel veridir; ekran görüntüsü almayın, CSV dosyasını işiniz bitince silin.</p>
+
+<dl class="ozet-sayilar">
+  <div><dt>Yanıt</dt><dd>{{ sayilar.toplam }}</dd></div>
+  <div><dt>Kişi</dt><dd>{{ sayilar.kisi }}{% if form.kontenjan %} / {{ form.kontenjan }}{% endif %}</dd></div>
+  {% if form.kayit_usulu == 'ilk_gelen' %}<div><dt>Kabul</dt><dd>{{ sayilar.kabul }}</dd></div><div><dt>Yedek</dt><dd>{{ sayilar.yedek }}</dd></div>{% endif %}
+  {% if form.kayit_usulu == 'basvuru' %}<div><dt>Değerlendirilmedi</dt><dd>{{ sayilar.basvurdu }}</dd></div><div><dt>Kabul</dt><dd>{{ sayilar.kabul }}</dd></div><div><dt>Yedek</dt><dd>{{ sayilar.yedek }}</dd></div><div><dt>Ret</dt><dd>{{ sayilar.ret }}</dd></div>{% endif %}
+  {% if form.etkinlik %}<div><dt>Katıldı</dt><dd>{{ sayilar.katildi }}</dd></div><div><dt>Katılmadı</dt><dd>{{ sayilar.katilmadi }}</dd></div>{% endif %}
+</dl>
+
+<form method="get" class="filtre" aria-label="Yanıtları ara">
+  <div class="form-alan"><label for="ara">Ara</label><input type="search" id="ara" name="ara" value="{{ ara }}" placeholder="Ad, e-posta, cevap…"></div>
+  {% if durum_secenekleri %}
+  <div class="form-alan"><label for="durum">Durum</label>
+    <select id="durum" name="durum"><option value="">Tümü</option>{% for d, ad in durum_secenekleri %}<option value="{{ d }}"{% if d == secili_durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>
+  </div>
+  {% endif %}
+  <button type="submit" class="dugme-ikincil">Ara</button>
+  {% if ara or secili_durum %}<a href="{% url 'panel:form_yanitlar' form.pk %}">Temizle</a>{% endif %}
+</form>
+
+{% if yonetebilir and form.etkinlik and etkinlik_gecti %}<p class="ikincil">Etkinlik geçti: her kişi için <strong>Katılım</strong> sütununu işaretleyin. “Katılmadı” işaretli kişilerin yanında sonraki formlarda bilgi notu çıkar.</p>{% endif %}
+
+<form method="post" id="isaretle-formu" data-kaydedilmemis-uyari>
+  {% csrf_token %}
+  <div class="tablo-kutu">
+    <table class="yanit-tablosu">
+      <thead>
+        <tr>
+          <th scope="col">No</th>
+          <th scope="col">Gönderim</th>
+          {% if durum_secenekleri %}<th scope="col">Durum</th>{% endif %}
+          {% if form.etkinlik %}<th scope="col">Katılım</th>{% endif %}
+          {% for a in alanlar %}<th scope="col">{{ a.etiket }}</th>{% endfor %}
+          {% if form.acik_riza_gerekli %}<th scope="col">Açık rıza</th>{% endif %}
+          {% if silebilir %}<th scope="col"><span class="gorunmez">İşlem</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in satirlar %}{% with y=s.yanit %}
+        <tr{% if s.eski %} class="eski-yanit"{% endif %}>
+          <td class="tarih">#{{ y.pk }}
+            {% if s.eski %}<br><span class="etiket etiket-cizgi" title="Bu kişinin daha yeni bir yanıtı var; geçerli olan en son yanıttır.">eski yanıt</span>{% endif %}
+            {% if s.katilmama %}<br><span class="etiket not-etiketi">Daha önce {{ s.katilmama }} etkinliğe kayıt olup katılmadı</span>{% endif %}
+          </td>
+          <td class="tarih">{{ y.gonderim|date:"d.m.Y H:i" }}</td>
+          {% if durum_secenekleri %}<td>{% if yonetebilir %}<select name="durum_{{ y.pk }}" aria-label="#{{ y.pk }} durum">{% for d, ad in durum_secenekleri %}<option value="{{ d }}"{% if d == y.durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_durum_display }}{% endif %}</td>{% endif %}
+          {% if form.etkinlik %}<td>{% if yonetebilir %}<select name="katilim_{{ y.pk }}" aria-label="#{{ y.pk }} katılım">{% for d, ad in katilim_secenekleri %}<option value="{{ d }}"{% if d == y.katilim %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_katilim_display }}{% endif %}</td>{% endif %}
+          {% for h in s.hucreler %}<td class="yanit-hucresi">{{ h|default:"—" }}</td>{% endfor %}
+          {% if form.acik_riza_gerekli %}<td>{{ y.acik_riza|yesno:"Evet,Hayır" }}</td>{% endif %}
+          {% if silebilir %}<td><button type="submit" form="sil-{{ y.pk }}" class="metin-dugme">Sil</button></td>{% endif %}
+        </tr>
+        {% endwith %}{% empty %}
+        <tr><td colspan="99" class="bos-durum">{% if ara or secili_durum %}Aramaya uyan yanıt yok.{% else %}Henüz yanıt yok.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if yonetebilir and satirlar and durum_secenekleri or yonetebilir and satirlar and form.etkinlik %}
+  <div class="dugmeler ust-bosluk"><button type="submit">Değişiklikleri kaydet</button></div>
+  {% endif %}
+</form>
+
+{% if sayfa.has_other_pages %}
+<nav class="sayfalama" aria-label="Sayfalar">
+  {% if sayfa.has_previous %}<a href="?{% if ara %}ara={{ ara|urlencode }}&amp;{% endif %}{% if secili_durum %}durum={{ secili_durum }}&amp;{% endif %}sayfa={{ sayfa.previous_page_number }}">← Önceki</a>{% endif %}
+  <span>{{ sayfa.number }} / {{ sayfa.paginator.num_pages }}</span>
+  {% if sayfa.has_next %}<a href="?{% if ara %}ara={{ ara|urlencode }}&amp;{% endif %}{% if secili_durum %}durum={{ secili_durum }}&amp;{% endif %}sayfa={{ sayfa.next_page_number }}">Sonraki →</a>{% endif %}
+</nav>
+{% endif %}
+
+{% if silebilir %}
+{% for s in satirlar %}
+<form method="post" id="sil-{{ s.yanit.pk }}" action="{% url 'panel:form_yanit_sil' form.pk s.yanit.pk %}" data-onay-iste="#{{ s.yanit.pk }} numaralı yanıt kalıcı olarak silinecek. Bunu yalnızca kişi verilerinin silinmesini istediyse yapın. Emin misiniz?" hidden>{% csrf_token %}</form>
+{% endfor %}
+{% endif %}
+<script src="{% static 'panel/onay.js' %}" defer></script>
+<script src="{% static 'panel/kaydedilmemis.js' %}" defer></script>
+{% endblock %}

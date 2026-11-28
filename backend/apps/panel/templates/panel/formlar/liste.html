@@ -27,7 +27,7 @@
         <td><a href="{% url 'panel:form' f.pk %}">{{ f.baslik }}</a>{% if f.durum == 'taslak' and f.onay_notu %} <span class="etiket etiket-cizgi">Düzeltme istendi</span>{% endif %}</td>
         <td>{% if f.etkinlik %}{{ f.etkinlik.ad }}{% else %}—{% endif %}</td>
         <td>{% include "panel/formlar/_durum.html" %}</td>
-        <td class="tarih">{{ f.yanit_sayisi }}{% if f.kontenjan %} / {{ f.kontenjan }}{% endif %}</td>
+        <td class="tarih">{% if yanit_gorulen is None or f.pk in yanit_gorulen %}<a href="{% url 'panel:form_yanitlar' f.pk %}">{{ f.yanit_sayisi }}{% if f.kontenjan %} / {{ f.kontenjan }}{% endif %}</a>{% else %}{{ f.yanit_sayisi }}{% if f.kontenjan %} / {{ f.kontenjan }}{% endif %}{% endif %}</td>
         <td class="tarih">{% if f.kapanis %}{{ f.kapanis|date:"d.m.Y H:i" }}{% else %}—{% endif %}</td>
       </tr>
       {% empty %}
