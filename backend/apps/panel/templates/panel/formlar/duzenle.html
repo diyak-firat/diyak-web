@@ -20,9 +20,9 @@
 
 {# Sekmeler (sekmeler.js). JavaScript kapalıyken sekme çubuğu gizli kalır, bütün bölümler alt alta görünür. #}
 <div class="sekmeler" role="tablist" aria-label="Form bölümleri" data-sekmeler hidden>
-  <button type="button" role="tab" id="sekme-dugme-sorular" aria-controls="sekme-sorular">Form ve sorular</button>
-  <button type="button" role="tab" id="sekme-dugme-ayarlar" aria-controls="sekme-ayarlar">Ayarlar</button>
-  {% if form %}<button type="button" role="tab" id="sekme-dugme-paylasim" aria-controls="sekme-paylasim" data-form-disi>Paylaşım</button>{% endif %}
+  <button type="button" role="tab" id="sekme-dugme-sorular" aria-controls="sekme-sorular">1. Form ve sorular</button>
+  <button type="button" role="tab" id="sekme-dugme-ayarlar" aria-controls="sekme-ayarlar">2. Ayarlar ve onay</button>
+  {% if form %}<button type="button" role="tab" id="sekme-dugme-paylasim" aria-controls="sekme-paylasim" data-form-disi>3. Paylaşım</button>{% endif %}
 </div>
 
 <form method="post" enctype="multipart/form-data" novalidate id="form-ayarlari" data-form-olusturucu>
@@ -73,6 +73,10 @@
         <p class="bos-durum">PDF eklemek için formu önce bir kez kaydedin.</p>
         {% endif %}
       </fieldset>
+      <div class="adim-gecisi" data-adim-gecisi hidden>
+        <span></span>
+        <button type="button" data-adim-git="sekme-dugme-ayarlar">Devam: Ayarlar →</button>
+      </div>
       </div>
 
       <div id="sekme-ayarlar" role="tabpanel" aria-labelledby="sekme-dugme-ayarlar" data-sekme>
@@ -113,11 +117,18 @@
         <p class="form-yardim">{{ ayar.sahipler.help_text }}</p>
         {% for h in ayar.sahipler.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
       </fieldset>
+      {# Kaydetme ve onaya gönderme yalnızca bu adımda: iki adımdaki her şey birlikte kaydedilir. #}
+      <div class="adim-gecisi">
+        <button type="button" class="dugme-ikincil" data-adim-git="sekme-dugme-sorular" data-adim-gecisi hidden>← Önceki</button>
+        <div class="dugmeler">
+          {% if not form or form.durum == 'taslak' %}
+          <button type="submit" name="islem" value="kaydet" class="dugme-ikincil">Taslak olarak kaydet</button>
+          <button type="submit" name="islem" value="onaya_gonder">Onaya gönder</button>
+          {% else %}
+          <button type="submit" name="islem" value="kaydet">Değişiklikleri kaydet</button>
+          {% endif %}
+        </div>
       </div>
-
-      <div class="dugmeler">
-        <button type="submit" name="islem" value="kaydet" class="dugme-ikincil">Kaydet</button>
-        {% if not form or form.durum == 'taslak' %}<button type="submit" name="islem" value="onaya_gonder">Onaya gönder</button>{% endif %}
       </div>
     </div>
 
@@ -133,6 +144,9 @@
 
 {% include "panel/formlar/_paylas.html" %}
 {% include "panel/formlar/_islemler.html" %}
+<div class="adim-gecisi" data-adim-gecisi hidden>
+  <button type="button" class="dugme-ikincil" data-adim-git="sekme-dugme-ayarlar">← Önceki</button>
+</div>
 </div>
 {% endif %}
 

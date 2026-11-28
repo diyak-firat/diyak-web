@@ -175,6 +175,14 @@ def test_editor_form_olusturur_ve_onaya_gonderir(client, tam_giris, editor, yk, 
     assert [m.to for m in mail.outbox] == [[yk.email]]
 
 
+def test_taslak_kaydedince_ikinci_adimda_acilir(client, tam_giris, editor, metin, taslak):
+    tam_giris(editor)
+    yanit = client.post(reverse("panel:form", args=[taslak.pk]), gonderi(metin, sahipler=[editor.pk]))
+    assert yanit["Location"] == reverse("panel:form", args=[taslak.pk]) + "#sekme-ayarlar"
+    sayfa = client.get(reverse("panel:form", args=[taslak.pk])).content.decode()
+    assert "Taslak olarak kaydet" in sayfa and "Onaya gönder" in sayfa and "Devam: Ayarlar" in sayfa
+
+
 def test_semaya_uymayan_sorular_kaydedilmez(client, tam_giris, editor, metin):
     tam_giris(editor)
     bozuk = {"surum": 1, "alanlar": [{"id": "q1", "tur": "dosya", "etiket": "CV", "zorunlu": True}]}

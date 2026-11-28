@@ -164,9 +164,11 @@ def _kaydet_ve_ilerle(request, ayar, form):
         except ValidationError as hata:
             messages.success(request, "Taslak kaydedildi.")
             _hatalar(request, hata)
-    else:
-        messages.success(request, "Kaydedildi.")
-    return redirect("panel:form", pk=form.pk)
+            return redirect(reverse("panel:form", args=[form.pk]) + "#sekme-ayarlar")
+        return redirect("panel:form", pk=form.pk)
+    messages.success(request, "Kaydedildi.")
+    # Kaydetme düğmesi 2. adımda; sayfa aynı adımda açılır.
+    return redirect(reverse("panel:form", args=[form.pk]) + "#sekme-ayarlar")
 
 
 @hazirlayan
