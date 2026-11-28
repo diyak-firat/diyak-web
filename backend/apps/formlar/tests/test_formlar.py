@@ -160,14 +160,31 @@ def test_onay_eksikleri(metin, editor, ayar, parca):
 # --- Yanıt ------------------------------------------------------------------
 
 
-def test_yanit_tekil_degeri_form_icinde_benzersiz(metin):
-    form, diger_form = form_yap(metin), form_yap(metin)
+def test_varsayilan_olarak_ayni_kisiden_birden_cok_yanit_kabul_edilir(metin):
+    form = form_yap(metin)
+    assert form.coklu_yanit is True
+    for _ in range(2):
+        y = Yanit.objects.create(form=form, cevaplar={}, tekil_deger="ornek@firat.edu.tr", aydinlatma_surumu=metin)
+        assert y.tekil_kilit is None
+    assert Yanit.objects.filter(form=form, tekil_deger="ornek@firat.edu.tr").count() == 2
+
+
+def test_tek_yanit_kabul_eden_formda_ikinci_yanit_reddedilir(metin):
+    form, diger_form = form_yap(metin, coklu_yanit=False), form_yap(metin, coklu_yanit=False)
     Yanit.objects.create(form=form, cevaplar={}, tekil_deger="ornek@firat.edu.tr", aydinlatma_surumu=metin)
     Yanit.objects.create(form=diger_form, cevaplar={}, tekil_deger="ornek@firat.edu.tr", aydinlatma_surumu=metin)
     Yanit.objects.create(form=form, cevaplar={}, tekil_deger=None, aydinlatma_surumu=metin)
     Yanit.objects.create(form=form, cevaplar={}, tekil_deger=None, aydinlatma_surumu=metin)
     with pytest.raises(IntegrityError), transaction.atomic():
         Yanit.objects.create(form=form, cevaplar={}, tekil_deger="ornek@firat.edu.tr", aydinlatma_surumu=metin)
+
+
+def test_yanit_gelince_coklu_yanit_ayari_degismez(metin):
+    form = form_yap(metin)
+    Yanit.objects.create(form=form, cevaplar={}, aydinlatma_surumu=metin)
+    form.coklu_yanit = False
+    with pytest.raises(ValidationError):
+        form.save()
 
 
 def test_yanit_varsayilanlari_ve_kisisel_veri_gostermeyen_adi(metin):

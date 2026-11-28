@@ -237,3 +237,11 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Bedeli:**
 - Editör yayımlanmış bir yazım hatalı duyuruyu kendisi kaldıramaz; Yönetim Kurulu "yayından kaldır"ı kullanır, silmek için Başkan'ın onayı beklenir.
 - Silinen duyuruların içeriği geri gelmez (yalnızca yedekten); işlem kaydında kim, ne zaman, kimin isteğiyle sildiği kalır.
+
+### K-33 · Aynı kişiden birden çok yanıt varsayılan olarak kabul edilir
+**Tarih:** 2026-11-28
+**Karar:** Forma "aynı kişiden birden çok yanıt kabul et" ayarı eklendi ve varsayılan olarak açık. Açıkken aynı tekil değerle (ör. e-posta) yeni yanıt gönderilebilir. Kontenjanda kişi tek sayılır ve en son yanıtı geçerlidir; yanıt tablosunda kişinin yanıtları birlikte görünür. Kapalıyken eski kural geçerli: ikinci yanıt veritabanı kısıtıyla reddedilir (`tekil_kilit`). Yanıt geldikten sonra ayar ve tekil alan değiştirilemez.
+**Gerekçe:** Kullanıcı kararı (2026-11-28): katılımcı formu yanlış doldurmuş olabilir; Google Formlar'daki "başka bir yanıt gönder" gibi düzeltme imkânı olmalı.
+**Bedeli:**
+- Bir kişinin tablo satırı birden çok olabilir; kontenjan hesabı ve CSV'de "en son yanıt" kuralı uygulanmalı (kayıt sayfası ve A5).
+- Başkası bir kişinin e-postasını yazarak onun adına yeni yanıt gönderebilir. Eski yanıt silinmez, ikisi de tabloda görünür; form sahibi fark eder. Kontenjanlı ve hassas formlarda ayar kapatılabilir.
