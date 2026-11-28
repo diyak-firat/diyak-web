@@ -14,8 +14,9 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Count, Q
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -96,7 +97,15 @@ def _olusturucu_verisi(form: Form | None) -> dict:
         "bicimler": BICIMLER,
         "kipler": TARIH_KIPLERI,
         "kilitli": kilitli,
-        "ekler": [{"id": e.pk, "ad": e.ad} for e in form.ekler.all()] if form is not None else [],
+        "ekler": [
+            {"id": e.pk, "ad": e.ad, "adres": reverse("panel:form_ek_indir", args=[form.pk, e.pk])} for e in form.ekler.all()
+        ]
+        if form is not None
+        else [],
+        "aydinlatma": {
+            str(m.pk): {"baslik": m.baslik, "metin": m.metin, "kaynak": m.kaynak_adresi}
+            for m in AydinlatmaMetni.objects.all()
+        },
         "dugmeler": {k: v for k, v in DUGME_YAZISI.items()},
         "tesekkurler": {k: v for k, v in VARSAYILAN_TESEKKUR.items()},
         "medya": settings.MEDIA_URL,
@@ -191,11 +200,15 @@ def _duzenleme_baglami(request, ayar, form):
     }
 
 
+def _panel_ek_adresi(ek: FormEki) -> str:
+    return reverse("panel:form_ek_indir", args=[ek.form_id, ek.pk])
+
+
 def _ortak_baglam(request, form: Form) -> dict:
     k = request.user
     return {
-        "alanlar": alanlari_hazirla(form.alanlar, form.ekler.all()),
-        "bagimsiz_ekler": bagimsiz_ekler(form),
+        "alanlar": alanlari_hazirla(form.alanlar, form.ekler.all(), _panel_ek_adresi),
+        "bagimsiz_ekler": [(e, _panel_ek_adresi(e)) for e in bagimsiz_ekler(form)],
         "kapatabilir": servisler.kapatabilir_mi(k, form),
         "silebilir": servisler.silebilir_mi(k, form),
         "yanit_sayisi": form.yanitlar.count(),
@@ -349,13 +362,27 @@ def ek_ekle(request, pk: int):
     ek_formu = FormEkiFormu(request.POST, request.FILES)
     if not ek_formu.is_valid():
         messages.error(request, "Ek için ad ve PDF dosyası seçin.")
-        return redirect("panel:form", pk=pk)
+        return redirect(reverse("panel:form", args=[pk]) + "#ekler")
     try:
         servisler.ek_ekle(request.user, form, ek_formu.cleaned_data["dosya"], ek_formu.cleaned_data["ad"])
         messages.success(request, "PDF eklendi.")
     except ValidationError as hata:
         _hatalar(request, hata)
     return redirect("panel:form", pk=pk)
+
+
+def ek_yaniti(ek: FormEki):
+    """PDF eki her zaman indirme olarak, görünen adıyla verilir; tarayıcıda açılmaz (K-30)."""
+    ad = " ".join(ek.ad.replace("/", " ").replace("\\", " ").split())[:150] or "ek"
+    yanit = FileResponse(ek.dosya.open("rb"), as_attachment=True, filename=f"{ad}.pdf", content_type="application/pdf")
+    yanit["X-Content-Type-Options"] = "nosniff"
+    yanit["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    return yanit
+
+
+@goruntuleyen
+def ek_indir(request, pk: int, ek_pk: int):
+    return ek_yaniti(get_object_or_404(FormEki, pk=ek_pk, form_id=pk))
 
 
 @require_POST
@@ -367,7 +394,7 @@ def ek_sil(request, pk: int, ek_pk: int):
         messages.success(request, "Ek kaldırıldı.")
     except ValidationError as hata:
         _hatalar(request, hata)
-    return redirect("panel:form", pk=pk)
+    return redirect(reverse("panel:form", args=[pk]) + "#ekler")
 
 
 def duyurunun_formlari(duyuru: Duyuru):

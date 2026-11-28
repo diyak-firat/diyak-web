@@ -281,14 +281,18 @@
       k.append(s);
     } else if (a.tur === 'tarih') k.append(oge('input', { type: a.kip === 'tarih_saat' ? 'datetime-local' : 'date', disabled: true }));
     else if (a.tur === 'olcek') {
-      const o = oge('div', { class: 'olcek' });
-      if (a.etiket_en_az) o.append(oge('span', { class: 'ikincil', metin: a.etiket_en_az }));
-      for (let i = a.en_az; i <= a.en_cok; i += 1) o.append(oge('label', {}, oge('input', { type: 'radio', disabled: true }), ` ${i}`));
-      if (a.etiket_en_cok) o.append(oge('span', { class: 'ikincil', metin: a.etiket_en_cok }));
+      // Sunucudaki şablonla aynı yapı; olcek.js kaydırıcıya çevirir (önizlemede denenebilir).
+      const secenekler = oge('div', { class: 'olcek-secenekler' });
+      for (let i = a.en_az; i <= a.en_cok; i += 1) secenekler.append(oge('label', {}, oge('input', { type: 'radio', value: String(i), disabled: true }), ` ${i}`));
+      const o = oge('div', {
+        class: 'olcek', 'data-olcek': true, 'data-etiket': a.etiket || 'Ölçek', 'data-zorunlu': a.zorunlu ? '1' : '',
+        'data-uc-az': a.etiket_en_az || '', 'data-uc-cok': a.etiket_en_cok || '',
+      }, secenekler);
       k.append(o);
     } else if (a.tur === 'onay') {
       const belge = sabit.ekler.find((e) => e.id === a.ek);
-      const etiket = oge('span', {}, a.etiket || '[Soru]', belge ? ` (${belge.ad}, PDF)` : '', zorunlu);
+      const baglanti = belge ? oge('a', { href: belge.adres, metin: `${belge.ad}, PDF` }) : null;
+      const etiket = oge('span', {}, a.etiket || '[Soru]', belge ? ' (' : '', baglanti, belge ? ')' : '', zorunlu);
       const kutu = oge('div', { class: 'soru' }, oge('label', { class: 'secim-satiri-ic' }, oge('input', { type: 'checkbox', disabled: true }), etiket));
       if (a.aciklama) kutu.append(oge('p', { class: 'form-yardim', metin: a.aciklama }));
       return kutu;
@@ -309,16 +313,31 @@
     if (deger('aciklama')) parcalar.push(oge('p', { class: 'form-aciklama', metin: deger('aciklama') }));
     parcalar.push(...tanim.alanlar.map(onizlemeSorusu));
     const kisisel = oge('fieldset', { class: 'soru' }, oge('legend', { metin: 'Kişisel veriler' }));
-    kisisel.append(oge('label', { class: 'secim-satiri-ic' }, oge('input', { type: 'checkbox', disabled: true }), ' Aydınlatma metnini okudum ve anladım. ', oge('span', { class: 'zorunlu', metin: '*' })));
+    const metin = sabit.aydinlatma[deger('aydinlatma_metni')];
+    const metinBaglantisi = oge('a', { href: '#onizleme-aydinlatma', metin: 'Aydınlatma metnini' });
+    metinBaglantisi.addEventListener('click', () => { onizleme.querySelector('#onizleme-aydinlatma').open = true; });
+    kisisel.append(oge('label', { class: 'secim-satiri-ic' }, oge('input', { type: 'checkbox', disabled: true }), oge('span', {}, metinBaglantisi, ' okudum ve anladım. ', oge('span', { class: 'zorunlu', metin: '*' }))));
     if (deger('acik_riza_gerekli')) {
       kisisel.append(oge('label', { class: 'secim-satiri-ic' }, oge('input', { type: 'checkbox', disabled: true }), ` ${deger('acik_riza_metni') || '[Açık rıza cümlesi]'} `, oge('span', { class: 'ikincil', metin: '(isteğe bağlı)' })));
     }
     parcalar.push(kisisel);
+    if (metin) {
+      // Aydınlatma metninin tamamı ve resmî kaynağı (sunucudaki _gorunum.html ile aynı).
+      const govde = oge('div', { class: 'aydinlatma-metni' });
+      for (const paragraf of metin.metin.split(/\n\s*\n/)) {
+        const p = oge('p');
+        paragraf.split('\n').forEach((satir, i) => { if (i) p.append(oge('br')); p.append(satir); });
+        govde.append(p);
+      }
+      if (metin.kaynak) govde.append(oge('p', {}, oge('a', { href: metin.kaynak, target: '_blank', rel: 'noopener noreferrer', metin: 'Metnin resmî kaynağı' })));
+      parcalar.push(oge('details', { id: 'onizleme-aydinlatma', class: 'ust-bosluk' }, oge('summary', { metin: metin.baslik }), govde));
+    }
     parcalar.push(oge('p', { class: 'ust-bosluk' }, oge('button', { type: 'button', disabled: true, metin: sabit.dugmeler[deger('kayit_usulu')] || 'Gönder' })));
     const sonra = oge('div', { class: 'bilgi ust-bosluk' }, oge('p', {}, oge('strong', { metin: 'Gönderimden sonra: ' }), deger('tesekkur_mesaji') || sabit.tesekkurler[deger('kayit_usulu')] || 'Yanıtınız alındı.'));
     if (deger('tesekkur_baglantisi')) sonra.append(oge('p', { metin: deger('tesekkur_baglantisi') }));
     parcalar.push(sonra);
     onizleme.replaceChildren(...parcalar);
+    if (window.diyakOlcek) window.diyakOlcek(onizleme);
   }
 
   // ---------- Başlat ----------
@@ -332,7 +351,15 @@
     const kartlar = liste.querySelectorAll('.soru-kart');
     kartlar[kartlar.length - 1].querySelector('input[type="text"]').focus();
   });
-  form.addEventListener('input', onizle);
-  form.addEventListener('change', onizle);
+  // Önizleme formun içinde; önizlemedeki kaydırıcıyı oynatmak önizlemeyi yeniden çizmesin.
+  const ayarDegisti = (olay) => {
+    if (!onizleme || !onizleme.contains(olay.target)) onizle();
+  };
+  form.addEventListener('input', ayarDegisti);
+  // Metin kutuları zaten "input" ile güncellenir; odak çıkınca gelen "change" önizlemeyi ikinci kez
+  // çizip imlecin altındaki öğeyi değiştirmesin.
+  form.addEventListener('change', (olay) => {
+    if (!['text', 'textarea', 'url', 'email', 'number'].includes(olay.target.type)) ayarDegisti(olay);
+  });
   ciz();
 })();

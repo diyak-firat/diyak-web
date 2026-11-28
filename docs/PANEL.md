@@ -274,8 +274,8 @@ IP adresi **saklanmaz**. Spam sınırlaması için gereken sayaçlar Redis'te k�
 | `acilir_liste` | `tek_secim` ile aynı kurallar; açılır liste halinde gösterilir |
 | `coklu_secim` | 2–50 seçenek, isteğe bağlı en fazla seçim sayısı |
 | `tarih` | `kip`: `tarih` veya `tarih_saat`; isteğe bağlı en erken ve en geç değer |
-| `olcek` | Tam sayı; başı ve sonu editör belirler (`en_az` 0–1, `en_cok` 2–10); isteğe bağlı iki uç etiketi (≤ 50) |
-| `onay` | Tek onay kutusu. İsteğe bağlı `ek`: formun PDF eklerinden biri; formda "etiket (belge adı, PDF)" olarak görünür, ör. "Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)". Soruya bağlı PDF, sorudan ayrılmadan silinemez (K-35) |
+| `olcek` | Tam sayı; başı ve sonu editör belirler (`en_az` 0–1, `en_cok` 2–10); isteğe bağlı iki uç etiketi (≤ 50). Formda fare, dokunma veya ok tuşlarıyla kaydırılan bir kaydırıcı olarak görünür; kişi dokunana kadar "seçilmedi" durumundadır (dokunulmamış ölçek ortadaki değeri göndermez). JavaScript kapalıyken numaralı düğmeler kullanılır |
+| `onay` | Tek onay kutusu. İsteğe bağlı `ek`: formun PDF eklerinden biri; formda "etiket (belge adı, PDF)" olarak görünür, ör. "Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)". Soruya bağlı PDF, sorudan ayrılmadan silinemez. PDF her zaman indirme olarak ve görünen adıyla verilir (ör. "Etkinlik kuralları.pdf") (K-35) |
 
 Her alanın `id` (otomatik, değişmez), `tur`, `etiket` (≤ 200), `aciklama` (isteğe bağlı, ≤ 500), `zorunlu` ve isteğe bağlı `gorsel` (soru görseli) bilgisi vardır. **Alan sayısında sınır yoktur.** Tekil alan zorunlu bir `eposta` veya `kisa_metin` alanı olmalıdır.
 

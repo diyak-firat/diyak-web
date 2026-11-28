@@ -239,6 +239,8 @@ Taslak ──▶ Onaya gönder ──▶ Yönetim Kurulu: kontrol listesi + Onay
               └──── Düzeltme iste ◀────┘
 ```
 
+Form sayfası üç sekmeden oluşur: **Form ve sorular** (başlık, açıklama, sorular), **Ayarlar** (tür, tarihler, kişisel veri, sahipler) ve **Ekler ve paylaşım** (PDF ekleri, paylaşım bağlantısı, karekod, formu kapatma). İlk iki sekmede sağda önizleme durur; **Kaydet** iki sekmedeki her şeyi birlikte kaydeder.
+
 ### Form açmak
 
 - **Etkinlik kaydı için:** etkinlik duyurusunu açın → **Kayıt formu** bölümünde **Kayıt formu ekle**. Form o etkinliğe bağlı açılır; başlık ve kapanış (etkinliğin başlangıcı) hazır gelir.
@@ -253,14 +255,14 @@ Form Ad, Soyad, E-posta, Bölüm ve Sınıf sorularıyla hazır açılır; hepsi
   - uzun metin, e-posta
   - tek seçim, açılır liste, çoklu seçim (seçenekleri her satıra bir tane yazın; isterseniz sona "Diğer: ___" eklenir)
   - tarih veya tarih-saat
-  - ölçek (başı 0 veya 1, sonu 2–10; uçlara "Hiç" / "Çok" gibi etiket yazılabilir)
+  - ölçek (başı 0 veya 1, sonu 2–10; uçlara "Hiç" / "Çok" gibi etiket yazılabilir). Formda kaydırıcı olarak görünür; kişi kaydırarak veya ok tuşlarıyla seçer. Önizlemede deneyebilirsiniz
   - onay kutusu (isterseniz forma eklediğiniz bir PDF'i bağlayın; formda "Etkinlik kurallarını okudum, kabul ediyorum (Kurallar, PDF)" görünür)
 - **Sıra:** her sorunun üstündeki **Yukarı** / **Aşağı** düğmeleriyle. **Sil** soruyu kaldırır.
 - **Görsel:** her soruya bir görsel eklenebilir (JPEG, PNG, WebP; konum gibi gizli bilgiler silinir).
 - Soru ve seçeneklere HTML veya bağlantı yazılamaz.
 - Formun sonunda "Aydınlatma metnini okudum ve anladım" kutusu her zaman bulunur; kaldırılamaz.
 
-Sağdaki **Önizleme** siz yazdıkça formun ziyaretçiye nasıl görüneceğini gösterir.
+Sağdaki **Önizleme** siz yazdıkça formun ziyaretçiye nasıl görüneceğini gösterir. Önizlemedeki PDF bağlantısına tıklayarak belgeyi indirebilir, "Aydınlatma metnini" bağlantısıyla üniversitenin metnini ve resmî kaynağını açabilirsiniz.
 
 ### Ayarlar
 

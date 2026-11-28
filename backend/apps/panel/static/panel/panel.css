@@ -1082,3 +1082,104 @@ fieldset.kume legend {
     padding-top: 0;
   }
 }
+
+/* Ölçek kaydırıcısı (olcek.js) */
+.olcek.olcek-hazir {
+  display: block;
+}
+.olcek-kaydirici {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+}
+.olcek-kolon {
+  flex: 1;
+}
+.olcek-kaydirici input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+.olcek-kaydirici input.secilmedi {
+  opacity: 0.45;
+}
+.olcek-uc {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.olcek-sayilar {
+  display: flex;
+  justify-content: space-between;
+  /* yaklaşık başparmak yarıçapı: uçtaki sayılar başparmağın uç konumlarına denk gelir */
+  padding: 0 5px;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.olcek-alt {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 4px;
+}
+.olcek-deger {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* Geniş, ortalanmış sayfalar (form oluşturucu ve form görünümü) */
+.genis-sayfa .icerik {
+  max-width: 1440px;
+  margin-inline: auto;
+  width: 100%;
+}
+.genis-sayfa .form-alan {
+  max-width: none;
+}
+.orta-sayfa .icerik {
+  max-width: 1040px;
+  margin-inline: auto;
+  width: 100%;
+}
+.sekme-gizli {
+  display: none;
+}
+.sekmeler {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.sekmeler [role='tab'] {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sekmeler [role='tab'][aria-selected='true'] {
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+}
+.sekmeler [role='tab']:hover {
+  color: var(--navy);
+}
+[data-form-olusturucu] .onizleme-kutu .form-gorunum {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+@media (min-width: 1200px) {
+  .genis-sayfa [data-form-olusturucu] .duzen-iki {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+}

@@ -1,6 +1,7 @@
 {% extends "panel/base.html" %}
 {% load static %}
 {% block baslik %}{% if form %}{{ form.baslik }}{% else %}Yeni form{% endif %} · DİYAK Panel{% endblock %}
+{% block govde_sinifi %}genis-sayfa{% endblock %}
 {% block icerik %}
 <header class="sayfa-basi">
   <div>
@@ -17,11 +18,19 @@
 <p class="bilgi bolum-ici">Bu form {% if form.durum == 'acik' %}açık{% else %}kapalı{% endif %}. Kaydettiğiniz değişiklik onay beklemeden geçerli olur ve işlem kaydına yazılır.{% if olusturucu.kilitli %} Yanıt geldiği için var olan sorular silinemez ve türü değiştirilemez; yeni soru ekleyebilir, yazımları düzeltebilirsiniz.{% endif %}</p>
 {% endif %}
 
+{# Sekmeler (sekmeler.js). JavaScript kapalıyken sekme çubuğu gizli kalır, bütün bölümler alt alta görünür. #}
+<div class="sekmeler" role="tablist" aria-label="Form bölümleri" data-sekmeler hidden>
+  <button type="button" role="tab" id="sekme-dugme-sorular" aria-controls="sekme-sorular">Form ve sorular</button>
+  <button type="button" role="tab" id="sekme-dugme-ayarlar" aria-controls="sekme-ayarlar">Ayarlar</button>
+  {% if form %}<button type="button" role="tab" id="sekme-dugme-ekler" aria-controls="sekme-ekler" data-form-disi>Ekler ve paylaşım</button>{% endif %}
+</div>
+
 <form method="post" enctype="multipart/form-data" novalidate id="form-ayarlari" data-form-olusturucu>
   {% csrf_token %}
   {% if ayar.non_field_errors %}<div class="form-hata bolum-ici" role="alert">{% for h in ayar.non_field_errors %}<p>{{ h }}</p>{% endfor %}</div>{% endif %}
   <div class="duzen-iki">
     <div>
+      <div id="sekme-sorular" role="tabpanel" aria-labelledby="sekme-dugme-sorular" data-sekme>
       <fieldset class="kume">
         <legend>Genel</legend>
         {% with a=ayar.baslik %}{% include "panel/_alan.html" %}{% endwith %}
@@ -47,6 +56,9 @@
         <noscript><p class="form-hata">Form oluşturucu JavaScript gerektirir. Ayarları kaydedebilirsiniz; soruları düzenlemek için JavaScript'i açın.</p></noscript>
       </fieldset>
 
+      </div>
+
+      <div id="sekme-ayarlar" role="tabpanel" aria-labelledby="sekme-dugme-ayarlar" data-sekme>
       <fieldset class="kume">
         <legend>Tür ve kayıt</legend>
         <div class="alan-cifti">
@@ -84,6 +96,7 @@
         <p class="form-yardim">{{ ayar.sahipler.help_text }}</p>
         {% for h in ayar.sahipler.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
       </fieldset>
+      </div>
 
       <div class="dugmeler">
         <button type="submit" name="islem" value="kaydet" class="dugme-ikincil">Kaydet</button>
@@ -99,11 +112,12 @@
 </form>
 
 {% if form %}
+<div id="sekme-ekler" role="tabpanel" aria-labelledby="sekme-dugme-ekler" data-sekme>
 <section class="bolum" aria-labelledby="ekler">
   <h2 id="ekler">PDF ekleri</h2>
   {% for e in form.ekler.all %}
   <form method="post" action="{% url 'panel:form_ek_sil' form.pk e.pk %}" class="ek-satiri">
-    {% csrf_token %}<a href="{{ e.dosya.url }}" download>{{ e.ad }}</a>
+    {% csrf_token %}<a href="{% url 'panel:form_ek_indir' form.pk e.pk %}">{{ e.ad }} (PDF)</a>
     <button type="submit" class="metin-dugme">Kaldır</button>
   </form>
   {% empty %}<p class="bos-durum">Ek yok. Katılım koşulları gibi belgeleri PDF olarak ekleyebilirsiniz; ziyaretçi indirir. Bir onay kutusu sorusuna bağlarsanız “Kuralları okudum, kabul ediyorum (Kurallar, PDF)” şeklinde görünür.</p>
@@ -118,11 +132,14 @@
   </form>
 </section>
 
-{% include "panel/formlar/_islemler.html" %}
 {% include "panel/formlar/_paylas.html" %}
+{% include "panel/formlar/_islemler.html" %}
+</div>
 {% endif %}
 
 {{ olusturucu|json_script:"olusturucu-verisi" }}
+<script src="{% static 'panel/sekmeler.js' %}" defer></script>
 <script src="{% static 'panel/onay.js' %}" defer></script>
+<script src="{% static 'panel/olcek.js' %}" defer></script>
 <script src="{% static 'panel/formlar.js' %}" defer data-gorsel-yukleme="{% url 'panel:form_gorsel' %}"></script>
 {% endblock %}

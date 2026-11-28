@@ -295,7 +295,12 @@ def test_pdf_ekleri(client, tam_giris, editor, taslak):
     taslak.alanlar["alanlar"].append({"id": "kural", "tur": "onay", "etiket": "Kuralları okudum", "zorunlu": True, "ek": ek.pk})
     taslak.save()
     sayfa = client.get(reverse("panel:form", args=[taslak.pk]))
-    assert {"id": ek.pk, "ad": "Katılım koşulları"} in sayfa.context["olusturucu"]["ekler"]
+    adres = reverse("panel:form_ek_indir", args=[taslak.pk, ek.pk])
+    assert {"id": ek.pk, "ad": "Katılım koşulları", "adres": adres} in sayfa.context["olusturucu"]["ekler"]
+    indir = client.get(adres)
+    # İndirme olarak ve görünen adıyla (Türkçe harfler RFC 5987 ile kodlanır).
+    assert indir["Content-Disposition"].startswith("attachment") and "Kat%C4%B1l%C4%B1m%20ko%C5%9Fullar%C4%B1.pdf" in indir["Content-Disposition"]
+    assert indir["Content-Type"] == "application/pdf" and indir["X-Content-Type-Options"] == "nosniff"
     yanit = client.post(reverse("panel:form_ek_sil", args=[taslak.pk, ek.pk]), follow=True)
     assert "sorusuna bağlı" in yanit.content.decode() and taslak.ekler.exists()
     taslak.alanlar["alanlar"].pop()
