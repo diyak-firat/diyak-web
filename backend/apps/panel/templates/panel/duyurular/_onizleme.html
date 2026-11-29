@@ -12,7 +12,9 @@ data-onizleme-* nitelikleri düzenleme ekranındaki canlı önizleme içindir (p
   <h1 data-onizleme-baslik>{{ baslik|default:"[Başlık]" }}</h1>
   <p class="onizleme-ozet" data-onizleme-ozet>{{ ozet|default:"[Özet]" }}</p>
   <figure class="onizleme-kapak" data-onizleme-kapak{% if not kapak %} hidden{% endif %}>
-    <img src="{% if kapak %}{{ kapak.url }}{% endif %}" alt="{{ kapak_alt }}" data-onizleme-kapak-gorsel>
+    {# Alt yazı görselin altında görünür; ekran okuyucu iki kez okumasın diye alt boştur. #}
+    <img src="{% if kapak %}{{ kapak.url }}{% endif %}" alt="" data-onizleme-kapak-gorsel>
+    <figcaption data-onizleme-kapak-yazi{% if not kapak_alt %} hidden{% endif %}>{{ kapak_alt }}</figcaption>
   </figure>
   <dl class="onizleme-etkinlik" data-onizleme-etkinlik{% if etiket != 'etkinlik' %} hidden{% endif %}>
     <div><dt>Tarih ve saat</dt><dd data-onizleme-zaman>{% if etkinlik_zaman %}{{ etkinlik_zaman|date:"j F Y, H:i" }}{% if etkinlik_bitis %} – {% if etkinlik_bitis|date:"Ymd" == etkinlik_zaman|date:"Ymd" %}{{ etkinlik_bitis|date:"H:i" }}{% else %}{{ etkinlik_bitis|date:"j F Y, H:i" }}{% endif %}{% endif %}{% else %}[Tarih ve saat]{% endif %}</dd></div>

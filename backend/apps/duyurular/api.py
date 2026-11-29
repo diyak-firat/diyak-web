@@ -68,7 +68,8 @@ class DuyuruSerializer(serializers.ModelSerializer):
     def get_kapak(self, duyuru) -> dict | None:
         if not duyuru.kapak_gorseli:
             return None
-        return {"adres": self._tam_adres(duyuru.kapak_gorseli.url), "alt": duyuru.kapak_alt}
+        # alt_yazi görselin altında görünür (panel önizlemesindeki gibi); boşsa alt yazı yok.
+        return {"adres": self._tam_adres(duyuru.kapak_gorseli.url), "alt_yazi": duyuru.kapak_alt}
 
 
 def _yayimlananlar():

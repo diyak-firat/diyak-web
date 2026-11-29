@@ -70,7 +70,6 @@
   const kapakGorseli = onizleme.querySelector('[data-onizleme-kapak-gorsel]');
   if (kapakGirdisi && kapakKutusu && window.createImageBitmap) {
     const tuval = document.createElement('canvas');
-    tuval.setAttribute('role', 'img');
     tuval.hidden = true;
     kapakGorseli.after(tuval);
     const kayitliVar = kapakGorseli.hasAttribute('src') && kapakGorseli.getAttribute('src') !== '';
@@ -78,8 +77,10 @@
       const dosya = kapakGirdisi.files[0];
       const kaldir = alan('kapak_kaldir');
       const aciklama = alan('kapak_alt').value.trim();
-      kapakGorseli.alt = aciklama;
-      tuval.setAttribute('aria-label', aciklama);
+      const yazi = onizleme.querySelector('[data-onizleme-kapak-yazi]');
+      yazi.textContent = aciklama;
+      yazi.hidden = !aciklama;
+      tuval.setAttribute('aria-hidden', 'true');
       let cizildi = false;
       if (dosya) {
         try {

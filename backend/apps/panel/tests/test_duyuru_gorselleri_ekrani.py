@@ -64,7 +64,7 @@ def test_kapak_formdan_yuklenir_ve_onizlemede_gorunur(client, tam_giris, editor)
     d = Duyuru.objects.get()
     assert yanit["Location"] == reverse("panel:duyuru", args=[d.pk]) and d.kapak_gorseli
     sayfa = client.get(reverse("panel:duyuru", args=[d.pk])).content.decode()
-    assert d.kapak_gorseli.url in sayfa and 'alt="Atölyeden bir kare"' in sayfa
+    assert d.kapak_gorseli.url in sayfa and ">Atölyeden bir kare</figcaption>" in sayfa
     hatali = client.post(reverse("panel:duyuru_yeni"), {**veri, "kapak": pdf()})
     assert hatali.status_code == 200 and "form-hata" in hatali.content.decode()
     assert Duyuru.objects.count() == 1
@@ -76,3 +76,35 @@ def test_yeni_duyuru_ekraninda_editor_yukleme_adresleri(client, tam_giris, edito
     sayfa = client.get(reverse("panel:duyuru_yeni")).content.decode()
     assert f'data-gorsel-adresi="{GORSEL}"' in sayfa and f'data-belge-adresi="{BELGE}"' in sayfa
     assert "panel/editor.js?v=" in sayfa  # sürüm eki: eski betik önbellekten gelmez
+
+
+def test_ozetsiz_onaya_gonderilince_taslak_ve_kapak_kaydedilir(client, tam_giris, editor):
+    """2026-11-29 hatası: özet boşken form reddediliyor, seçilen kapak sessizce kayboluyordu."""
+    tam_giris(editor)
+    veri = {"baslik": "Atölye", "etiket": Etiket.DUYURU, "ozet": "", "govde": "<p>x</p>", "islem": "onaya_gonder",
+            "kapak_alt": "Salon", "etkinlik_bicimi": "yuz_yuze"}
+    yanit = client.post(reverse("panel:duyuru_yeni"), {**veri, "kapak": jpeg()}, follow=True)
+    d = Duyuru.objects.get()
+    assert d.durum == "taslak" and d.kapak_gorseli and d.kapak_alt == "Salon"
+    sayfa = yanit.content.decode()
+    assert "Özet boş." in sayfa and "Taslak kaydedildi." in sayfa
+
+
+def test_hatali_formda_secilen_kapagin_kaydedilmedigi_soylenir(client, tam_giris, editor):
+    tam_giris(editor)
+    veri = {"baslik": "", "etiket": Etiket.DUYURU, "ozet": "x", "govde": "<p>x</p>", "islem": "kaydet",
+            "etkinlik_bicimi": "yuz_yuze"}
+    yanit = client.post(reverse("panel:duyuru_yeni"), {**veri, "kapak": jpeg()})
+    assert "seçtiğiniz görsel kaydedilmedi" in yanit.content.decode()
+    assert not Duyuru.objects.exists()
+
+
+def test_kapak_alt_yazisi_onizlemede_gorunur(client, tam_giris, editor):
+    from apps.duyurular import servisler
+
+    d = servisler.kaydet_duyuru(editor, {"baslik": "A", "etiket": Etiket.DUYURU, "ozet": "x", "govde": "<p>x</p>",
+                                         "kapak_alt": "Atölyeden bir kare"}, kapak=jpeg())
+    tam_giris(editor)
+    sayfa = client.get(reverse("panel:duyuru", args=[d.pk])).content.decode()
+    assert "<figcaption data-onizleme-kapak-yazi>Atölyeden bir kare</figcaption>" in sayfa
+    assert "Kapak görselini değiştir" in sayfa
