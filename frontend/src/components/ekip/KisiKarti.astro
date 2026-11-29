@@ -1,4 +1,5 @@
 ---
+import { dolu } from '../../lib/baglanti';
 import Foto from './Foto.astro';
 import { BAGLANTI_ADLARI, type Kisi } from '../../lib/ekip';
 
@@ -8,7 +9,7 @@ interface Props {
   vurgulu?: boolean;
 }
 const { kisi, vurgulu = false } = Astro.props;
-const baglantilar = Object.entries(kisi.baglantilar ?? {}).filter(([, url]) => url);
+const baglantilar = Object.entries(kisi.baglantilar ?? {}).filter(([, url]) => dolu(url));
 ---
 
 <div class="person">
@@ -17,7 +18,7 @@ const baglantilar = Object.entries(kisi.baglantilar ?? {}).filter(([, url]) => u
   <p class="name">{kisi.ad}</p>
   {kisi.eposta && (
     <p class="mail">
-      <a href={`mailto:${kisi.eposta}`}>{kisi.eposta}</a>
+      {dolu(kisi.eposta) ? <a href={`mailto:${kisi.eposta}`}>{kisi.eposta}</a> : kisi.eposta}
     </p>
   )}
   {baglantilar.length > 0 && (

@@ -18,6 +18,8 @@ const ortam = /** @type {Record<string, string | undefined>} */ (
 );
 export const API = (ortam.DIYAK_API || '').trim().replace(/\/+$/, '');
 export const ZORUNLU = ortam.DIYAK_API_ZORUNLU === '1';
+/** Kayıt sayfalarının kökü. Canlıda boş (sitenin alan adı); yerelde ör. http://localhost:8000. */
+export const KAYIT_KOKU = (ortam.DIYAK_KAYIT_ADRESI || '').trim().replace(/\/+$/, '');
 
 /** @type {Map<string, Promise<any>>} */
 const onbellek = new Map();

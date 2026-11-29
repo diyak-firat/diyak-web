@@ -1,4 +1,5 @@
 ---
+import { dolu } from '../../lib/baglanti';
 import Foto from './Foto.astro';
 import type { Danisman } from '../../lib/ekip';
 
@@ -6,6 +7,7 @@ interface Props {
   danisman: Danisman;
 }
 const { danisman } = Astro.props;
+const profiller = danisman.profiller.filter((p) => dolu(p.url));
 ---
 
 <div class="advisor">
@@ -17,17 +19,19 @@ const { danisman } = Astro.props;
     <p class="advisor-unit">{danisman.birim}</p>
     <p class="advisor-mail">
       <span>E-posta: </span>
-      <a href={`mailto:${danisman.eposta}`}>{danisman.eposta}</a>
+      {dolu(danisman.eposta) ? (
+        <a href={`mailto:${danisman.eposta}`}>{danisman.eposta}</a>
+      ) : (
+        danisman.eposta
+      )}
     </p>
-    {danisman.profiller.length > 0 && (
+    {profiller.length > 0 && (
       <ul class="profiles" aria-label="Akademik profiller">
-        {danisman.profiller
-          .filter((p) => p.url)
-          .map((p) => (
-            <li>
-              <a href={p.url}>{p.ad}</a>
-            </li>
-          ))}
+        {profiller.map((p) => (
+          <li>
+            <a href={p.url}>{p.ad}</a>
+          </li>
+        ))}
       </ul>
     )}
   </div>

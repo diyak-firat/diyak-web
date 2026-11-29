@@ -48,7 +48,8 @@ def parmak_izi() -> str | None:
 
 def derle() -> bool:
     print(time.strftime("%H:%M:%S"), "· site derleniyor…", flush=True)
-    ortam = {**os.environ, "DIYAK_API": API}
+    # Kayıt sayfaları yerelde panelin adresinde (canlıda sitenin alan adında, adres göreli kalır).
+    ortam = {**os.environ, "DIYAK_API": API, "DIYAK_KAYIT_ADRESI": os.environ.get("DIYAK_KAYIT_ADRESI", API)}
     sonuc = subprocess.run(["npm", "run", "build"], cwd=ON_YUZ, env=ortam, capture_output=True, text=True)
     if sonuc.returncode != 0:
         print(sonuc.stdout[-2000:], sonuc.stderr[-2000:], sep="\n")

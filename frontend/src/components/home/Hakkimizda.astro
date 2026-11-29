@@ -1,4 +1,5 @@
 ---
+import { KAYIT_KOKU } from '../../lib/api.mjs';
 // Hakkımızda + Üyelik: tek koyu blok. Ardından gelen alt bilgi bir ton daha koyu.
 // Aradaki beyaz bölüm bilinçli olarak kaldırıldı (bkz. docs/DESIGN.md).
 import { site } from '../../config/site';
@@ -64,13 +65,13 @@ const ilkeler = [
       <div class="join-copy">
         <h2>Topluluğa katılın</h2>
         <p>
-          Fırat Üniversitesine kayıtlı her öğrenci üye olabilir. Kayıt formunu doldurup Yönetim
-          Kuruluna iletin; başvurular en geç on gün içinde yanıtlanır.
+          Fırat Üniversitesine kayıtlı her öğrenci üye olabilir. Üye kayıt formunu çevrim içi
+          doldurun; başvurular en geç on gün içinde yanıtlanır.
         </p>
       </div>
       <div class="btn-row">
-        <a href={site.belgeler.uyeKayitFormu} class="btn btn-light">
-          Üye kayıt formu (PDF)
+        <a href={KAYIT_KOKU + site.uyeKayitFormu} class="btn btn-light">
+          Üye kayıt formu
         </a>
         <a href={site.belgeler.tuzuk} class="btn btn-outline-light">
           Tüzüğü oku
