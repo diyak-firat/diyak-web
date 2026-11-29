@@ -1,4 +1,5 @@
 ---
+import { dolu } from '../../lib/baglanti';
 // Tek bir yayın, veri kümesi veya araç satırı. Ana sayfada ve /kaynaklar sayfasında kullanılır.
 // BibTeX <details> içinde durur: JS kapalıyken de açılıp okunabilir, JS açıkken "Kopyala" düğmesi görünür.
 import type { CollectionEntry } from 'astro:content';
@@ -12,6 +13,7 @@ interface Props {
 }
 const { kaynak, turGoster = true, aciklamaGoster = false } = Astro.props;
 const { data } = kaynak;
+const baglantilar = data.baglantilar.filter((b) => dolu(b.url));
 const paragraflar = aciklamaGoster
   ? (data.aciklama ?? '')
       .split(/\n\s*\n/)
@@ -32,9 +34,9 @@ const paragraflar = aciklamaGoster
         ))}
       </div>
     )}
-    {data.baglantilar.length > 0 && (
+    {baglantilar.length > 0 && (
       <p class="res-links">
-        {data.baglantilar.map((b) => (
+        {baglantilar.map((b) => (
           <a href={b.url}>{b.ad}</a>
         ))}
       </p>

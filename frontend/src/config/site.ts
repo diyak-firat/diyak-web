@@ -1,5 +1,6 @@
 // Sitenin genel ayarları. İletişim ve bağlantılar buradan değiştirilir.
-// '#' ile işaretli bağlantılar henüz doldurulmamış yer tutuculardır (bkz. STATUS.md).
+// '#' veya köşeli parantezli değerler henüz doldurulmamış yer tutuculardır; sitede gösterilmezler
+// (lib/baglanti.ts). Gerçek değer girilince kendiliğinden görünürler (bkz. STATUS.md).
 
 export const site = {
   kisaAd: 'DİYAK',
@@ -11,9 +12,12 @@ export const site = {
     'Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu. Türkçe için açık veri kümeleri, modeller ve araçlar üretiyoruz.',
   eposta: '[topluluk@firat.edu.tr]',
   belgeler: {
-    uyeKayitFormu: '/belgeler/uye-kayit-formu.pdf',
     tuzuk: '/belgeler/tuzuk.pdf',
   },
+  // Üyelik kaydı paneldeki "Üyelik kaydı" formuyla alınır (formun adresi başlığından üretilir).
+  // Form yeniden açılırsa ve adresi değişirse burası güncellenir. Kayıt sayfaları canlıda sitenin
+  // alan adında sunulur; yerelde önüne DIYAK_KAYIT_ADRESI eklenir (lib/api.mjs).
+  uyeKayitFormu: '/kayit/uyelik-kaydi/',
   // Üst menüde gösterilen kurum logoları. logo: null ise kesikli yer tutucu çıkar.
   // SKS'nin ayrı bir logosu yok; adı alt bilgide yazar (Tüzük 9/7 "adı ve/veya logosu", K-22).
   kurumlar: [
@@ -33,11 +37,11 @@ export const site = {
   ],
 };
 
-/** Üst menü. '/#...' bağlantıları ana sayfadaki bölümlere gider. */
+/** Üst menü. Kendi sayfası olanlar sayfaya, olmayanlar ('/#...') ana sayfadaki bölüme gider. */
 export const menu = [
-  { ad: 'Gündem', href: '/#gundem', sayfa: 'gundem' },
+  { ad: 'Gündem', href: '/gundem/', sayfa: 'gundem' },
   { ad: 'Araştırma', href: '/#arastirma', sayfa: null },
-  { ad: 'Kaynaklar', href: '/#kaynaklar', sayfa: 'kaynaklar' },
+  { ad: 'Kaynaklar', href: '/kaynaklar/', sayfa: 'kaynaklar' },
   { ad: 'Hakkımızda', href: '/#hakkimizda', sayfa: null },
   { ad: 'Ekip', href: '/ekip/', sayfa: 'ekip' },
 ] as const;

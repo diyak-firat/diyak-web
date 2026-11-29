@@ -20,8 +20,8 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Bilgi İşlem'den alt alan adı talep et (ör. `diyak.firat.edu.tr`), `astro.config.mjs` içindeki `site` değerini güncelle. RSS ve canonical bağlantıları bu değerden üretilir; şu an `diyak.example.org`
 
 **Gerçek içerik ve görseller**
-- [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts`
-- [ ] Üye kayıt formu (Ek-4) PDF → `frontend/public/belgeler/uye-kayit-formu.pdf`
+- [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
+- [ ] Panelde "Üyelik kaydı" formunu açıp yayına al: sitedeki "Üye kayıt formu" düğmesi `/kayit/uyelik-kaydi/` adresine gider (`site.ts`, `uyeKayitFormu`)
 - [ ] Örnek gündem gönderilerini (`ornek: true`) gerçek gönderilerle değiştir
 - [ ] Kuruluş yılını ve Hakkımızda metnini yönetimle son kez gözden geçir
 
@@ -83,6 +83,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Sitede boş referanslar: üye kaydı PDF yerine paneldeki forma bağlantı; `#` ve köşeli parantezli bağlantılar (sosyal medya, e-posta, ekip, kaynak) gizlenir; menüde Gündem ve Kaynaklar kendi sayfalarına gider
 - [x] **Deploy hook** (K-39): yayına etki eden işlemler (işlem kaydından) site derlemesini ister, 60 sn pencerede birleşir; yerel tanıtım için `araclar/yerel_site.py`
 - [x] Panelde **Sorun bildir** (sol menünün altında; e-postayla Teknik sorumlulara, sorgusuz sayfa yolu, saatte 5)
 - [x] **Site panel içeriğini gösteriyor** (K-38): `DIYAK_API` tanımlıysa gündem, ekip ve kaynaklar derlemede API'den okunur; görseller ve PDF'ler `dist/medya/`'ya kopyalanır; API'ye ulaşılamazsa dosyalara dönülür (`DIYAK_API_ZORUNLU=1` ile durur). Gündem sayfasında kapak ve alt yazısı, bitiş saati, harita bağlantısı ve kayıt düğmesi

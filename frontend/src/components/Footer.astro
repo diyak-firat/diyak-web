@@ -1,4 +1,6 @@
 ---
+import { dolu } from '../lib/baglanti';
+const sosyal = site.sosyal.filter((s) => dolu(s.url));
 import { site } from '../config/site';
 import { ekip } from '../lib/ekip';
 
@@ -23,15 +25,17 @@ const yil = new Date().getFullYear();
           <a href={site.belgeler.tuzuk}>Tüzük</a>
           <a href="/gundem/rss.xml">Gündem RSS</a>
         </div>
-        <div class="footer-col">
-          <span class="head">Bizi takip edin</span>
-          {site.sosyal.map((s) => (
-            <a href={s.url}>{s.ad}</a>
-          ))}
-        </div>
+        {sosyal.length > 0 && (
+          <div class="footer-col">
+            <span class="head">Bizi takip edin</span>
+            {sosyal.map((s) => (
+              <a href={s.url}>{s.ad}</a>
+            ))}
+          </div>
+        )}
         <div class="footer-col">
           <span class="head">İletişim</span>
-          <a href={`mailto:${site.eposta}`}>{site.eposta}</a>
+          {dolu(site.eposta) && <a href={`mailto:${site.eposta}`}>{site.eposta}</a>}
           {ekip.danisman && (
             <span>
               Akademik Danışman:
