@@ -1,0 +1,12 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Onay bekleyen her şey ana ekranın en üstündeki <strong>Onay bekleyenler</strong> tablosundadır. Tek bir Yönetim Kurulu üyesinin onayı yeterlidir; kendi hazırladığınızı da onaylayabilirsiniz (işlem kaydında öyle görünür).</p>
+{% include "panel/yardim/_gorsel.html" with dosya="ana-onay-bekleyenler" alt="Ana ekrandaki Onay bekleyenler tablosu: tür, başlık, hazırlayan ve gönderilme zamanı" %}
+<ol class="yardim-adimlar">
+  <li>İçeriği açın ve sitede görünecek haliyle okuyun. Uygunsa <strong>Onayla ve yayımla</strong>; değilse neyin düzeltileceğini yazıp <strong>Düzeltme iste</strong>.
+    {% include "panel/yardim/_gorsel.html" with dosya="duyuru-onay" alt="Duyurunun altındaki Onay bölümü: Onayla ve yayımla düğmesi, düzeltme notu ve Düzeltme iste düğmesi" %}</li>
+  <li><strong>Formlarda</strong> beş maddelik kontrol listesinin hepsini işaretlemeden onay verilmez: gereksiz kişisel veri yok, özel nitelikli veri yok, aydınlatma metni doğru, saklama süresi makul, form sahipleri ve kayıt sonrası bağlantı doğru.
+    {% include "panel/yardim/_gorsel.html" with dosya="form-kontrol-listesi" alt="Formun onay bölümü: beş maddelik kontrol listesi ve onay düğmeleri" %}</li>
+  <li>Siz okurken hazırlayan içeriği geri çekip değiştirirse onay reddedilir ve güncel hal gösterilir; yeniden okuyun.</li>
+</ol>
+{% endblock %}

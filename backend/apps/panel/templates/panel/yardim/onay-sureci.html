@@ -1,0 +1,11 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Hazırladığınız her şey (duyuru, form, ekip değişikliği, kaynak) aynı yoldan geçer: taslak → onaya gönder → Yönetim Kurulu onaylar. Onaya gönderdiğinizde Yönetim Kurulu'na e-posta gider.</p>
+<ol class="yardim-adimlar">
+  <li><strong>Onay beklerken içerik düzenlenmez.</strong> Bir şeyi değiştirmek isterseniz içeriği açıp en üstteki <strong>Geri çek ve düzenle</strong>ye basın; taslağa döner, düzeltip yeniden gönderirsiniz.
+    {% include "panel/yardim/_gorsel.html" with dosya="duyuru-geri-cek" alt="Onay bekleyen duyurunun üstündeki bilgi kutusu ve Geri çek ve düzenle düğmesi" %}</li>
+  <li><strong>Düzeltme istenirse</strong> e-posta gelir; içeriği açınca notu en üstte görürsünüz. Ana ekrandaki <em>Taslaklarım</em>da da “Düzeltme istendi” yazar. Düzeltip yeniden <strong>Onaya gönder</strong>in.
+    {% include "panel/yardim/_gorsel.html" with dosya="duyuru-duzeltme-notu" alt="Taslağa dönmüş duyurunun üstünde Yönetim Kurulu'nun düzeltme notu" %}</li>
+  <li>Siz geri çekerken bir Yönetim Kurulu üyesi eski hali okuyorsa onaylayamaz; panel ona içeriğin değiştiğini söyler.</li>
+</ol>
+{% endblock %}

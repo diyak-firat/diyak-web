@@ -6,7 +6,7 @@
 <header class="sayfa-basi">
   <div>
     <p class="ust-baslik"><a href="{% url 'panel:formlar' %}">Formlar</a>{% if duyuru %} · <a href="{% url 'panel:duyuru' duyuru.pk %}">{{ duyuru.baslik }}</a>{% endif %}</p>
-    <h1>{{ form.baslik }}</h1>
+    <h1>{{ form.baslik }}</h1>{% include "panel/yardim/_baglanti.html" with konu="onaylama" %}
   </div>
   <div class="etiketler">{% if form %}{% if yanit_gorebilir and form.durum != 'taslak' and form.durum != 'onay_bekliyor' %}<a class="dugme dugme-ikincil" href="{% url 'panel:form_yanitlar' form.pk %}">Yanıtlar ({{ yanit_sayisi }})</a> {% endif %}{% include "panel/formlar/_durum.html" with f=form %}{% endif %}</div>
 </header>

@@ -1,0 +1,15 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Etkinlik bir duyurudur: ayrı bir “etkinlikler” ekranı yoktur. Kayıt alınacaksa duyuruya bir kayıt formu bağlanır; form açıkken sitede duyurunun altında <strong>Kayıt ol</strong> düğmesi çıkar.</p>
+<ol class="yardim-adimlar">
+  <li><strong>Duyurular → Yeni duyuru</strong>, etiketi <strong>Etkinlik</strong> seçin. Etkinlik bilgisi bölümü açılır: biçim (yüz yüze / çevrim içi), başlangıç, isterseniz bitiş, yer.
+    {% include "panel/yardim/_gorsel.html" with dosya="duyuru-etkinlik-bilgisi" alt="Duyuru formunda etkinlik bilgisi bölümü: biçim, başlangıç, bitiş, yer ve harita bağlantısı alanları" %}</li>
+  <li><strong>Harita bağlantısı</strong> (yüz yüze ise, isteğe bağlı): Google Haritalar'da yeri bulun, <em>Paylaş</em>a basıp bağlantıyı kopyalayın. Sitede yer adına tıklayan haritayı açar.</li>
+  <li><strong>Özet</strong> gündem listesinde görünür; onaya göndermek için gereklidir. <strong>Metin</strong> editörüyle yazın; <em>Görsel</em> ve <em>PDF</em> düğmeleri metne görsel (isteğe bağlı alt yazıyla) ve indirilebilir belge ekler.
+    {% include "panel/yardim/_gorsel.html" with dosya="duyuru-editor-cubugu" alt="Metin editörünün araç çubuğu: kalın, italik, başlık, listeler, alıntı, bağlantı, görsel, PDF" %}</li>
+  <li><strong>Kaydet</strong>, sonra duyurunun sayfasındaki <strong>Kayıt formu</strong> bölümünden <strong>Kayıt formu ekle</strong>. Form bu etkinliğe bağlı açılır; başlık ve kapanış hazır gelir. Formu hazırlamak için: <a href="{% url 'panel:yardim_anlatim' 'form-olusturma' %}">Form oluşturma</a>.
+    {% include "panel/yardim/_gorsel.html" with dosya="duyuru-kayit-formu" alt="Duyuru sayfasındaki Kayıt formu bölümü: bağlı form, durumu ve yanıt sayısı" %}</li>
+  <li>Duyuruyu ve formu <strong>Onaya gönder</strong>in. İkisi ayrı ayrı onaylanır; site düğmeyi form onaylanıp açılınca gösterir.</li>
+</ol>
+<p class="ikincil">Etkinlik sonrası memnuniyet anketi de aynı yoldan eklenir; form türünü <em>Anket</em> seçerseniz sitede düğme çıkmaz.</p>
+{% endblock %}

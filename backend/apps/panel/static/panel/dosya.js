@@ -4,10 +4,12 @@
  * Kutu görsel olarak gizlenir (klavyeyle ve ekran okuyucuyla erişilebilir kalır); yerine bir düğme ve
  * durum yazısı gelir: seçilen dosyanın adı, yoksa yüklü dosya varsa data-yuklu, yoksa "Dosya seçilmedi".
  * JavaScript kapalıyken tarayıcının kutusu olduğu gibi görünür.
+ * Sonradan eklenen kutular da (ör. form oluşturucunun soru kartları) dönüştürülür.
  */
 (() => {
-  document.querySelectorAll('input[type=file][data-dosya-secici]').forEach((girdi) => {
-    if (!girdi.id) return;
+  function gelistir(girdi) {
+    if (!girdi.id || girdi.dataset.dosyaHazir) return;
+    girdi.dataset.dosyaHazir = '1';
     const dugme = document.createElement('label');
     dugme.className = 'dugme dugme-ikincil dosya-dugmesi';
     dugme.htmlFor = girdi.id;
@@ -28,5 +30,17 @@
     girdi.classList.add('dosya-girdisi');
     girdi.addEventListener('change', guncelle);
     guncelle();
-  });
+  }
+
+  const SECICI = 'input[type=file][data-dosya-secici]';
+  document.querySelectorAll(SECICI).forEach(gelistir);
+  new MutationObserver((kayitlar) => {
+    for (const kayit of kayitlar) {
+      for (const dugum of kayit.addedNodes) {
+        if (!(dugum instanceof Element)) continue;
+        if (dugum.matches(SECICI)) gelistir(dugum);
+        dugum.querySelectorAll(SECICI).forEach(gelistir);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 })();

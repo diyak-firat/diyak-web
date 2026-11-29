@@ -1,0 +1,10 @@
+{% extends "panel/base.html" %}
+{% block baslik %}{{ anlatim.baslik }} · Yardım · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi"><div><p class="ust-baslik"><a href="{% url 'panel:yardim' %}">Yardım</a></p><h1>{{ anlatim.baslik }}</h1></div></header>
+{% if not rolune_uygun %}<p class="bilgi bolum-ici">Bu işler sizin rolünüzün dışında; yalnızca bilgi için.</p>{% endif %}
+<div class="yardim-metin">
+{% block anlatim %}{% endblock %}
+</div>
+<p class="ikincil yardim-son">Anlatımda olmayan bir sorunla karşılaşırsanız <a href="{% url 'panel:sorun_bildir' %}?sayfa={{ request.path|urlencode }}">Sorun bildir</a>.</p>
+{% endblock %}

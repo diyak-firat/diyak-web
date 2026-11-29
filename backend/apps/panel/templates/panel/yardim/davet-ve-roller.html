@@ -1,0 +1,12 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Panele yalnızca davetle girilir. Kişi davet etmek ve rol vermek Başkan ve Başkan Yardımcısı'nın işidir. Teknik sorumlu yalnızca ilk Başkan'ı ve başka teknik sorumluları davet edebilir.</p>
+{% include "panel/yardim/_gorsel.html" with dosya="kullanicilar" alt="Kullanıcılar ekranı: hesaplar, e-postaları, etkin rolleri ve Kişi davet et düğmesi" yazi="Görüntüdeki kişiler uydurmadır." %}
+<ol class="yardim-adimlar">
+  <li><strong>Kişi davet et</strong>: e-postayı (mümkünse üniversite e-postası), rolü, görev adını (ör. “Başkan Yardımcısı”, “İletişim Birimi”) ve rolün bitiş tarihini (genellikle dönem sonu) girin.
+    {% include "panel/yardim/_gorsel.html" with dosya="davet" alt="Davet formu: e-posta, rol, görev adı ve bitiş tarihi" %}</li>
+  <li>Kişiye 48 saat geçerli, tek kullanımlık bir bağlantı gider. Kişi şifresini belirler ve iki adımlı doğrulamayı kurmadan panele giremez.</li>
+  <li>Var olan kişiye rol eklemek veya rolünü kaldırmak için listede adına tıklayın. Bitiş tarihi geçen rol kendiliğinden düşer; yeni dönemde roller yeniden atanır.</li>
+  <li><strong>Kimse kendi rolünü değiştiremez:</strong> Başkan'ın rolünü Başkan Yardımcısı, Başkan Yardımcısı'nınkini Başkan değiştirir.</li>
+</ol>
+{% endblock %}

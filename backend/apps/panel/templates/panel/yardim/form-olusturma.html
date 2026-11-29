@@ -1,0 +1,23 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Etkinlik kaydı, başvuru, üyelik kaydı ve anket aynı form oluşturucuyla hazırlanır; farkı <strong>form türü</strong>dür. Etkinliğe bağlı formu etkinlik duyurusundan, diğerlerini <strong>Formlar → Yeni form</strong>dan açın. Form üç adımdır; sağdaki önizleme formun ziyaretçiye nasıl görüneceğini gösterir.</p>
+<h2>1. Form ve sorular</h2>
+<ol class="yardim-adimlar">
+  <li>Form Ad, Soyad, E-posta, Bölüm ve Sınıf sorularıyla hazır gelir; gerekmeyenleri <em>Sil</em>in. Az soru, az kişisel veri demektir.</li>
+  <li>Altta türü seçip <strong>Soru ekle</strong>. Seçenekli sorularda her satıra bir seçenek yazın; ölçek, tarih, onay kutusu türleri de var. Onay kutusuna PDF bağlayabilirsiniz (ör. katılım kuralları).
+    {% include "panel/yardim/_gorsel.html" with dosya="form-adim1" alt="Form oluşturucunun ilk adımı: başlık, açıklama, hazır sorular ve soru ekleme" %}</li>
+  <li>Formun sonundaki “Aydınlatma metnini okudum” kutusu her zaman vardır, kaldırılamaz.</li>
+</ol>
+<h2>2. Ayarlar ve onay</h2>
+<ol class="yardim-adimlar">
+  <li><strong>Form türü:</strong> <em>Kayıt</em> (kontenjan dolunca yedek liste), <em>Başvuru</em> (herkes başvurur, sonra seçersiniz), <em>Anket</em> (kontenjan yok, sitede düğme çıkmaz).</li>
+  <li><strong>Açılış ve kapanış</strong> isteğe bağlıdır. Kapanışsız form (ör. üyelik kaydı) siz kapatana kadar açık kalır.</li>
+  <li><strong>Aynı kişiden birden çok yanıt</strong> açık gelir; bir kez doldurulacak formlarda kapatın. <strong>Kayıt sonrası mesaj ve bağlantı</strong> gönderimden sonra görünür (ör. WhatsApp grubu); kişiye e-posta gitmez.
+    {% include "panel/yardim/_gorsel.html" with dosya="form-adim2" alt="Form oluşturucunun ikinci adımı: tarih, form türü, kontenjan, kayıt sonrası, kişisel veri ve form sahipleri" %}</li>
+  <li><strong>Form sahipleri</strong> yanıtları görür ve formu erken kapatabilir. Sonra <strong>Onaya gönder</strong> (ya da <em>Taslak olarak kaydet</em>).</li>
+</ol>
+<h2>3. Paylaşım</h2>
+<p>Bağlantı ve karekod form kaydedilince görünür ve değişmez; afişi onaydan önce hazırlayabilirsiniz. Bağlantı form açılınca çalışır.</p>
+{% include "panel/yardim/_gorsel.html" with dosya="form-paylas" alt="Paylaş kutusu: formun bağlantısı, kopyalama düğmesi ve karekod indirme düğmeleri" %}
+<p class="ikincil">Açık formu yalnızca Yönetim Kurulu değiştirebilir; yanıt geldikten sonra var olan sorular silinemez.</p>
+{% endblock %}

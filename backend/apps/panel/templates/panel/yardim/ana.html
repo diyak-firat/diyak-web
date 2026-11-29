@@ -1,0 +1,35 @@
+{% extends "panel/base.html" %}
+{% block baslik %}Yardım · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi"><div><p class="ust-baslik">Yardım</p><h1>Panel nasıl çalışır?</h1></div></header>
+
+<section class="bolum yardim-kisa" aria-labelledby="kisaca">
+  <h2 id="kisaca">Kısaca</h2>
+  <ul>
+    <li><strong>Sitede yalnızca onaylanan görünür.</strong> Duyuru, form, ekip sayfası ve kaynaklar Yönetim Kurulu onaylayınca yayına çıkar. Onay yalnızca panelde verilir; e-postadaki bağlantı yalnızca paneli açar.</li>
+    <li><strong>Roller:</strong> Editör hazırlar ve onaya gönderir, Yönetim Kurulu onaylar, Danışman her şeyi görür ama değiştirmez, Teknik sorumlu hesapların bakımını yapar. {% if rollerim %}Sizin rolünüz: {% for r in rollerim %}{{ r.get_rol_display }}{% if r.gorev_adi %} ({{ r.gorev_adi }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}</li>
+    <li><strong>Onay bekleyen içerik düzenlenmez.</strong> Değiştirmek için en üstteki <em>Geri çek ve düzenle</em>; içerik taslağa döner.</li>
+    <li><strong>Form yanıtları kişisel veridir.</strong> Ekran görüntüsü almayın, CSV dosyasını işiniz bitince silin, kimseyle paylaşmayın.</li>
+    <li><strong>Telefonunuz kaybolduysa veya değiştiyse</strong> giriş kodu üretemezsiniz: teknik sorumluya yazın, iki adımlı doğrulamanızı sıfırlar ve yeniden kurarsınız.</li>
+    <li><strong>Kaydetmeden çıkmayın:</strong> değişiklik varken başka sayfaya geçerseniz panel uyarır.</li>
+  </ul>
+</section>
+
+<section class="bolum" aria-labelledby="anlatimlar">
+  <h2 id="anlatimlar">Adım adım</h2>
+  {% if anlatimlar %}
+  <ul class="yardim-kartlar">
+    {% for a in anlatimlar %}
+    <li><a href="{% url 'panel:yardim_anlatim' a.adres %}"><strong>{{ a.baslik }}</strong><span>{{ a.ozet }}</span></a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="bos-durum">Rolünüze özel bir anlatım yok.{% if teknik %} Teknik sorumlunun işleri (2FA sıfırlama, kilit açma) Kullanıcılar ekranındadır; ayrıntı repodaki docs/PANEL-KULLANIM.md dosyasında.{% endif %}</p>
+  {% endif %}
+</section>
+
+<section class="bolum" aria-labelledby="sorun">
+  <h2 id="sorun">Bir şey çalışmıyor mu?</h2>
+  <p>Sol menünün altındaki <a href="{% url 'panel:sorun_bildir' %}?sayfa={{ request.path|urlencode }}">Sorun bildir</a> ile teknik sorumluya yazın.</p>
+</section>
+{% endblock %}

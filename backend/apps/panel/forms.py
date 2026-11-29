@@ -437,7 +437,11 @@ class FormOnayFormu(forms.Form):
 
 class FormEkiFormu(forms.Form):
     ad = forms.CharField(label="Görünen ad", max_length=150, help_text="ör. “Katılım koşulları”")
-    dosya = forms.FileField(label="PDF", help_text="Yalnızca PDF, en fazla 10 MB.")
+    dosya = forms.FileField(
+        label="PDF",
+        help_text="Yalnızca PDF, en fazla 10 MB.",
+        widget=forms.FileInput(attrs={"accept": "application/pdf,.pdf", "data-dosya-secici": "", "data-dugme": "PDF seç", "data-yuklu": "PDF seçilmedi"}),
+    )
 
 
 BAGLANTI_ADI_ONERILERI = ["PDF", "Kod", "GitHub", "Hugging Face", "Kaggle", "Belgeler", "Proje sayfası", "arXiv"]

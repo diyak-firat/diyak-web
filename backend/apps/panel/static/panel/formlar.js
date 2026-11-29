@@ -196,6 +196,12 @@
   function gorselAlani(alan) {
     const durum = oge('p', { class: 'form-hata', role: 'alert', hidden: true });
     const dosya = oge('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+    // dosya.js: tarayıcının "Dosya seçilmedi" kutusu yerine düğme ve durum yazısı
+    Object.assign(dosya.dataset, {
+      dosyaSecici: '',
+      dugme: alan.gorsel ? 'Başka görsel seç' : 'Görsel seç',
+      yuklu: alan.gorsel ? 'Görsel eklendi' : 'Görsel seçilmedi',
+    });
     const kutu = oge('div', { class: 'form-alan' });
     const etiket = oge('label', { metin: 'Görsel (isteğe bağlı)' });
     dosya.id = `g-${Math.random().toString(36).slice(2, 9)}`;
@@ -293,6 +299,8 @@
       }), 'Formda “soru (belge, PDF)” şeklinde görünür.'));
     }
     const dosya = oge('input', { type: 'file', accept: 'application/pdf,.pdf' });
+    dosya.id = `b-${Math.random().toString(36).slice(2, 9)}`;
+    Object.assign(dosya.dataset, { dosyaSecici: '', dugme: 'PDF seç', yuklu: 'PDF seçilmedi' });
     const hata = oge('p', { class: 'form-hata', role: 'alert', hidden: true });
     dosya.addEventListener('change', async () => {
       if (!dosya.files.length) return;
@@ -327,6 +335,7 @@
         await belgeYukle(dosyaGirdisi.files[0], adGirdisi.value.trim() || dosyaGirdisi.files[0].name.replace(/\.pdf$/i, ''));
         adGirdisi.value = '';
         dosyaGirdisi.value = '';
+        dosyaGirdisi.dispatchEvent(new Event('change')); // dosya.js durum yazısı sıfırlansın
         ciz();
       } catch (h) {
         hata.textContent = h.message;
