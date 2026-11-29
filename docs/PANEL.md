@@ -42,6 +42,7 @@ Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt fo
 - Saklama süresi dolan yanıtların otomatik silinmesi
 - Etkinlikten sonra katılımın işaretlenmesi (katıldı / katılmadı) ve sonraki formların yanıtlarında, aynı kişinin daha önce kayıt olup katılmadığının gösterilmesi (K-29)
 - **Ekip sayfasının yönetimi:** dönem, danışman, yönetim, birimler, kişiler, fotoğraflar
+- **Kaynakların yönetimi** (`/kaynaklar` sayfası): yayınlar, veri kümeleri ve araçlar; bağlantılar, isteğe bağlı PDF ve BibTeX; sitedeki sıra (K-36)
 - Davetle hesap açma, dönemlik rol atama, 2FA
 - İşlem kaydı (kim neyi ne zaman yaptı)
 
@@ -110,6 +111,10 @@ Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt fo
 | Tek bir yanıtı sil (kişi talebiyle) | | ✓ | | |
 | Ekip sayfası taslağı düzenle | ✓ | ✓ | | |
 | Ekip sayfası değişikliğini yayımla | | ✓ | | |
+| Kaynak taslağı oluştur / düzenle / onaya gönder | ✓ | ✓ | | |
+| Kaynağı yayımla / yayındakini düzenle / yayından kaldır | | ✓ | | |
+| Kaynakların sitedeki sırasını değiştir | sıralama isteği | ✓ (doğrudan veya isteği onaylayarak) | | |
+| Kaynak silme | hiç yayımlanmamış kendi taslağı; diğerleri için istek | aynı; isteği onaylama Başkan, Başkan Yrd. | | |
 | Kullanıcı davet et, rol ata/kaldır | | Başkan, Başkan Yrd. | | yalnızca ilk Başkan ve Teknik rolü |
 | İşlem kaydını görüntüle | | ✓ | ✓ | ✓ |
 | 2FA sıfırla, hesap kilidini aç | | | | ✓ |
@@ -131,6 +136,7 @@ Tüm ekranlar Türkçe.
 | **Onay ekranı** | Onaya gönderilen duyuru, form veya ekip değişikliğinin tam görünümü; formlar için kontrol listesi; Onayla / Düzeltme iste (not ile) | Yönetim Kurulu |
 | **Yanıtlar** | Formun yanıt tablosu, arama, CSV indir, tek yanıt silme, katılım işaretleme (katıldı / katılmadı). Daha önce kayıt olup katılmayan kişilerin yanında bilgi notu. Üstte: "Bu yanıtlar GG.AA.YYYY tarihinde otomatik silinecek" | Form sahibi, Yönetim Kurulu, Danışman |
 | **Ekip** | Dönem; danışman; yönetim; birimler ve kişiler. Kişi: ad, görev, e-posta, fotoğraf, isteğe bağlı bağlantılar, **"yayın için yazılı onay alındı"** kutusu. Sıralama sürükleyerek. Değişiklikler onaya gönderilir | Editör, Yönetim Kurulu |
+| **Kaynaklar** | Türe göre gruplu liste (Yayınlar, Veri kümeleri, Araçlar): başlık, durum, son değişiklik; durum süzgeci. **Sırayı düzenle** (tür başına, yalnızca yayındakiler). Kaynak düzenle: tür, başlık, bilgi satırı, bağlantılar, PDF, BibTeX ve sitedeki satırın **canlı önizlemesi** | Editör, Yönetim Kurulu, Danışman (görür) |
 | **Kullanıcılar** | Davet et, rol ata (bitiş tarihiyle), rolü kaldır, hesabı kapat; rolü yakında bitecekler listesi | Başkan, Başkan Yrd., Teknik (kısıtlı) |
 | **İşlem kaydı** | Tarih, kişi, işlem, nesne. Filtrelenebilir | Yönetim Kurulu, Danışman, Teknik |
 | **Hesabım** | Şifre değiştir, 2FA cihazları, son girişler | Herkes |
@@ -144,7 +150,7 @@ Tüm ekranlar Türkçe.
 
 ## 6. Veri modeli
 
-Django uygulamaları: `accounts`, `duyurular`, `etkinlikler`, `formlar`, `ekip`, `denetim`. Ekranlar `panel` uygulamasında.
+Django uygulamaları: `accounts`, `duyurular`, `etkinlikler`, `formlar`, `ekip`, `kaynaklar`, `denetim`. Ekranlar `panel` uygulamasında.
 
 ```
 accounts.Kullanici            Django'nun AbstractUser'ı
@@ -237,6 +243,26 @@ ekip.Kisi
 
 ekip.Degisiklik               Ekip sayfası değişiklikleri onaydan geçer
   durum (taslak | onay_bekliyor | yayinda), olusturan, onaylayan, ozet
+
+kaynaklar.Kaynak              /kaynaklar sayfasındaki bir satır (K-36)
+  tur               yayin | veri_kumesi | arac
+  baslik            düz metin ≤ 200
+  slug              benzersiz, otomatik; API'de "id"
+  bilgi             "bilgi satırı", düz metin ≤ 300 (sitede başlığın altındaki gri satır)
+                    ör. Yayın: "Yazarlar · Konferans veya dergi, yıl"; diğerleri: "Açıklama · Boyut · Lisans"
+  baglantilar       JSON [{ad, url}], en çok 6; url yalnızca https
+  pdf, pdf_adi      isteğe bağlı PDF (editör yükler; formlardaki PDF kurallarıyla), bağlantıların başında görünür
+  bibtex            isteğe bağlı düz metin ≤ 5000; "@" ile başlar, süslü parantezleri dengeli
+  sira              tür içinde sitedeki sıra; yayımlanınca türün sonuna eklenir
+  durum             taslak | onay_bekliyor | yayinda | kaldirildi
+  yayin_tarihi, olusturan, onaylayan, onay_notu, olusturma, guncelleme
+
+kaynaklar.SiraIstegi          Editörün sıralama isteği; Yönetim Kurulu onaylar veya reddeder
+  tur, eski (yayındaki kaynak kimlikleri, istek anındaki sırayla), yeni (önerilen sıra)
+  isteyen, durum (bekliyor | onaylandi | reddedildi | gecersiz), karar_veren, karar_notu, olusturma, karar_tarihi
+  Bir tür için aynı anda tek bekleyen istek olur
+
+kaynaklar.SilmeIstegi         duyurular.SilmeIstegi'nin aynısı, kaynak için (K-32 kuralları)
 
 denetim.IslemKaydi
   kullanici, eylem, nesne_turu, nesne_id, zaman, ayrinti (JSON, kişisel veri içermez)
@@ -376,6 +402,14 @@ Editör: form taslağı ──▶ onaya gönder ──▶ Yönetim Kurulu: kontr
 
 Editör kişileri ekler, düzenler veya sıralar ve değişikliği onaya gönderir. Yönetim Kurulu onaylayınca site yeniden derlenir. "Yayın için yazılı onay alındı" kutusu işaretli olmayan kişi sitede görünmez. Yeni dönem başlarken önceki dönem kopyalanıp düzenlenebilir.
 
+### Kaynaklar (K-36)
+
+- Kaynak duyuruyla aynı onay akışından geçer: taslak → onaya gönder → Yönetim Kurulu onaylar (yayımlar). Yayındaki kaynağı yalnızca Yönetim Kurulu düzenler; düzenleme işlem kaydına düşer. Yayından kaldırılan kaynak düzenlenince taslağa döner.
+- **Sıra** yalnızca yayındaki kaynaklar için anlamlıdır; yeni yayımlanan kaynak türünün sonuna eklenir. Yönetim Kurulu "Sırayı düzenle" ekranında sırayı doğrudan kaydeder. Editör aynı ekranda **sıralama isteği** gönderir; Yönetim Kurulu'na e-posta gider (yalnızca tür ve bağlantı). İstek ekranında eski ve yeni sıra yan yana görünür; Yönetim Kurulu onaylar veya not yazarak reddeder. İstek beklerken o türün yayındaki listesi veya sırası değişirse istek **geçersiz** olur ve onaylanamaz; yeniden hazırlanır.
+- **Silme** duyurulardaki kurallarla (K-32): hiç yayımlanmamış kendi taslağını hazırlayan (Yönetim Kurulu her taslağı) doğrudan siler; diğerleri için silme isteği gönderilir, Başkan veya Başkan Yardımcısı karar verir.
+- PDF formlardaki PDF ekleriyle aynı kurallardan geçer ve yalnızca indirme olarak sunulur; yalnızca yayındaki kaynağın PDF'i herkese açıktır.
+- Sitede gösterim: `/api/kaynaklar/` yalnızca yayındaki kaynakları, sitenin şemasıyla (`id`, `sira`, `tur`, `baslik`, `alt`, `baglantilar`, `bibtex`) döndürür.
+
 ### Katılım (K-29)
 
 Etkinlikten sonra form sahibi veya Yönetim Kurulu, yanıt tablosunda her kayıt için **katıldı** veya **katılmadı** işaretler. Kontenjanlı sonraki etkinliklerde öncelik belirlemek için, yeni bir formun yanıt tablosunda, **tekil alanı** (ör. e-posta, öğrenci numarası) daha önceki bir formda "katılmadı" işaretli bir yanıtla eşleşen kişilerin yanında "Daha önce N etkinliğe kayıt olup katılmadı" notu görünür.
@@ -458,7 +492,7 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 - **Ortak stil:** `frontend/src/styles/tokens.css` tek kaynaktır. Backend derlenirken bu dosya backend'in statik dosyalarına kopyalanır. Panel için ek stiller `backend/panel/static/panel/panel.css` içinde, yalnızca bu değişkenleri kullanır.
 - **Metin editörü:** Henüz seçilmedi (STATUS.md, Bekleyen kararlar). Seçilen editörün araç çubuğu §9'daki izin listesiyle sınırlı tutulur: kalın, italik, başlık (h2/h3), liste, alıntı, bağlantı. Seçim DECISIONS.md'ye yazılır.
 - **Önizleme:** Duyurunun panel içindeki önizlemesi, sitedeki gönderi sayfasının HTML yapısını ve sınıflarını kullanan bir şablonla gösterilir. Site tasarımı değiştikçe bu şablon da güncellenir.
-- **Site ile bağlantı:** Astro, derleme sırasında `/api/duyurular/`, `/api/etkinlikler/` ve `/api/ekip/` uç noktalarından yayımlanmış içeriği çeker. Bu uç noktalar yalnızca yayımlanmış içeriği döndürür; ekip uç noktası yalnızca yayın onayı olan kişileri ve sitede görünmesi gereken alanları içerir. Gündem gönderisindeki "Kayıt ol" düğmesi `/kayit/<slug>/` sayfasına gider.
+- **Site ile bağlantı:** Astro, derleme sırasında `/api/duyurular/`, `/api/etkinlikler/`, `/api/ekip/` ve `/api/kaynaklar/` uç noktalarından yayımlanmış içeriği çeker. Bu uç noktalar yalnızca yayımlanmış içeriği döndürür; ekip uç noktası yalnızca yayın onayı olan kişileri ve sitede görünmesi gereken alanları içerir. Gündem gönderisindeki "Kayıt ol" düğmesi `/kayit/<slug>/` sayfasına gider.
 - **Faz 1'den geçiş:** `frontend/src/content/gundem/` altındaki Markdown gönderileri ve `frontend/src/data/ekip.json` bir yönetim komutuyla (`manage.py faz1_aktar`) Django'ya aktarılır. Geçişten sonra Astro'daki gündem ve ekip verisi API'den beslenir.
 
 ## 12. Uygulama sırası
@@ -484,6 +518,10 @@ Her aşama ayrı PR'lar halinde, kabul ölçütleri sağlanınca tamamlanır. He
 **A5: Yanıtlar ve saklama**
 - Yanıt tablosu, arama, CSV indirme (formül enjeksiyonu korumalı), tek yanıt silme, katılım işaretleme ve önceki katılmama notu, gece görevleri.
 - *Kabul:* Form sahibi başka formun yanıtlarını göremiyor (test). Görüntüleme ve indirme işlem kaydına düşüyor. `=HYPERLINK(...)` içeren yanıt CSV'de etkisizleşiyor. Silinme tarihi geçen yanıtlar gece görevinde siliniyor. Katılmama notu yalnızca tekil değeri eşleşen yanıtlarda ve yalnızca yanıtları görmeye yetkili kişilere görünüyor; CSV'ye ve API'ye çıkmıyor.
+
+**Kaynaklar (A5'ten sonra eklendi, K-36)**
+- `kaynaklar` modelleri, Kaynaklar ekranı, onay akışı, sıralama ve silme istekleri, PDF, `/api/kaynaklar/`.
+- *Kabul:* Editör yayımlayamıyor ve sırayı doğrudan değiştiremiyor. API taslakları ve yayında olmayan kaynağın PDF'ini vermiyor. `javascript:` veya `http:` bağlantısı kaydedilemiyor. Beklerken liste değişen sıralama isteği onaylanamıyor.
 
 **A6: Cilalama**
 - Ana ekran özetleri, boş durumlar, telefon görünümü, erişilebilirlik kontrolü, kullanım rehberinin (`docs/PANEL-KULLANIM.md`, A1'den beri her aşamada güncellenir) panel içinde Yardım sayfası olarak gösterilmesi.

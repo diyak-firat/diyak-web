@@ -743,6 +743,103 @@ fieldset.etkinlik-alanlari legend {
   font-size: 24px;
 }
 
+/* Önizleme: sitedeki kaynak satırı (frontend/src/components/kaynaklar/KaynakSatiri.astro) */
+.onizleme-kaynak {
+  max-width: 760px;
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.onizleme-kaynak .kaynak-tur {
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.onizleme-kaynak .kaynak-baslik {
+  margin-bottom: 6px;
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.onizleme-kaynak .kaynak-bilgi {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.onizleme-kaynak .kaynak-baglantilar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--navy);
+}
+.onizleme-kaynak .kaynak-baglantilar span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.onizleme-kaynak details {
+  margin-top: 4px;
+}
+.onizleme-kaynak summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.onizleme-kaynak pre,
+.kod-alani {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.onizleme-kaynak pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--tint);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+.kaynak-tablosu {
+  table-layout: fixed;
+}
+.kaynak-tablosu .sutun-sira {
+  width: 64px;
+}
+.kaynak-tablosu .sutun-durum {
+  width: 170px;
+}
+.kaynak-tablosu .sutun-kisi {
+  width: 200px;
+}
+.kaynak-tablosu .sutun-tarih {
+  width: 170px;
+}
+.kaynak-grubu {
+  max-width: 720px;
+}
+.kaynak-grubu [data-baglanti-ekle] {
+  margin-bottom: 16px;
+}
+.baglanti-satiri {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0 12px;
+}
+.sira-listesi .sira-girdi {
+  width: 5em;
+}
+
 /* ---------- Ekip ---------- */
 
 .grup-basi {

@@ -418,3 +418,100 @@ class FormOnayFormu(forms.Form):
 class FormEkiFormu(forms.Form):
     ad = forms.CharField(label="Görünen ad", max_length=150, help_text="ör. “Katılım koşulları”")
     dosya = forms.FileField(label="PDF", help_text="Yalnızca PDF, en fazla 10 MB.")
+
+
+BAGLANTI_ADI_ONERILERI = ["PDF", "Kod", "GitHub", "Hugging Face", "Kaggle", "Belgeler", "Proje sayfası", "arXiv"]
+
+
+class KaynakFormu(forms.Form):
+    """Kaynak düzenleme (K-36). Bağlantılar sabit 6 satırdır; JavaScript gerekmez, boş satırlar atlanır."""
+
+    tur = forms.ChoiceField(label="Tür")
+    baslik = forms.CharField(label="Başlık", max_length=200)
+    bilgi = forms.CharField(
+        label="Bilgi satırı",
+        max_length=300,
+        help_text="Sitede başlığın altındaki gri satır. Bölümleri “ · ” ile ayırın.",
+    )
+    bibtex = forms.CharField(
+        label="BibTeX",
+        required=False,
+        max_length=5000,
+        widget=forms.Textarea(attrs={"rows": 7, "spellcheck": "false", "class": "kod-alani"}),
+        help_text="İsteğe bağlı. Kaydı olduğu gibi yapıştırın; sitede açılır kutuda ve kopyalama düğmesiyle görünür.",
+    )
+    pdf = forms.FileField(label="PDF", required=False, help_text="İsteğe bağlı. Yalnızca PDF, en fazla 10 MB. Sitede indirme bağlantısı olur.")
+    pdf_adi = forms.CharField(label="PDF bağlantısının adı", max_length=40, required=False, initial="PDF")
+    pdf_kaldir = forms.BooleanField(label="Yüklü PDF'i kaldır", required=False)
+
+    ORNEKLER = {
+        "yayin": "Yazarlar · Konferans veya dergi, yıl",
+        "veri_kumesi": "Kısa açıklama · Boyut · Lisans",
+        "arac": "Kısa açıklama · Lisans",
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.kaynaklar.dogrula import EN_FAZLA_BAGLANTI
+        from apps.kaynaklar.models import Tur
+
+        self.fields["tur"].choices = Tur.choices
+        self.fields["bilgi"].widget.attrs["placeholder"] = self.ORNEKLER["yayin"]
+        self.satir_sayisi = EN_FAZLA_BAGLANTI
+        for i in range(EN_FAZLA_BAGLANTI):
+            self.fields[f"bag_ad_{i}"] = forms.CharField(
+                label=f"{i + 1}. bağlantının adı", max_length=40, required=False,
+                widget=forms.TextInput(attrs={"list": "baglanti-adlari", "placeholder": "ör. GitHub"}),
+            )
+            self.fields[f"bag_url_{i}"] = forms.CharField(
+                label=f"{i + 1}. bağlantının adresi", max_length=500, required=False,
+                widget=forms.URLInput(attrs={"placeholder": "https://…", "inputmode": "url"}),
+            )
+
+    @property
+    def dolu_satir_sayisi(self) -> int:
+        """Dolu son satırın sırası; ondan sonraki ilk boş satır da açık gösterilir."""
+        dolu = [i for i in range(self.satir_sayisi) if self[f"bag_ad_{i}"].value() or self[f"bag_url_{i}"].value()]
+        return dolu[-1] + 1 if dolu else 0
+
+    def baglanti_satirlari(self):
+        return [(self[f"bag_ad_{i}"], self[f"bag_url_{i}"]) for i in range(self.satir_sayisi)]
+
+    def clean(self):
+        from apps.kaynaklar.dogrula import baglantilari_dogrula, bibtex_dogrula
+
+        temiz = super().clean()
+        baglantilar = []
+        for i in range(self.satir_sayisi):
+            ad, url = (temiz.get(f"bag_ad_{i}") or "").strip(), (temiz.get(f"bag_url_{i}") or "").strip()
+            if not ad and not url:
+                continue
+            if not ad or not url:
+                self.add_error(f"bag_ad_{i}" if not ad else f"bag_url_{i}", "Bağlantının hem adını hem adresini yazın.")
+                continue
+            try:
+                baglantilar += baglantilari_dogrula([{"ad": ad, "url": url}])
+            except forms.ValidationError as hata:
+                self.add_error(f"bag_url_{i}", hata)
+        temiz["baglantilar"] = baglantilar
+        try:
+            temiz["bibtex"] = bibtex_dogrula(temiz.get("bibtex", ""))
+        except forms.ValidationError as hata:
+            self.add_error("bibtex", hata)
+        return temiz
+
+    def kaynak_verisi(self) -> dict:
+        t = self.cleaned_data
+        return {
+            "tur": t["tur"], "baslik": t["baslik"], "bilgi": t["bilgi"], "baglantilar": t["baglantilar"],
+            "bibtex": t["bibtex"], "pdf_adi": t.get("pdf_adi") or "PDF",
+        }
+
+
+class SiraIstegiReddiFormu(forms.Form):
+    not_ = forms.CharField(
+        label="Neden reddediyorsunuz?",
+        max_length=2000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Not isteği gönderen kişiye panelde gösterilir.",
+    )

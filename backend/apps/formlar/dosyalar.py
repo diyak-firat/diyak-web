@@ -68,10 +68,15 @@ def pdf_dogrula(dosya) -> ContentFile:
 
 def ek_yaniti(ek):
     """PDF eki her zaman indirme olarak, görünen adıyla verilir; tarayıcıda açılmaz (K-30)."""
+    return pdf_yaniti(ek.dosya, ek.ad, "ek")
+
+
+def pdf_yaniti(dosya, ad: str, varsayilan: str = "belge"):
+    """PDF'i indirme olarak verir (form ekleri, kaynak PDF'leri)."""
     from django.http import FileResponse
 
-    ad = " ".join(ek.ad.replace("/", " ").replace("\\", " ").split())[:150] or "ek"
-    yanit = FileResponse(ek.dosya.open("rb"), as_attachment=True, filename=f"{ad}.pdf", content_type="application/pdf")
+    ad = " ".join(ad.replace("/", " ").replace("\\", " ").split())[:150] or varsayilan
+    yanit = FileResponse(dosya.open("rb"), as_attachment=True, filename=f"{ad}.pdf", content_type="application/pdf")
     yanit["X-Content-Type-Options"] = "nosniff"
     yanit["Content-Security-Policy"] = "default-src 'none'; sandbox"
     return yanit

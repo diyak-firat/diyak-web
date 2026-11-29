@@ -1,6 +1,6 @@
 {% autoescape off %}Merhaba,
 
-“{{ baslik }}” başlıklı duyuru için silme isteği gönderildi. Silme, Başkan veya Başkan Yardımcısı onaylayınca yapılır.
+“{{ baslik }}” başlıklı {{ tur|default:"duyuru" }} için silme isteği gönderildi. Silme, Başkan veya Başkan Yardımcısı onaylayınca yapılır.
 
 İsteği ve gerekçesini panelde görmek için:
 {{ baglanti }}

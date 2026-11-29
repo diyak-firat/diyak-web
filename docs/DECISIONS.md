@@ -272,3 +272,18 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - KVKK'ya göre hizmetin ön şartı yapılan açık rıza geçersiz sayılır.
 - Açık rıza tek bir somut izindir (ör. fotoğraf paylaşımı); ayrı bir belge gerektirmez.
 **Bedeli:** Serbest düğme yazısı yok: üyelik kaydı gibi formlar da "Kayıt ol" ile biter.
+
+### K-36 · Kaynaklar panelden yönetilir; sıralama ve silme istekleri
+**Tarih:** 2026-11-29
+**Karar:**
+- `/kaynaklar` sayfasındaki yayınlar, veri kümeleri ve araçlar `kaynaklar` uygulamasından yönetilir ve duyurularla aynı onay akışından geçer.
+- Bir kaynak satırı: tür, başlık, tek satırlık "bilgi satırı" (yazarlar, yayın yeri, yıl ya da açıklama, boyut, lisans), en çok 6 bağlantı (yalnızca https), isteğe bağlı bir PDF ve BibTeX. Hiçbir alanda HTML yoktur.
+- Bilgi satırı yapılandırılmış alanlara bölünmedi. Yazar ve yıl bilgisi BibTeX'te zaten var.
+- Sıra yalnızca yayındaki kaynaklar içindir. Yönetim Kurulu sırayı doğrudan değiştirir, editör sıralama isteği gönderir. Beklerken liste değişen istek geçersiz olur.
+- Silme duyurulardaki K-32 kurallarıyla yapılır (silme isteği, Başkan veya Başkan Yardımcısı kararı).
+- `/api/kaynaklar/` sitenin `kaynaklar.json` şemasıyla aynı alanları döndürür. Dosyadaki üç kayıt yer tutucu olduğu için panele aktarılmaz.
+- PDF formlardaki kurallarla doğrulanır ve yalnızca indirme olarak sunulur. Yalnızca yayındaki kaynağın PDF'i herkese açıktır.
+**Gerekçe:** Kullanıcı kararı (2026-11-29). Kaynaklar sitenin panelden değiştirilemeyen tek sık güncellenen bölümüydü. Editörün sıra ve silme konusunda da istek gönderebilmesi istendi.
+**Bedeli:**
+- Sitedeki sıra da onaydan geçtiği için küçük bir sıra değişikliği Yönetim Kurulu'nu bekler.
+- Kaynaklar sitede ancak Astro API'den beslenince görünür (STATUS, "Site panel içeriğini göstersin").

@@ -13,8 +13,8 @@ from .temizle import html_temizle
 _TURKCE = str.maketrans({"ç": "c", "Ç": "c", "ğ": "g", "Ğ": "g", "ı": "i", "İ": "i", "ö": "o", "Ö": "o", "ş": "s", "Ş": "s", "ü": "u", "Ü": "u", "â": "a", "î": "i", "û": "u"})
 
 
-def turkce_slug(metin: str) -> str:
-    return slugify(metin.translate(_TURKCE))[:80].strip("-") or "duyuru"
+def turkce_slug(metin: str, varsayilan: str = "duyuru") -> str:
+    return slugify(metin.translate(_TURKCE))[:80].strip("-") or varsayilan
 
 
 class Etiket(models.TextChoices):

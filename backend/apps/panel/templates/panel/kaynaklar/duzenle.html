@@ -1,0 +1,81 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block baslik %}{% if kaynak %}{{ kaynak.baslik }}{% else %}Yeni kaynak{% endif %} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:kaynaklar' %}">Kaynaklar</a></p>
+    <h1>{% if kaynak %}Kaynağı düzenle{% else %}Yeni kaynak{% endif %}</h1>
+  </div>
+  {% if kaynak %}<div class="etiketler">{% include "panel/duyurular/_durum.html" with d=kaynak %}</div>{% endif %}
+</header>
+
+{% if kaynak.durum == 'taslak' and kaynak.onay_notu %}
+<div class="bilgi bolum-ici"><p><strong>Yönetim Kurulu düzeltme istedi:</strong></p><p class="ust-bosluk">{{ kaynak.onay_notu|linebreaksbr }}</p></div>
+{% endif %}
+{% if kaynak.durum == 'yayinda' %}
+<p class="bilgi bolum-ici">Bu kaynak yayında. Kaydettiğiniz değişiklik onay beklemeden sitede görünür ve işlem kaydına yazılır.</p>
+{% endif %}
+
+<div class="duzen-iki">
+  <form method="post" enctype="multipart/form-data" novalidate data-kaynak-formu data-kaydedilmemis-uyari>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-hata" role="alert">{% for h in form.non_field_errors %}<p>{{ h }}</p>{% endfor %}</div>{% endif %}
+    {% with a=form.tur %}{% include "panel/_alan.html" %}{% endwith %}
+    {% with a=form.baslik %}{% include "panel/_alan.html" %}{% endwith %}
+    {% with a=form.bilgi %}{% include "panel/_alan.html" %}{% endwith %}
+
+    <fieldset class="alan-grubu kaynak-grubu">
+      <legend>Bağlantılar <span class="ikincil">(isteğe bağlı, en fazla {{ form.satir_sayisi }}; yalnızca https://)</span></legend>
+      {% for ad, url in form.baglanti_satirlari %}
+      <div class="baglanti-satiri" data-baglanti-satiri{% if forloop.counter0 > form.dolu_satir_sayisi %} data-ek-satir{% endif %}>
+        {% with a=ad %}{% include "panel/_alan.html" %}{% endwith %}
+        {% with a=url %}{% include "panel/_alan.html" %}{% endwith %}
+      </div>
+      {% endfor %}
+      <button type="button" class="dugme-ikincil" data-baglanti-ekle hidden>Bağlantı ekle</button>
+      <datalist id="baglanti-adlari">{% for o in oneriler %}<option value="{{ o }}">{% endfor %}</datalist>
+    </fieldset>
+
+    <fieldset class="alan-grubu kaynak-grubu">
+      <legend>PDF <span class="ikincil">(isteğe bağlı)</span></legend>
+      {% if kaynak.pdf %}<p class="bolum-ici">Yüklü PDF: <a href="{% url 'panel:kaynak_pdf' kaynak.pk %}" data-onizleme-pdf-var>indir</a>. Yeni bir dosya seçerseniz yerine geçer.</p>{% endif %}
+      {% with a=form.pdf %}{% include "panel/_alan.html" %}{% endwith %}
+      {% with a=form.pdf_adi %}{% include "panel/_alan.html" %}{% endwith %}
+      {% if kaynak.pdf %}{% with a=form.pdf_kaldir %}{% include "panel/_onay_alani.html" %}{% endwith %}{% endif %}
+    </fieldset>
+
+    {% with a=form.bibtex %}{% include "panel/_alan.html" %}{% endwith %}
+
+    <div class="dugmeler">
+      <button type="submit" name="islem" value="kaydet" class="dugme-ikincil">Kaydet</button>
+      {% if not kaynak or kaynak.durum == 'taslak' or kaynak.durum == 'kaldirildi' %}
+      <button type="submit" name="islem" value="onaya_gonder">Onaya gönder</button>
+      {% if yk %}<button type="submit" name="islem" value="yayimla">Onayla ve yayımla</button>{% endif %}
+      {% endif %}
+    </div>
+    {% if yk and kaynak.durum != 'yayinda' %}<p class="ikincil ust-bosluk">“Onayla ve yayımla”: kendi hazırladığınız içeriği onaylarsınız; işlem kaydında öyle görünür. Yeni yayımlanan kaynak türünün sonuna eklenir.</p>{% endif %}
+  </form>
+
+  <section class="onizleme-kutu" aria-labelledby="onizleme-baslik">
+    <h2 id="onizleme-baslik" class="ust-baslik">Önizleme</h2>
+    {% include "panel/kaynaklar/_onizleme.html" with tur_adi=kaynak.get_tur_display|default:"Yayın" baslik=form.baslik.value bilgi=form.bilgi.value baglantilar=kaynak.baglantilar pdf=kaynak.pdf pdf_adi=kaynak.pdf_adi bibtex=kaynak.bibtex %}
+    <p class="ikincil ust-bosluk">Ana sayfada tür etiketiyle, /kaynaklar sayfasında tür başlığı altında görünür.</p>
+  </section>
+</div>
+
+{% if kaynak %}
+<section class="bolum" aria-labelledby="diger-islemler">
+  <h2 id="diger-islemler">Diğer işlemler</h2>
+  {% include "panel/kaynaklar/_silme_bekleyen.html" %}
+  <div class="dugmeler dugmeler-sik">
+    {% if kaynak.durum == 'yayinda' and yk %}<a class="dugme dugme-ikincil" href="{% url 'panel:kaynak_yayindan_kaldir' kaynak.pk %}">Yayından kaldır</a>{% endif %}
+    {% include "panel/kaynaklar/_silme.html" %}
+  </div>
+  <p class="ikincil ust-bosluk">Hazırlayan: {{ kaynak.olusturan.get_full_name|default:kaynak.olusturan.email|default:"—" }}{% if kaynak.onaylayan %} · Onaylayan: {{ kaynak.onaylayan.get_full_name|default:kaynak.onaylayan.email }}{% endif %}{% if kaynak.yayin_tarihi %} · İlk yayın: {{ kaynak.yayin_tarihi|date:"d.m.Y H:i" }}{% endif %}</p>
+</section>
+{% endif %}
+{{ ornekler|json_script:"kaynak-ornekleri" }}
+<script src="{% static 'panel/kaynak.js' %}" defer></script>
+<script src="{% static 'panel/kaydedilmemis.js' %}" defer></script>
+{% endblock %}

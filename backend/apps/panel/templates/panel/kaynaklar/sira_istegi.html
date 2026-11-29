@@ -1,0 +1,50 @@
+{% extends "panel/base.html" %}
+{% block baslik %}{{ istek.baslik }} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:kaynaklar' %}">Kaynaklar</a></p>
+    <h1>Sıralama isteği: {{ tur_basligi }}</h1>
+  </div>
+  <div class="etiketler"><span class="etiket{% if istek.durum == 'onaylandi' %} etiket-koyu{% elif istek.durum != 'bekliyor' %} etiket-cizgi{% endif %}">{{ istek.get_durum_display }}</span></div>
+</header>
+<p class="ikincil">İsteyen: {% if istek.isteyen %}{{ istek.isteyen.get_full_name|default:istek.isteyen.email }}{% else %}—{% endif %} · {{ istek.olusturma|date:"d.m.Y H:i" }}{% if istek.karar_veren %} · Karar: {{ istek.karar_veren.get_full_name|default:istek.karar_veren.email }}, {{ istek.karar_tarihi|date:"d.m.Y H:i" }}{% endif %}</p>
+
+{% if istek.durum == 'gecersiz' %}
+<p class="bilgi bolum-ici">İstek gönderildikten sonra bu türün yayındaki listesi değişti (kaynak eklendi, kaldırıldı veya sıra kaydedildi). İstek onaylanamaz; gerekirse sırayı yeniden hazırlayın.</p>
+{% endif %}
+{% if istek.durum == 'reddedildi' and istek.karar_notu %}
+<div class="bilgi bolum-ici"><p><strong>Reddetme notu:</strong></p><p class="ust-bosluk">{{ istek.karar_notu|linebreaksbr }}</p></div>
+{% endif %}
+
+<div class="tablo-kutu ust-bosluk">
+  <table>
+    <thead><tr><th scope="col">Önerilen sıra</th><th scope="col">Şimdiki sıra</th><th scope="col">Başlık</th></tr></thead>
+    <tbody>
+      {% for s in satirlar %}
+      <tr>
+        <td class="tarih">{{ s.yeni }}</td>
+        <td class="tarih">{{ s.eski|default:"—" }}{% if s.degisti %} <span class="etiket etiket-cizgi">değişiyor</span>{% endif %}</td>
+        <td>{% if s.kaynak %}<a href="{% url 'panel:kaynak' s.kaynak.pk %}">{{ s.kaynak.baslik }}</a>{% else %}<span class="ikincil">[silinmiş kaynak]</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if karar_verebilir %}
+<section class="bolum" aria-labelledby="karar">
+  <h2 id="karar">Karar</h2>
+  <p class="aciklama">Onayladığınızda sıra sitede bu hale gelir ve işlem kaydına adınızla yazılır.</p>
+  <form method="post" action="{% url 'panel:kaynak_sira_onayla' istek.pk %}" class="dugmeler">
+    {% csrf_token %}
+    <button type="submit">Sırayı onayla</button>
+  </form>
+  <form method="post" action="{% url 'panel:kaynak_sira_reddet' istek.pk %}" class="ust-bosluk">
+    {% csrf_token %}
+    {% with a=ret_formu.not_ %}{% include "panel/_alan.html" %}{% endwith %}
+    <button type="submit" class="dugme-ikincil">Reddet</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

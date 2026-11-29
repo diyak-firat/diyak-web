@@ -1,0 +1,23 @@
+{# Bekleyen silme isteği; karar düğmesi _silme.html içindeki pencereyi açar. #}
+{% if bekleyen_silme %}
+<div class="onay-kutusu bolum-ici" aria-labelledby="silme-istegi-baslik">
+  <p><strong id="silme-istegi-baslik">Silme isteği bekliyor</strong> · {% if bekleyen_silme.isteyen %}{{ bekleyen_silme.isteyen.get_full_name|default:bekleyen_silme.isteyen.email }}{% else %}—{% endif %}, {{ bekleyen_silme.olusturma|date:"d.m.Y H:i" }}</p>
+  <p>{{ bekleyen_silme.gerekce|linebreaksbr }}</p>
+  {% if silme_karari_verebilir %}
+  <p>{% include "panel/kaynaklar/_silme_metni.html" %}</p>
+  <div class="dugmeler">
+    <a class="dugme" href="{% url 'panel:kaynak_sil' kaynak.pk %}" data-silme-ac>Onayla ve sil</a>
+  </div>
+  <form method="post" action="{% url 'panel:kaynak_silme_reddet' kaynak.pk bekleyen_silme.pk %}" class="ust-bosluk">
+    {% csrf_token %}
+    <div class="form-alan">
+      <label for="silme-ret-notu">Reddetme notu <span class="ikincil">(isteğe bağlı)</span></label>
+      <textarea id="silme-ret-notu" name="not" rows="2" maxlength="2000"></textarea>
+    </div>
+    <button type="submit" class="dugme-ikincil">İsteği reddet</button>
+  </form>
+  {% else %}
+  <p class="ikincil">Başkan veya Başkan Yardımcısı'nın kararını bekliyor.</p>
+  {% endif %}
+</div>
+{% endif %}

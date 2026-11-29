@@ -1,0 +1,7 @@
+{% autoescape off %}Merhaba,
+
+Gönderdiğiniz “{{ baslik }}” isteğini Yönetim Kurulu reddetti. Notu panelde görebilirsiniz:
+{{ baglanti }}
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

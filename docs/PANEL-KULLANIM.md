@@ -20,8 +20,9 @@ Panel aşama aşama geliştiriliyor. Şu an kullanılabilen bölümler: giriş v
 10. [Duyurular](#10-duyurular)
 11. [Formlar](#11-formlar)
 12. [Ekip sayfası](#12-ekip-sayfası)
-13. [Yakında eklenecek bölümler](#13-yakında-eklenecek-bölümler)
-14. [Sık sorulanlar](#14-sık-sorulanlar)
+13. [Kaynaklar](#13-kaynaklar)
+14. [Yakında eklenecek bölümler](#14-yakında-eklenecek-bölümler)
+15. [Sık sorulanlar](#15-sık-sorulanlar)
 
 ---
 
@@ -95,7 +96,7 @@ Her rolün bir **bitiş tarihi** vardır, genellikle dönem sonu (bir sonraki Ol
 | Rol | Kimdir | Panelde ne yapar |
 | --- | --- | --- |
 | **Yönetim Kurulu** | Seçilmiş Yönetim Kurulu üyeleri | Yayına giden her şeyi onaylar; işlem kaydını görür. **Başkan** ve **Başkan Yardımcısı** ayrıca kişi davet eder, rol atar ve kaldırır, silme isteklerine karar verir |
-| **Editör** | Birim üyeleri (iletişim, medya, etkinlik, proje) | Duyuru, form ve ekip sayfası taslağı hazırlar ve onaya gönderir* |
+| **Editör** | Birim üyeleri (iletişim, medya, etkinlik, proje) | Duyuru, form, ekip sayfası ve kaynak taslağı hazırlar ve onaya gönderir* |
 | **Danışman** | Akademik danışman | Her şeyi görüntüler, işlem kaydını izler, değiştirmez |
 | **Teknik sorumlu** | 1–2 kişi | Hesap bakımı: 2FA sıfırlama, giriş kilidi açma, teknik sorumlu daveti. İçeriklere ve form yanıtlarına erişmez |
 
@@ -385,7 +386,45 @@ Ana ekrandaki **Onay bekleyenler**de ekip değişikliğini açın. Ekranda:
 
 Kişilerin bilgilerini ve fotoğraflarını kontrol edip **Onayla ve yayımla**ya basın ya da notla **Düzeltme iste**yin. Onaylanan hal hemen sitedeki ekip sayfasının kaynağı olur.
 
-## 13. Yakında eklenecek bölümler
+## 13. Kaynaklar
+
+Sitedeki **Yayınlar ve açık kaynaklar** sayfasının (`/kaynaklar`) içeriği. Menüde **Kaynaklar**. Liste üç bölümdür: Yayınlar, Veri kümeleri, Araçlar. Yayındakiler sitedeki sırayla görünür.
+
+### Kaynak eklemek (Editör, Yönetim Kurulu)
+
+**Yeni kaynak**a basın:
+- **Tür:** Yayın, Veri kümesi veya Araç. Sitede hangi başlığın altında duracağını belirler.
+- **Başlık:** makalenin, veri kümesinin veya aracın adı.
+- **Bilgi satırı:** sitede başlığın altındaki gri satır. Bölümleri “ · ” ile ayırın. Yayın için ör. “Ayşe Yılmaz, Mehmet Demir · [Konferans], 2026”; veri kümesi için “Kısa açıklama · Boyut · Lisans”.
+- **Bağlantılar:** en fazla 6; her birinin adı (GitHub, Hugging Face, Kod…) ve `https://` ile başlayan adresi. Yeni satır için **Bağlantı ekle**.
+- **PDF:** isteğe bağlı (makale, poster). Yalnızca PDF, en fazla 10 MB. Sitede bağlantıların başında, verdiğiniz adla (varsayılan “PDF”) indirme bağlantısı olur.
+- **BibTeX:** isteğe bağlı. Kaydı Google Scholar, ACL Anthology vb. yerden olduğu gibi yapıştırın. Sitede açılır kutuda ve **Kopyala** düğmesiyle görünür.
+
+Sağdaki **önizleme** sitedeki satırı gösterir. **Kaydet** taslak olarak saklar; **Onaya gönder** Yönetim Kurulu'na bildirir.
+
+### Onaylamak (Yönetim Kurulu)
+
+Ana ekrandaki **Onay bekleyenler**den kaynağı açın. Önizlemenin altındaki **Bağlantı adresleri**ni kontrol edin (doğru yere gidiyor mu?), sonra **Onayla ve yayımla**ya basın ya da notla **Düzeltme iste**yin. Yeni yayımlanan kaynak türünün **sonuna** eklenir.
+
+Yayındaki kaynağı yalnızca Yönetim Kurulu düzenler; değişiklik onaysız yayına çıkar ve işlem kaydına yazılır. **Yayından kaldır** kaynağı siteden kaldırır; düzenleyip yeniden onaya gönderebilirsiniz.
+
+### Sıralamak
+
+Bir türde en az iki yayındaki kaynak varsa listede **Sırayı düzenle** çıkar. Her satıra sitedeki yerini yazın (1 en üstte).
+- **Yönetim Kurulu** **Sırayı kaydet**e basar; sıra hemen geçerli olur.
+- **Editör** **Onaya gönder**e basar; bu bir **sıralama isteği**dir. Yönetim Kurulu istekte eski ve yeni sırayı yan yana görür, onaylar veya notla reddeder.
+- İstek beklerken o türe kaynak eklenir, kaldırılır veya sıra başka biri tarafından kaydedilirse istek **geçersiz** olur. Sırayı güncel listeye göre yeniden hazırlayın.
+- Bir tür için aynı anda tek bir istek bekleyebilir.
+
+### Silmek
+
+Duyurulardaki kurallarla aynı:
+- Hiç yayımlanmamış taslağınızı **Sil** ile silersiniz (Yönetim Kurulu her taslağı siler).
+- Yayımlanmış bir kaynak için **Silme isteği gönder**; gerekçe yazın. Başkan veya Başkan Yardımcısı onaylar ya da reddeder. Yalnızca siteden kalkması yetiyorsa Yönetim Kurulu'ndan **Yayından kaldır**ı isteyin.
+
+> Kaynaklar sitede, site paneldeki içeriği okumaya başladığında görünecek (geliştiriliyor). O zamana kadar onaylanan kaynaklar panelde hazır bekler.
+
+## 14. Yakında eklenecek bölümler
 
 Bu ekranlar eklendikçe rehbere adım adım bölümleri yazılacak:
 
@@ -393,9 +432,9 @@ Bu ekranlar eklendikçe rehbere adım adım bölümleri yazılacak:
 | --- | --- | --- |
 | **Yanıtlar** | Form sahibi, Yönetim Kurulu, Danışman | Yanıtları görme, CSV indirme, tek yanıt silme |
 
-Ortak kural: yayına giden her şey (duyuru, form, ekip değişikliği) bir Yönetim Kurulu üyesinin panelde **Onayla**ya basmasıyla yayımlanır. E-postadaki bir bağlantıya tıklamak onay vermez.
+Ortak kural: yayına giden her şey (duyuru, form, ekip değişikliği, kaynak ve kaynak sırası) bir Yönetim Kurulu üyesinin panelde **Onayla**ya basmasıyla yayımlanır. E-postadaki bir bağlantıya tıklamak onay vermez.
 
-## 14. Sık sorulanlar
+## 15. Sık sorulanlar
 
 **Doğrulama uygulaması sürekli kod üretiyor, bir sorun mu var?**
 Hayır. Uygulama her 30 saniyede yeni kod gösterir; panel yalnızca giriş sırasında sorar ([3. bölüm](#3-iki-adımlı-doğrulamayı-2fa-kurmak)).
