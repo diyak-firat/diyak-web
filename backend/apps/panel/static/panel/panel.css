@@ -966,6 +966,37 @@ fieldset.etkinlik-alanlari legend {
   border-radius: var(--radius);
 }
 
+/* Dosya seçme kutusu (dosya.js): tarayıcının kutusu görsel olarak gizlenir, düğme ve durum yazısı görünür */
+.dosya-secici {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.dosya-secici .dosya-girdisi {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.dosya-secici .dosya-dugmesi {
+  cursor: pointer;
+  margin: 0;
+}
+.dosya-secici .dosya-girdisi:focus-visible + .dosya-dugmesi {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.dosya-durumu {
+  font-size: 15px;
+  color: var(--muted);
+}
+.dosya-durumu.dosya-secildi {
+  color: var(--text);
+}
+
 /* ---------- Ekip ---------- */
 
 .grup-basi {

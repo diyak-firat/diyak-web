@@ -40,8 +40,13 @@
 
     <fieldset class="alan-grubu kaynak-grubu">
       <legend>PDF <span class="ikincil">(isteğe bağlı)</span></legend>
-      {% if kaynak.pdf %}<p class="bolum-ici">Yüklü PDF: <a href="{% url 'panel:kaynak_pdf' kaynak.pk %}" data-onizleme-pdf-var>indir</a>. Yeni bir dosya seçerseniz yerine geçer.</p>{% endif %}
-      {% with a=form.pdf %}{% include "panel/_alan.html" %}{% endwith %}
+      {% if kaynak.pdf %}<p class="bolum-ici">Yüklü PDF: <a href="{% url 'panel:kaynak_pdf' kaynak.pk %}" download data-onizleme-pdf-var>indir</a>. Yeni bir dosya seçerseniz yerine geçer.</p>{% endif %}
+      <div class="form-alan">
+        <label for="{{ form.pdf.id_for_label }}">{% if kaynak.pdf %}PDF'i değiştir{% else %}{{ form.pdf.label }}{% endif %}</label>
+        <input type="file" name="pdf" id="{{ form.pdf.id_for_label }}" accept="application/pdf,.pdf" data-dosya-secici data-dugme="{% if kaynak.pdf %}Başka PDF seç{% else %}PDF seç{% endif %}" data-yuklu="{% if kaynak.pdf %}Yüklü PDF kalacak{% else %}PDF seçilmedi{% endif %}">
+        <p class="form-yardim">{{ form.pdf.help_text }}</p>
+        {% for h in form.pdf.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+      </div>
       {% with a=form.pdf_adi %}{% include "panel/_alan.html" %}{% endwith %}
       {% if kaynak.pdf %}{% with a=form.pdf_kaldir %}{% include "panel/_onay_alani.html" %}{% endwith %}{% endif %}
     </fieldset>

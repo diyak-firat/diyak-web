@@ -108,3 +108,15 @@ def test_kapak_alt_yazisi_onizlemede_gorunur(client, tam_giris, editor):
     sayfa = client.get(reverse("panel:duyuru", args=[d.pk])).content.decode()
     assert "<figcaption data-onizleme-kapak-yazi>Atölyeden bir kare</figcaption>" in sayfa
     assert "Kapak görselini değiştir" in sayfa
+
+
+def test_tam_sayfa_onizleme_yeni_sekmede_ve_dosya_secici(client, tam_giris, editor):
+    """Önizleme bağlantısı düzenleme sayfasını terk etmez (kaydedilmemiş değişiklik uyarısı çıkmaz);
+    yüklü kapak varken dosya kutusu "Dosya seçilmedi" yerine "Yüklü görsel kalacak" der (dosya.js)."""
+    from apps.duyurular import servisler
+
+    d = servisler.kaydet_duyuru(editor, {"baslik": "A", "etiket": Etiket.DUYURU, "ozet": "x", "govde": "<p>x</p>"}, kapak=jpeg())
+    tam_giris(editor)
+    sayfa = client.get(reverse("panel:duyuru", args=[d.pk])).content.decode()
+    assert f'href="{reverse("panel:duyuru_onizleme", args=[d.pk])}" target="_blank"' in sayfa
+    assert 'data-yuklu="Yüklü görsel kalacak"' in sayfa and "panel/dosya.js" in sayfa
