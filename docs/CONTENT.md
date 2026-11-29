@@ -16,6 +16,13 @@ DIYAK_API=https://panel.<alan-adi> DIYAK_API_ZORUNLU=1 npm run build  # canlı: 
 
 `npm run dev` ile çalışırken görseller ve PDF'ler panelin adresinden gösterilir; `npm run build` onları `dist/medya/` altına kopyalar.
 
+Paneldeki özellikleri ve sitedeki karşılıklarını tanıtmak için yerelde sahte içerik kurulabilir (duyurular, etkinlikler, formlar ve yanıtlar, kaynaklar ve ekip **silinir**; önce yedek alın):
+
+```bash
+docker compose exec -T db pg_dump -U diyak -Fc diyak > yerel_yedek_$(date +%Y%m%d_%H%M).dump
+docker compose run --rm web python manage.py tanitim_verisi --sil-ve-kur
+```
+
 Panelde yayımlanan içeriğin sitede göründüğünü yerelde görmek için repo kökünde `python3 araclar/yerel_site.py` çalıştırın: site http://localhost:4400 adresinde sunulur ve panelde bir şey yayımlanınca birkaç saniye içinde yeniden derlenir.
 
 ## GitHub'da tarayıcıdan düzenleme
