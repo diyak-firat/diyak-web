@@ -8,7 +8,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 
-from .temizle import html_temizle
+from .temizle import altsiz_gorsel_var_mi, html_temizle
 
 _TURKCE = str.maketrans({"ç": "c", "Ç": "c", "ğ": "g", "Ğ": "g", "ı": "i", "İ": "i", "ö": "o", "Ö": "o", "ş": "s", "Ş": "s", "ü": "u", "Ü": "u", "â": "a", "î": "i", "û": "u"})
 
@@ -38,6 +38,11 @@ class Duyuru(models.Model):
     etiket = models.CharField("etiket", max_length=20, choices=Etiket.choices, default=Etiket.DUYURU)
     ozet = models.CharField("özet", max_length=300)
     govde = models.TextField("metin", blank=True)
+    kapak_gorseli = models.FileField("kapak görseli", upload_to="duyurular/kapak/", blank=True)
+    kapak_alt = models.CharField(
+        "kapak görselinin açıklaması", max_length=200, blank=True,
+        help_text="Görseli göremeyenler için bir cümle (ekran okuyucu). Kapak görseli varsa zorunlu.",
+    )
     etkinlik = models.ForeignKey(
         "etkinlikler.Etkinlik",
         on_delete=models.SET_NULL,
@@ -88,6 +93,10 @@ class Duyuru(models.Model):
             eksik.append("Özet boş.")
         if not self.govde.strip():
             eksik.append("Metin boş.")
+        if self.kapak_gorseli and not self.kapak_alt.strip():
+            eksik.append("Kapak görselinin açıklaması (alt metin) boş.")
+        if altsiz_gorsel_var_mi(self.govde):
+            eksik.append("Metindeki her görselin bir açıklaması (alt metin) olmalı.")
         if self.etiket == Etiket.ETKINLIK and self.etkinlik_id is None:
             eksik.append("Etkinlik etiketli duyurunun etkinlik zamanı ve yeri girilmeli.")
         return eksik
@@ -97,6 +106,25 @@ class Duyuru(models.Model):
         self.durum = Durum.YAYINDA
         if self.yayin_tarihi is None:
             self.yayin_tarihi = simdi
+
+
+class DuyuruEki(models.Model):
+    """Duyuruya eklenen PDF (ör. program, afiş). Yalnızca editör yükler; ziyaretçiye indirme olarak
+    sunulur ve yalnızca duyuru yayındayken herkese açıktır."""
+
+    duyuru = models.ForeignKey(Duyuru, on_delete=models.CASCADE, related_name="ekler")
+    ad = models.CharField("görünen ad", max_length=150)
+    dosya = models.FileField("dosya", upload_to="duyurular/ekler/")
+    sira = models.PositiveSmallIntegerField(default=0)
+    olusturma = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "duyuru eki"
+        verbose_name_plural = "duyuru ekleri"
+        ordering = ["sira", "pk"]
+
+    def __str__(self) -> str:
+        return self.ad
 
 
 class SilmeIstegiDurumu(models.TextChoices):

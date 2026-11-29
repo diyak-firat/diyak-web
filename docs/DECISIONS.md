@@ -288,3 +288,17 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Bedeli:**
 - Sitedeki sıra da onaydan geçtiği için küçük bir sıra değişikliği Yönetim Kurulu'nu bekler.
 - Kaynaklar sitede ancak Astro API'den beslenince görünür (STATUS, "Site panel içeriğini göstersin").
+
+### K-37 · Duyurularda kapak görseli, metin içi görsel ve PDF ekleri
+**Tarih:** 2026-11-29
+**Karar:**
+- Duyuruya isteğe bağlı kapak görseli (alt metniyle), metin içinde görsel ve en çok 10 PDF eki eklenebilir. Görseller formlardaki ve ekip fotoğraflarındaki akıştan geçer: Pillow ile yeniden kodlanır, EXIF silinir.
+- `nh3` izin listesine `img[src, alt]` eklendi. `src` yalnızca panelden yüklenmiş duyuru görselinin adresi olabilir (`/medya/duyurular/gorseller/<32 hex>.jpg`); diğer her görsel atılır. Editör de yalnızca bu adresi ayrıştırır, yapıştırılan dış görseller girmez.
+- Alt metni olmayan görsel veya kapak, duyurunun onaya gönderilmesini engeller.
+- Görsel düğümü yeni bir npm paketi eklenmeden, Tiptap çekirdeğiyle (`@tiptap/core` `Node`) yazıldı.
+- Ek eklemek veya silmek duyurunun sürümünü değiştirir; okunmamış hal onaylanamaz. PDF eki yalnızca duyuru yayındayken `/api/duyurular/<slug>/ekler/<id>/` adresinden, indirme olarak verilir.
+- API metindeki görsel adreslerini ve kapağı tam adres olarak verir; site derlenirken indirir (STATUS, Astro–API maddesi).
+**Gerekçe:** Kullanıcı kararı (2026-11-29). Duyurular afiş, fotoğraf ve program belgesiyle paylaşılıyor. Dış görsellere izin vermek izleme pikseli ve EXIF'li dosya riski taşır.
+**Bedeli:**
+- Metinden çıkarılan görselin dosyası diskte kalır (STATUS: kullanılmayan dosyaları silen gece görevi).
+- Görsel eklemek JavaScript gerektirir; JavaScript kapalıyken metin yazılabilir ama görsel eklenemez.

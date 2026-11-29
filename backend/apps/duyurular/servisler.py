@@ -17,9 +17,13 @@ from apps.denetim.kayit import kaydet
 from apps.denetim.models import Eylem
 from apps.etkinlikler.models import Etkinlik
 
-from .models import Durum, Duyuru, Etiket, SilmeIstegi, SilmeIstegiDurumu
+from .models import Durum, Duyuru, DuyuruEki, Etiket, SilmeIstegi, SilmeIstegiDurumu
+from .temizle import GORSEL_KLASORU
 
-ALANLAR = ("baslik", "etiket", "ozet", "govde")
+ALANLAR = ("baslik", "etiket", "ozet", "govde", "kapak_alt")
+KAPAK_KLASORU = "duyurular/kapak"
+METIN_GORSELI_GENISLIGI = 1200
+EN_FAZLA_EK = 10
 
 
 def duzenleyebilir_mi(kullanici, duyuru: Duyuru | None = None) -> bool:
@@ -47,10 +51,26 @@ def _etkinligi_esle(kullanici, duyuru: Duyuru, etkinlik_bilgisi: dict | None) ->
     duyuru.etkinlik.save()
 
 
-def kaydet_duyuru(kullanici, veri: dict, duyuru: Duyuru | None = None, etkinlik_bilgisi: dict | None = None) -> Duyuru:
-    """Yeni duyuru oluşturur veya var olanı günceller. ``veri``: baslik, etiket, ozet, govde."""
+def _dosyayi_sonra_sil(dosya) -> None:
+    """Dosyayı yalnızca işlem başarıyla biterse siler."""
+    if dosya:
+        ad, depo = dosya.name, dosya.storage
+        transaction.on_commit(lambda: depo.delete(ad))
+
+
+def kaydet_duyuru(
+    kullanici, veri: dict, duyuru: Duyuru | None = None, etkinlik_bilgisi: dict | None = None,
+    kapak=None, kapak_kaldir: bool = False,
+) -> Duyuru:
+    """Yeni duyuru oluşturur veya var olanı günceller. ``veri``: baslik, etiket, ozet, govde, kapak_alt.
+
+    ``kapak``: yüklenen görsel; Pillow ile yeniden kodlanır, EXIF silinir (apps/formlar/dosyalar.py).
+    """
+    from apps.formlar.dosyalar import KAPAK_GENISLIGI, gorsel_isle
+
     if not duzenleyebilir_mi(kullanici, duyuru):
         raise PermissionDenied("Bu duyuruyu düzenleme yetkiniz yok.")
+    kapak_icerik = gorsel_isle(kapak, KAPAK_GENISLIGI) if kapak is not None else None
     with transaction.atomic():
         if duyuru is None:
             duyuru = Duyuru(olusturan=kullanici)
@@ -61,6 +81,13 @@ def kaydet_duyuru(kullanici, veri: dict, duyuru: Duyuru | None = None, etkinlik_
         for alan in ALANLAR:
             if alan in veri:
                 setattr(duyuru, alan, veri[alan])
+        if kapak_icerik is not None or kapak_kaldir:
+            _dosyayi_sonra_sil(duyuru.kapak_gorseli)
+            duyuru.kapak_gorseli = None
+            if kapak_kaldir and kapak_icerik is None:
+                duyuru.kapak_alt = ""
+        if kapak_icerik is not None:
+            duyuru.kapak_gorseli.save(kapak_icerik.name, kapak_icerik, save=False)
         _etkinligi_esle(kullanici, duyuru, etkinlik_bilgisi)
         yayindaydi = duyuru.pk is not None and duyuru.durum == Durum.YAYINDA
         if duyuru.durum == Durum.KALDIRILDI:
@@ -69,6 +96,60 @@ def kaydet_duyuru(kullanici, veri: dict, duyuru: Duyuru | None = None, etkinlik_
         if yayindaydi:
             kaydet(Eylem.YAYIMLAMA, kullanici=kullanici, nesne=duyuru, ayrinti={"yayindaki_duzenleme": True})
     return duyuru
+
+
+def metin_gorseli_kaydet(kullanici, dosya) -> str:
+    """Editördeki "Görsel ekle": görseli işleyip kaydeder, metne konacak adresi döndürür.
+
+    Adres temizleme kuralına uyar (temizle.py); başka adresli görsel metne giremez.
+    """
+    from django.core.files.storage import default_storage
+
+    from apps.formlar.dosyalar import gorsel_isle
+
+    if not icerik_hazirlayabilir_mi(kullanici):
+        raise PermissionDenied("Görsel yükleme yetkiniz yok.")
+    icerik = gorsel_isle(dosya, METIN_GORSELI_GENISLIGI)
+    return default_storage.url(default_storage.save(f"{GORSEL_KLASORU}/{icerik.name}", icerik))
+
+
+def _degisti(duyuru: Duyuru) -> None:
+    """Ek eklenince veya silinince duyurunun sürümü değişir; okunmamış hal onaylanmaz (akis.surum)."""
+    duyuru.save(update_fields=["guncelleme"])
+
+
+def ek_ekle(kullanici, duyuru: Duyuru, dosya, ad: str) -> DuyuruEki:
+    from apps.formlar.dosyalar import pdf_dogrula
+
+    ad = " ".join((ad or "").split())[:150]
+    if not ad:
+        raise ValidationError("Ekin görünen adını yazın.")
+    icerik = pdf_dogrula(dosya)
+    with transaction.atomic():
+        duyuru = Duyuru.objects.select_for_update().get(pk=duyuru.pk)
+        if not duzenleyebilir_mi(kullanici, duyuru):
+            raise PermissionDenied("Bu duyuruyu düzenleme yetkiniz yok.")
+        if duyuru.ekler.count() >= EN_FAZLA_EK:
+            raise ValidationError(f"Bir duyuruya en fazla {EN_FAZLA_EK} PDF eklenebilir.")
+        ek = DuyuruEki(duyuru=duyuru, ad=ad, sira=duyuru.ekler.count())
+        ek.dosya.save(icerik.name, icerik, save=False)
+        ek.save()
+        _degisti(duyuru)
+        if duyuru.durum == Durum.YAYINDA:
+            kaydet(Eylem.YAYIMLAMA, kullanici=kullanici, nesne=duyuru, ayrinti={"yayindaki_duzenleme": True, "ek_eklendi": ek.pk})
+    return ek
+
+
+def ek_sil(kullanici, ek: DuyuruEki) -> None:
+    with transaction.atomic():
+        duyuru = Duyuru.objects.select_for_update().get(pk=ek.duyuru_id)
+        if not duzenleyebilir_mi(kullanici, duyuru):
+            raise PermissionDenied("Bu duyuruyu düzenleme yetkiniz yok.")
+        _dosyayi_sonra_sil(ek.dosya)
+        ek.delete()
+        _degisti(duyuru)
+        if duyuru.durum == Durum.YAYINDA:
+            kaydet(Eylem.YAYIMLAMA, kullanici=kullanici, nesne=duyuru, ayrinti={"yayindaki_duzenleme": True, "ek_silindi": ek.pk})
 
 
 def yayindan_kaldir(kullanici, duyuru: Duyuru) -> Duyuru:
@@ -165,6 +246,9 @@ def _sil_veya_iptal_et(kullanici, duyuru: Duyuru, ayrinti: dict) -> str:
         kaydet(Eylem.IPTAL, kullanici=kullanici, nesne=duyuru, ayrinti=ayrinti)
         return "iptal"
     kaydet(Eylem.SILME, kullanici=kullanici, nesne=duyuru, ayrinti={**ayrinti, "form_sayisi": len(formlar)})
+    _dosyayi_sonra_sil(duyuru.kapak_gorseli)
+    for ek in duyuru.ekler.all():
+        _dosyayi_sonra_sil(ek.dosya)
     for f in formlar:
         f.delete()
     duyuru.delete()
