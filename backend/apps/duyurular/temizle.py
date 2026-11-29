@@ -1,6 +1,8 @@
 """Duyuru gövdesinin HTML temizliği (PANEL.md §9). Gövde kaydedilmeden önce her zaman buradan geçer.
 
-İzin listesi: p, br, h2, h3, strong, em, a[href], ul, ol, li, blockquote, img[src, alt]. Bağlantılar
+İzin listesi: p, br, h2, h3, strong, em, a[href], ul, ol, li, blockquote, img[src, alt], figure,
+figcaption. Görsel, alt yazısı varsa ``<figure><img alt=""><figcaption>…</figcaption></figure>`` olarak
+saklanır (alt yazı ekranda görünür; ekran okuyucu iki kez okumasın diye ``alt`` boştur). Bağlantılar
 ``https:``, ``mailto:`` veya panelden yüklenmiş duyuru PDF'inin adresi
 (``/medya/duyurular/belgeler/<32 hex>.pdf``) olabilir ve ``rel="noopener noreferrer"`` alır.
 
@@ -15,12 +17,16 @@ import re
 import nh3
 from django.conf import settings
 
-ETIKETLER = frozenset({"p", "br", "h2", "h3", "strong", "em", "a", "ul", "ol", "li", "blockquote", "img"})
+ETIKETLER = frozenset(
+    {"p", "br", "h2", "h3", "strong", "em", "a", "ul", "ol", "li", "blockquote", "img", "figure", "figcaption"}
+)
 IZINLI_ADRES_ONEKLERI = ("https://", "mailto:")
 GORSEL_KLASORU = "duyurular/gorseller"
 BELGE_KLASORU = "duyurular/belgeler"
 ALT_EN_FAZLA = 200
 _SRCSIZ_IMG = re.compile(r"<img(?![^>]*\ssrc=)[^>]*>")
+# Görseli atılmış (veya hiç olmayan) figure, alt yazısıyla birlikte atılır.
+_GORSELSIZ_FIGURE = re.compile(r"<figure>(?:(?!<img)[\s\S])*?</figure>")
 
 
 def gorsel_adresi_deseni() -> re.Pattern:
@@ -54,5 +60,5 @@ def html_temizle(html: str) -> str:
         link_rel="noopener noreferrer",
         strip_comments=True,
     )
-    return _SRCSIZ_IMG.sub("", temiz).strip()
+    return _GORSELSIZ_FIGURE.sub("", _SRCSIZ_IMG.sub("", temiz)).strip()
 

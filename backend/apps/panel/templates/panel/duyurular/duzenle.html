@@ -39,8 +39,18 @@
     {% with a=form.ozet %}{% include "panel/_alan.html" %}{% endwith %}
     <fieldset class="alan-grubu kapak-grubu">
       <legend>Kapak görseli <span class="ikincil">(isteğe bağlı)</span></legend>
-      {% if duyuru.kapak_gorseli %}<img class="kapak-kucuk" src="{{ duyuru.kapak_gorseli.url }}" alt="">{% endif %}
+      {% if duyuru.kapak_gorseli %}
+      <p class="form-yardim">Yüklü kapak görseli:</p>
+      <img class="kapak-kucuk" src="{{ duyuru.kapak_gorseli.url }}" alt="">
+      <div class="form-alan">
+        <label for="{{ form.kapak.id_for_label }}">Kapak görselini değiştir</label>
+        {{ form.kapak }}
+        <p class="form-yardim">Yalnızca değiştirmek istiyorsanız yeni bir dosya seçin; boş bırakırsanız yüklü görsel kalır.</p>
+        {% for h in form.kapak.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+      </div>
+      {% else %}
       {% with a=form.kapak %}{% include "panel/_alan.html" %}{% endwith %}
+      {% endif %}
       {% with a=form.kapak_alt %}{% include "panel/_alan.html" %}{% endwith %}
       {% if duyuru.kapak_gorseli %}{% with a=form.kapak_kaldir %}{% include "panel/_onay_alani.html" %}{% endwith %}{% endif %}
     </fieldset>

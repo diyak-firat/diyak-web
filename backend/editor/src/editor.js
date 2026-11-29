@@ -1,7 +1,7 @@
 /*
  * Panel duyuru editörü (K-26). Araç çubuğu PANEL.md §9'daki izin listesiyle sınırlıdır:
  * kalın, italik, başlık (h2/h3), madde ve numaralı liste, alıntı, bağlantı, görsel, PDF.
- * Görsel yalnızca panelden yüklenir (sunucu yeniden kodlar, EXIF siler); alt metin isteğe bağlıdır. Yapıştırılan
+ * Görsel yalnızca panelden yüklenir (sunucu yeniden kodlar, EXIF siler); alt yazı isteğe bağlıdır. Yapıştırılan
  * veya sürüklenen dış görseller editöre alınmaz (yalnızca kendi görsel klasörümüzün adresi kabul edilir).
  * PDF de panelden yüklenir ve metne, görünen adıyla bir bağlantı olarak girer (yalnızca kendi PDF klasörümüz).
  * Sunucu, gelen HTML'i her kayıtta nh3 ile yeniden temizler; buradaki kısıtlar yalnızca kolaylıktır.
@@ -15,8 +15,13 @@ import { TextSelection } from '@tiptap/pm/state';
 
 const IZINLI_ADRES = /^(https:\/\/|mailto:)/i;
 
-/** Metin içi görsel: <img src alt>. ``onek`` dışındaki adresler ayrıştırılmaz (temizle.py ile aynı kural). */
+/**
+ * Metin içi görsel. Alt yazısı varsa <figure><img alt=""><figcaption>…</figcaption></figure>, yoksa <img alt="">.
+ * Alt yazı ekranda görünür; ekran okuyucu iki kez okumasın diye alt boştur (temizle.py ile aynı yapı).
+ * ``onek`` dışındaki adresler ayrıştırılmaz. Eski biçimde (<img alt="…">) kaydedilmiş görselin alt'ı alt yazı olur.
+ */
 function gorselDugumu(onek) {
+  const izinli = (img) => Boolean(img && onek && (img.getAttribute('src') || '').startsWith(onek));
   return Node.create({
     name: 'gorsel',
     group: 'block',
@@ -24,13 +29,29 @@ function gorselDugumu(onek) {
     draggable: true,
     selectable: true,
     addAttributes() {
-      return { src: { default: null }, alt: { default: '' } };
+      return { src: { default: null }, aciklama: { default: '' } };
     },
     parseHTML() {
-      return [{ tag: 'img[src]', getAttrs: (el) => (onek && el.getAttribute('src').startsWith(onek) ? null : false) }];
+      return [
+        {
+          tag: 'figure',
+          getAttrs: (el) => {
+            const img = el.querySelector('img');
+            if (!izinli(img)) return false;
+            const yazi = el.querySelector('figcaption');
+            return { src: img.getAttribute('src'), aciklama: yazi ? yazi.textContent.trim() : '' };
+          },
+        },
+        {
+          tag: 'img[src]',
+          getAttrs: (el) => (izinli(el) ? { src: el.getAttribute('src'), aciklama: (el.getAttribute('alt') || '').trim() } : false),
+        },
+      ];
     },
-    renderHTML({ HTMLAttributes }) {
-      return ['img', HTMLAttributes];
+    renderHTML({ node }) {
+      const { src, aciklama } = node.attrs;
+      const img = ['img', { src, alt: '' }];
+      return aciklama ? ['figure', img, ['figcaption', aciklama]] : img;
     },
   });
 }
@@ -123,8 +144,8 @@ function kur(kutu) {
   const altGirdisi = oge('input', {
     type: 'text',
     maxlength: '200',
-    'aria-label': 'Görselin açıklaması (alt metin, isteğe bağlı)',
-    placeholder: 'Açıklama (isteğe bağlı), ör. “Atölyeden bir kare”',
+    'aria-label': 'Alt yazı (isteğe bağlı, görselin altında görünür)',
+    placeholder: 'Alt yazı (isteğe bağlı), ör. “Atölyeden bir kare”',
   });
   const gorselEkle = oge('button', { type: 'button' }, 'Görseli ekle');
   const gorselKaldir = oge('button', { type: 'button', class: 'dugme-ikincil' }, 'Görseli kaldır');
@@ -269,8 +290,8 @@ function kur(kutu) {
     belgeFormu.hidden = true;
     dosyaGirdisi.value = '';
     dosyaGirdisi.hidden = secili;
-    altGirdisi.value = secili ? editor.getAttributes('gorsel').alt || '' : '';
-    gorselEkle.textContent = secili ? 'Açıklamayı güncelle' : 'Görseli ekle';
+    altGirdisi.value = secili ? editor.getAttributes('gorsel').aciklama || '' : '';
+    gorselEkle.textContent = secili ? 'Alt yazıyı güncelle' : 'Görseli ekle';
     gorselKaldir.hidden = !secili;
     gorselHata.hidden = true;
     gorselFormu.hidden = false;
@@ -283,7 +304,7 @@ function kur(kutu) {
   async function gorselUygula() {
     const alt = altGirdisi.value.trim();
     if (editor.isActive('gorsel')) {
-      editor.chain().focus().updateAttributes('gorsel', { alt }).run();
+      editor.chain().focus().updateAttributes('gorsel', { aciklama: alt }).run();
       gorselKapat();
       return;
     }
@@ -302,7 +323,7 @@ function kur(kutu) {
       gorselHatasi(sonuc.hata);
       return;
     }
-    editor.chain().focus().insertContent({ type: 'gorsel', attrs: { src: sonuc.adres, alt } }).run();
+    editor.chain().focus().insertContent({ type: 'gorsel', attrs: { src: sonuc.adres, aciklama: alt } }).run();
     gorselinArdinaGec();
     gorselKapat();
   }

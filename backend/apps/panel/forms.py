@@ -111,11 +111,14 @@ class DuyuruFormu(forms.Form):
 
     baslik = forms.CharField(label="Başlık", max_length=140)
     etiket = forms.ChoiceField(label="Etiket")
+    # Özet taslakta boş olabilir (kapak görseli gibi seçilen dosyalar kaybolmasın diye taslak kaydedilir);
+    # onaya göndermek için zorunludur (Duyuru.eksikler).
     ozet = forms.CharField(
         label="Özet",
+        required=False,
         max_length=300,
         widget=forms.Textarea(attrs={"rows": 3}),
-        help_text="Gündem listesinde başlığın altında görünür. En fazla 300 karakter.",
+        help_text="Gündem listesinde başlığın altında görünür. En fazla 300 karakter. Onaya göndermek için gerekli.",
     )
     govde = forms.CharField(label="Metin", required=False, widget=forms.Textarea(attrs={"rows": 14}))
     kapak = forms.FileField(
@@ -124,8 +127,8 @@ class DuyuruFormu(forms.Form):
         help_text="İsteğe bağlı. JPEG, PNG veya WebP, en fazla 10 MB. Sunucuda küçültülür ve konum gibi gizli bilgileri (EXIF) silinir.",
     )
     kapak_alt = forms.CharField(
-        label="Kapak görselinin açıklaması", max_length=200, required=False,
-        help_text="İsteğe bağlı. Görseli göremeyenler için bir cümle, ör. “Atölyede bilgisayar başında çalışan öğrenciler”.",
+        label="Kapak görselinin alt yazısı", max_length=200, required=False,
+        help_text="İsteğe bağlı. Görselin altında görünür, ör. “Atölyede bilgisayar başında çalışan öğrenciler”.",
     )
     kapak_kaldir = forms.BooleanField(label="Kapak görselini kaldır", required=False)
     etkinlik_bicimi = forms.ChoiceField(
@@ -160,6 +163,13 @@ class DuyuruFormu(forms.Form):
         from apps.duyurular.models import Etiket
 
         self.fields["etiket"].choices = Etiket.choices
+
+    def full_clean(self):
+        """Form hatalıysa seçilen kapak görseli kaydedilmez; tarayıcı da dosyayı forma geri koymaz.
+        Kişi görselin kaybolduğunu fark etsin diye bunu açıkça söyleriz."""
+        super().full_clean()
+        if self.is_bound and self._errors and self.files.get("kapak") and "kapak" not in self._errors:
+            self.add_error("kapak", "Formda hata olduğu için seçtiğiniz görsel kaydedilmedi. Hataları düzeltip görseli yeniden seçin.")
 
     def clean(self):
         temiz = super().clean()

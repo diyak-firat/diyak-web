@@ -62,6 +62,17 @@ def test_yalnizca_kendi_gorselimiz_kalir():
     assert temiz == f'<p>a</p><img src="{GORSEL}" alt="Atölye">'
 
 
+def test_alt_yazili_gorsel_figure_olarak_kalir():
+    html = f'<figure><img src="{GORSEL}" alt=""><figcaption>Atölyeden bir kare</figcaption></figure>'
+    assert html_temizle(html) == html
+
+
+def test_gorseli_atilan_figure_alt_yazisiyla_gider():
+    html = '<p>a</p><figure><img src="https://izleyici.example/p.gif" alt=""><figcaption>Yazı</figcaption></figure><p>b</p>'
+    assert html_temizle(html) == "<p>a</p><p>b</p>"
+    assert html_temizle("<figure><figcaption>Yalnız yazı</figcaption></figure>") == ""
+
+
 @pytest.mark.parametrize(
     "src",
     [
@@ -156,7 +167,7 @@ def test_api_kapak_ve_tam_gorsel_ve_pdf_adresi(client, editor, yk):
     )
     akis.onayla(yk, akis.onaya_gonder(editor, d))
     veri = client.get(reverse("api_duyurular")).json()[0]
-    assert veri["kapak"] == {"adres": f"http://testserver{d.kapak_gorseli.url}", "alt": "Salon"}
+    assert veri["kapak"] == {"adres": f"http://testserver{d.kapak_gorseli.url}", "alt_yazi": "Salon"}
     assert f'src="http://testserver{gorsel}"' in veri["govde"]
     assert f'href="http://testserver{belge}"' in veri["govde"]
     assert "ekler" not in veri

@@ -290,11 +290,12 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Kaynaklar sitede ancak Astro API'den beslenince görünür (STATUS, "Site panel içeriğini göstersin").
 
 ### K-37 · Duyurularda kapak görseli, metin içi görsel ve metin içi PDF
-**Tarih:** 2026-11-29 (aynı gün düzeltildi: PDF'ler metin içine alındı, alt metin isteğe bağlı oldu)
+**Tarih:** 2026-11-29 (aynı gün düzeltildi: PDF'ler metin içine alındı, açıklama görünen alt yazı oldu)
 **Karar:**
 - Duyuruya isteğe bağlı kapak görseli, metin içinde görsel ve metin içinde PDF bağlantısı eklenebilir. Görseller formlardaki ve ekip fotoğraflarındaki akıştan geçer: Pillow ile yeniden kodlanır, EXIF silinir. PDF'ler formlardaki PDF kurallarıyla doğrulanır.
 - `nh3`: `img[src, alt]` eklendi; `src` yalnızca `/medya/duyurular/gorseller/<32 hex>.jpg`. Bağlantı `href`'i `https:`, `mailto:` veya `/medya/duyurular/belgeler/<32 hex>.pdf` olabilir. Editör de yalnızca bu adresleri kabul eder; yapıştırılan dış görseller girmez.
-- Alt metin (kapak ve metin içi görsel) isteğe bağlıdır (kullanıcı kararı).
+- Görselin açıklaması isteğe bağlı bir **alt yazıdır** ve ekranda görünür (kullanıcı kararı: açıklama yalnızca `alt` niteliğinde kaldığında hiçbir yerde görünmüyordu). Metinde `<figure><img alt=""><figcaption>…</figcaption></figure>`; ekran okuyucu iki kez okumasın diye `alt` boştur. API'de kapak `{adres, alt_yazi}`.
+- Özet taslakta boş olabilir; onaya göndermek için gerekir. Böylece form özet yüzünden reddedilip seçilen kapak görseli kaybolmaz.
 - Ayrı "PDF ekleri" bölümü ve `DuyuruEki` tablosu kaldırıldı (kullanıcı kararı; tablo hiçbir sunucuya çıkmamıştı). PDF, editörde görünen adıyla bir bağlantı olarak metne girer.
 - Görsel ve PDF düğümleri yeni bir npm paketi eklenmeden, Tiptap çekirdeğiyle yazıldı.
 - API metindeki görsel ve PDF adreslerini ve kapağı tam adres olarak verir; site derlenirken indirir (STATUS, Astro–API maddesi).
