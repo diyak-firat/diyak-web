@@ -13,7 +13,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -426,3 +426,37 @@ def duyurunun_formlari(duyuru: Duyuru):
     return Form.objects.filter(etkinlik_id=duyuru.etkinlik_id).annotate(
         yanit_sayisi=Count("yanitlar", filter=~Q(yanitlar__durum="ret"))
     )
+
+
+def ana_ekran_formlari(kullanici) -> list[dict] | None:
+    """Ana ekrandaki "Açık formlar" (PANEL.md §5): doluluk ve son 7 günün yanıt sayısı.
+
+    Yalnızca sayılar gösterilir, kişisel veri yok. Formlar listesini görenler görür; yanıt sayfasına
+    bağlantı yalnızca yanıtları görmeye yetkili olana verilir.
+    """
+    if not yetki.icerigi_gorebilir_mi(kullanici):
+        return None
+    simdi = timezone.now()
+    formlar = (
+        Form.objects.filter(durum=FormDurumu.ACIK)
+        .select_related("etkinlik")
+        .annotate(son_yedi_gun=Count("yanitlar", filter=Q(yanitlar__gonderim__gte=simdi - timedelta(days=7))))
+        .order_by(F("kapanis").asc(nulls_last=True), "pk")
+    )
+    hepsi = yetki.onaylayabilir_mi(kullanici) or yetki.rolu_var(kullanici, Rol.DANISMAN)
+    sahibi = set() if hepsi else set(Form.objects.filter(sahipler=kullanici).values_list("pk", flat=True))
+    satirlar = []
+    for f in formlar:
+        dolu = f.dolu_yer_sayisi() if f.kontenjan else None
+        satirlar.append(
+            {
+                "form": f,
+                "kisi": f.kayit_sayisi(),
+                "dolu": dolu,
+                "yuzde": min(100, round(100 * dolu / f.kontenjan)) if f.kontenjan else None,
+                "son_yedi_gun": f.son_yedi_gun,
+                "acilmadi": f.acilis is not None and f.acilis > simdi,
+                "yanit_gorebilir": hepsi or f.pk in sahibi,
+            }
+        )
+    return satirlar

@@ -203,6 +203,7 @@ def ana(request):
     from apps.duyurular.models import Durum, Duyuru
     from apps.ekip.models import Degisiklik, DegisiklikDurumu
 
+    from .formlar import ana_ekran_formlari
     from .kaynaklar import ana_ekran_ozeti as kaynak_ozeti
 
     k = request.user
@@ -234,6 +235,7 @@ def ana(request):
         request,
         "panel/ana.html",
         {
+            "acik_formlar": ana_ekran_formlari(k),
             "onay_satirlari": _onay_satirlari(onay_bekleyenler, form_bekleyenler, ekip_bekleyen, silme_istekleri, kaynak),
             "taslak_satirlari": _taslak_satirlari(taslaklarim, kaynak["kaynak_taslaklarim"]),
             "rollerim": rollerim,

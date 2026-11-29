@@ -332,6 +332,10 @@ Paylaşım bağlantısı, karekod veya sitedeki "Kayıt ol" düğmesi formun dol
 - **Erken kapatmak:** form sahibi veya Yönetim Kurulu **Formu şimdi kapat**a basar; pencerede onaylar.
 - **Silmek:** yalnızca hiç onaylanmamış taslak silinir. Açılmış form kapatılır, silinmez.
 
+### Ana ekranda açık formlar
+
+Ana ekrandaki **Açık formlar** tablosu yanıt alan her formu gösterir: **Kişi** (yanıt veren kişi sayısı; reddedilenler hariç, aynı kişinin birden çok yanıtı tek sayılır), **Kontenjan** (kabul edilenler / kontenjan ve yüzdesi), **Son 7 gün** (gelen yanıt sayısı) ve kapanış. Kişi sayısına tıklayınca, yanıtları görme yetkiniz varsa yanıt tablosu açılır.
+
 ### Yanıtlar
 
 Formun sayfasındaki **Yanıtlar (N)** düğmesi ya da Formlar listesindeki yanıt sayısı yanıt tablosunu açar. Görebilenler: formun sahipleri, Yönetim Kurulu ve Danışman (yalnızca görür). Başka formların sahipleri ve teknik sorumlu göremez. Tabloyu her açışınız işlem kaydına yazılır.

@@ -9,7 +9,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 - [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası
 - [x] **A5 · Yanıtlar ve saklama**: yanıt tablosu (arama, durum süzgeci, sayfalama), durum ve katılım işaretleme, katılmama notu, CSV (formül enjeksiyonu korumalı, BOM), tek yanıt silme (YK, onay penceresi), görüntüleme / CSV / silme işlem kaydında; gece görevi: kapanışı geçen formu kapatma, silinme tarihi gelen yanıtları silme ve arşivleme, kapanışsız formda yanıt başına saklama
-- [ ] **A6 · Cilalama**: ana ekranda açık formlar ve doluluk oranları, son 7 günün yanıt sayıları (PANEL.md §5); rehberi panelde **Yardım** sayfası olarak gösterme; aydınlatma metni sürümleri için panel ekranı (şimdilik Admin); rehbere sahte veriyle ekran görüntüleri
+- [ ] **A6 · Cilalama**: ~~ana ekranda açık formlar ve doluluk oranları, son 7 günün yanıt sayıları~~ (bitti); rehberi panelde **Yardım** sayfası olarak gösterme; aydınlatma metni sürümleri için panel ekranı (şimdilik Admin); rehbere sahte veriyle ekran görüntüleri
 
 ## Sıradaki
 

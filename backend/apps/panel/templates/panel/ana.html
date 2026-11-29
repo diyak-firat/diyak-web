@@ -34,6 +34,37 @@
 </section>
 {% endif %}
 
+{% if acik_formlar is not None %}
+<section class="bolum" aria-labelledby="acik-formlar">
+  <h2 id="acik-formlar">Açık formlar</h2>
+  {% if acik_formlar %}
+  <div class="tablo-kutu">
+    <table class="ana-tablo">
+      <colgroup><col><col class="sutun-sayi"><col class="sutun-doluluk"><col class="sutun-sayi"><col class="sutun-tarih"></colgroup>
+      <thead><tr><th scope="col">Form</th><th scope="col">Kişi</th><th scope="col">Kontenjan</th><th scope="col">Son 7 gün</th><th scope="col">Kapanış</th></tr></thead>
+      <tbody>
+        {% for r in acik_formlar %}
+        <tr>
+          <td><a href="{% url 'panel:form' r.form.pk %}">{{ r.form.baslik }}</a>{% if r.acilmadi %} <span class="etiket etiket-cizgi">Açılış {{ r.form.acilis|date:"d.m H:i" }}</span>{% endif %}</td>
+          <td class="tarih">{% if r.yanit_gorebilir %}<a href="{% url 'panel:form_yanitlar' r.form.pk %}">{{ r.kisi }}</a>{% else %}{{ r.kisi }}{% endif %}</td>
+          <td>{% if r.dolu is not None %}
+            <svg class="doluluk" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="doluluk-zemin" width="100" height="6" rx="3"/><rect class="doluluk-dolu" width="{{ r.yuzde }}" height="6" rx="3"/></svg>
+            <span class="tarih">{{ r.dolu }} / {{ r.form.kontenjan }}</span> <span class="ikincil">(%{{ r.yuzde }})</span>
+          {% else %}<span class="ikincil">Sınırsız</span>{% endif %}</td>
+          <td class="tarih">{{ r.son_yedi_gun }}</td>
+          <td class="tarih">{% if r.form.kapanis %}{{ r.form.kapanis|date:"d.m.Y H:i" }}{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="ikincil ust-bosluk">Kişi: yanıt veren kişi sayısı (reddedilenler hariç; aynı kişinin birden çok yanıtı tek sayılır). Kontenjan: kabul edilenler. Son 7 gün: gelen yanıt sayısı.</p>
+  {% else %}
+  <p class="bos-durum">Şu an yanıt alan form yok.</p>
+  {% endif %}
+</section>
+{% endif %}
+
 {% if taslak_satirlari is not None %}
 <section class="bolum" aria-labelledby="taslaklarim">
   <h2 id="taslaklarim">Taslaklarım</h2>
