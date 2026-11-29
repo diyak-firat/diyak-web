@@ -39,7 +39,7 @@ const etkinlik = data.etiket === 'Etkinlik' ? data.etkinlik : undefined;
     )}
 
     {etkinlik && (
-      <dl class="event">
+      <dl class="event-box">
         <div>
           <dt>Tarih ve saat</dt>
           <dd>
@@ -113,7 +113,7 @@ const etkinlik = data.etiket === 'Etkinlik' ? data.etkinlik : undefined;
     line-height: 1.6;
     color: var(--text);
   }
-  .event {
+  .event-box {
     display: flex;
     flex-wrap: wrap;
     gap: 16px 40px;
@@ -122,14 +122,14 @@ const etkinlik = data.etiket === 'Etkinlik' ? data.etkinlik : undefined;
     background: var(--tint);
     border-radius: var(--radius);
   }
-  .event dt {
+  .event-box dt {
     font-family: var(--mono);
     font-size: 12px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted);
   }
-  .event dd {
+  .event-box dd {
     margin: 4px 0 0;
     font-size: 16px;
     color: var(--navy);
