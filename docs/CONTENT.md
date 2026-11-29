@@ -16,6 +16,8 @@ DIYAK_API=https://panel.<alan-adi> DIYAK_API_ZORUNLU=1 npm run build  # canlı: 
 
 `npm run dev` ile çalışırken görseller ve PDF'ler panelin adresinden gösterilir; `npm run build` onları `dist/medya/` altına kopyalar.
 
+Panelde yayımlanan içeriğin sitede göründüğünü yerelde görmek için repo kökünde `python3 araclar/yerel_site.py` çalıştırın: site http://localhost:4400 adresinde sunulur ve panelde bir şey yayımlanınca birkaç saniye içinde yeniden derlenir.
+
 ## GitHub'da tarayıcıdan düzenleme
 
 1. Repoda ilgili dosyayı açın.

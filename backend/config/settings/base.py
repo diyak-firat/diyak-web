@@ -102,6 +102,10 @@ KAYIT_IP_SINIRI = int(env("KAYIT_IP_SINIRI", "300"))
 # verilebilir (ör. teknik ekibin ortak kutusu). Kişi başına saatte en fazla SORUN_BILDIRIM_SINIRI.
 SORUN_BILDIRIM_EPOSTASI = env("SORUN_BILDIRIM_EPOSTASI", "").strip()
 SORUN_BILDIRIM_SINIRI = int(env("SORUN_BILDIRIM_SINIRI", "5"))
+# Panelde yayına etki eden işlemden sonra sitenin yeniden derlenmesi (deploy hook; K-39). Adres gizlidir,
+# yalnızca sunucudaki .env'de tutulur. Boşsa derleme istenmez. Pencere içindeki işlemler birleşir.
+SITE_DERLEME_ADRESI = env("SITE_DERLEME_ADRESI", "").strip()
+SITE_DERLEME_PENCERESI = int(env("SITE_DERLEME_PENCERESI", "60"))
 KAYIT_IP_PENCERESI = int(env("KAYIT_IP_PENCERESI", "600"))  # saniye
 
 # 2FA (PANEL.md §9): TOTP, telefon uygulamasıyla. Hatalı kodlarda django-otp bekleme süresi uygular.

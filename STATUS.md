@@ -67,7 +67,7 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Sentry ve uptime/disk izleme
 
 **Yönetim paneli** (PANEL.md §12)
-- [ ] **Deploy hook:** panelde yayımlama, yayından kaldırma, yayındaki içeriği düzenleme, kaynak sırası ve ekip onayı Cloudflare Pages deploy hook'unu tetiklesin (1 dakikalık pencerede birleştirme; Valkey var). Hook adresi gizlidir, ortam değişkeninde tutulur. Cloudflare Pages'te `DIYAK_API` ve `DIYAK_API_ZORUNLU=1` tanımlanmalı
+- [ ] Cloudflare Pages'te deploy hook oluştur, adresini sunucudaki `.env`'e `SITE_DERLEME_ADRESI` olarak yaz (repoya değil); Pages ortamında `DIYAK_API` ve `DIYAK_API_ZORUNLU=1` tanımla (K-38, K-39)
 - [ ] `faz1_aktar`: yalnızca gündemde gerçek Markdown gönderisi olursa gerekir (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
 - [ ] A3 · Ekip sayfası: panelden yönetim, yayın onayı, fotoğraflar, `ekip.json`'dan aktarım. Akademik danışman ve ekip üyelerinin gerçek bilgileri ilk kez bu arayüzden girilecek; panelin ilk gerçek testi olur (o zamana kadar `ekip.json` yer tutucu kalır)
 
@@ -83,6 +83,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Deploy hook** (K-39): yayına etki eden işlemler (işlem kaydından) site derlemesini ister, 60 sn pencerede birleşir; yerel tanıtım için `araclar/yerel_site.py`
 - [x] Panelde **Sorun bildir** (sol menünün altında; e-postayla Teknik sorumlulara, sorgusuz sayfa yolu, saatte 5)
 - [x] **Site panel içeriğini gösteriyor** (K-38): `DIYAK_API` tanımlıysa gündem, ekip ve kaynaklar derlemede API'den okunur; görseller ve PDF'ler `dist/medya/`'ya kopyalanır; API'ye ulaşılamazsa dosyalara dönülür (`DIYAK_API_ZORUNLU=1` ile durur). Gündem sayfasında kapak ve alt yazısı, bitiş saati, harita bağlantısı ve kayıt düğmesi
 - [x] Dosya kutuları yüklü dosya varken "Dosya seçilmedi" demez (duyuru kapağı, kaynak PDF'i, ekip fotoğrafı); tam sayfa önizleme yeni sekmede açılır, indirme bağlantıları kaydedilmemiş değişiklik uyarısı çıkarmaz
