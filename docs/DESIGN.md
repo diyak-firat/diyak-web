@@ -97,7 +97,7 @@ Tüm renkler `frontend/src/styles/tokens.css` içinde tanımlıdır. Kodda sabit
 
 Ekip sayfasında açıklama metni, birim görev tanımları ve "Ana sayfa / Ekip" yol göstericisi **bilinçli olarak yok**.
 
-**Gündem arşivi** (`/gundem`) ve **gönderi sayfası** (`/gundem/<ad>`): aynı satır düzeni ve tipografi.
+**Gündem arşivi** (`/gundem`) ve **gönderi sayfası** (`/gundem/<ad>`): aynı satır düzeni ve tipografi. Gönderi sayfasında metin 720px sütundadır; kapak ve metindeki görseller 960px'e kadar (dar ekranda ekran genişliğinde) iki yana taşar, alt yazıları görselin altında küçük gri yazıyla durur. Panel önizlemesi aynı düzeni kullanır.
 
 ## Erişilebilirlik
 

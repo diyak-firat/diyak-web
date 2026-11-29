@@ -137,6 +137,17 @@ const etkinlik = data.etiket === 'Etkinlik' ? data.etkinlik : undefined;
   .cover {
     margin: 28px 0 0;
   }
+  /* Metin 720px sütunda kalır; kapak ve metindeki görseller 960px'e kadar iki yana taşar
+     (ekran daha darsa ekran genişliği eksi kenar boşlukları). Panel önizlemesi de aynı (panel.css). */
+  .cover,
+  .body :global(figure),
+  .body > :global(img) {
+    position: relative;
+    left: 50%;
+    width: min(960px, 100vw - 2 * var(--gutter));
+    max-width: none;
+    transform: translateX(-50%);
+  }
   .cover img,
   .body :global(img) {
     display: block;
