@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts import yetki
 from apps.duyurular import servisler
-from apps.duyurular.models import Durum, Duyuru, Etiket, SilmeIstegi
+from apps.duyurular.models import Durum, Duyuru, DuyuruEki, Etiket, SilmeIstegi
 from apps.onay import akis
 
 from .erisim import panel_gerekli
@@ -21,7 +21,7 @@ from .eposta import (
     silme_istegi_epostasi_gonder,
     silme_karari_epostasi_gonder,
 )
-from .forms import DuyuruFormu, DuzeltmeFormu, SilmeIstegiFormu
+from .forms import DuyuruEkiFormu, DuyuruFormu, DuzeltmeFormu, SilmeIstegiFormu
 
 goruntuleyen = panel_gerekli(yetki.icerigi_gorebilir_mi)
 hazirlayan = panel_gerekli(yetki.icerik_hazirlayabilir_mi)
@@ -76,7 +76,7 @@ def liste(request):
 def _baslangic(duyuru: Duyuru | None) -> dict:
     if duyuru is None:
         return {"etiket": Etiket.DUYURU}
-    veri = {"baslik": duyuru.baslik, "etiket": duyuru.etiket, "ozet": duyuru.ozet, "govde": duyuru.govde}
+    veri = {"baslik": duyuru.baslik, "etiket": duyuru.etiket, "ozet": duyuru.ozet, "govde": duyuru.govde, "kapak_alt": duyuru.kapak_alt}
     if e := duyuru.etkinlik:
         veri.update(
             etkinlik_bicimi="cevrim_ici" if e.cevrim_ici else "yuz_yuze",
@@ -94,9 +94,15 @@ def _kaydet_ve_ilerle(request, form, duyuru):
     if islem == "yayimla" and not yetki.onaylayabilir_mi(request.user):
         raise PermissionDenied
     try:
-        duyuru = servisler.kaydet_duyuru(request.user, form.duyuru_verisi(), duyuru, form.etkinlik_bilgisi())
+        duyuru = servisler.kaydet_duyuru(
+            request.user, form.duyuru_verisi(), duyuru, form.etkinlik_bilgisi(),
+            kapak=form.cleaned_data.get("kapak"), kapak_kaldir=form.cleaned_data.get("kapak_kaldir", False),
+        )
     except ValidationError as hata:
-        _hata_mesaji(request, hata)
+        if not hasattr(hata, "error_dict"):
+            form.add_error("kapak", hata)  # görsel okunamadı, çok büyük vb.
+        else:
+            _hata_mesaji(request, hata)
         return None
     try:
         if islem in ("onaya_gonder", "yayimla") and duyuru.durum == Durum.TASLAK:
@@ -117,7 +123,7 @@ def _kaydet_ve_ilerle(request, form, duyuru):
 
 @hazirlayan
 def yeni(request):
-    form = DuyuruFormu(request.POST or None, initial=_baslangic(None))
+    form = DuyuruFormu(request.POST or None, request.FILES or None, initial=_baslangic(None))
     if request.method == "POST" and form.is_valid():
         if (yanit := _kaydet_ve_ilerle(request, form, None)) is not None:
             return yanit
@@ -125,11 +131,17 @@ def yeni(request):
 
 
 def _duzenleme_baglami(request, form, duyuru):
+    from django.conf import settings
+
+    from apps.duyurular.temizle import GORSEL_KLASORU
+
     return {
         "form": form,
         "duyuru": duyuru,
         "yk": yetki.onaylayabilir_mi(request.user),
         "simdi": timezone.now(),
+        "gorsel_oneki": f"{settings.MEDIA_URL}{GORSEL_KLASORU}/",
+        "ek_formu": DuyuruEkiFormu(),
         **(_silme_baglami(request, duyuru) if duyuru else {}),
         **(_kayit_baglami(request, duyuru) if duyuru else {}),
     }
@@ -139,7 +151,7 @@ def _duzenleme_baglami(request, form, duyuru):
 def detay(request, pk: int):
     duyuru = get_object_or_404(Duyuru.objects.select_related("etkinlik", "olusturan", "onaylayan"), pk=pk)
     if servisler.duzenleyebilir_mi(request.user, duyuru):
-        form = DuyuruFormu(request.POST or None, initial=_baslangic(duyuru))
+        form = DuyuruFormu(request.POST or None, request.FILES or None, initial=_baslangic(duyuru))
         if request.method == "POST" and form.is_valid():
             if (yanit := _kaydet_ve_ilerle(request, form, duyuru)) is not None:
                 return yanit
@@ -343,3 +355,58 @@ def silme_istegini_reddet(request, pk: int, istek_pk: int):
     except ValidationError as hata:
         _hata_mesaji(request, hata)
     return redirect("panel:duyuru", pk=pk)
+
+
+# --- Görseller ve PDF ekleri ---------------------------------------------------
+
+
+@require_POST
+@hazirlayan
+def gorsel_yukle(request):
+    """Editördeki "Görsel ekle" (editor.js): görsel işlenip kaydedilir, metne konacak adres döner."""
+    from django.http import JsonResponse
+
+    dosya = request.FILES.get("dosya")
+    if dosya is None:
+        return JsonResponse({"hata": "Görsel seçin."}, status=400)
+    try:
+        adres = servisler.metin_gorseli_kaydet(request.user, dosya)
+    except ValidationError as hata:
+        return JsonResponse({"hata": hata.messages[0]}, status=400)
+    return JsonResponse({"adres": adres})
+
+
+def _ekler_adresi(pk: int) -> str:
+    return reverse("panel:duyuru", args=[pk]) + "#ekler"
+
+
+@require_POST
+@hazirlayan
+def ek_ekle(request, pk: int):
+    duyuru = get_object_or_404(Duyuru, pk=pk)
+    form = DuyuruEkiFormu(request.POST, request.FILES)
+    if not form.is_valid():
+        messages.error(request, "Ek için ad ve PDF dosyası seçin.")
+        return redirect(_ekler_adresi(pk))
+    try:
+        servisler.ek_ekle(request.user, duyuru, form.cleaned_data["dosya"], form.cleaned_data["ad"])
+        messages.success(request, "PDF eklendi.")
+    except ValidationError as hata:
+        _hata_mesaji(request, hata)
+    return redirect(_ekler_adresi(pk))
+
+
+@require_POST
+@hazirlayan
+def ek_sil(request, pk: int, ek_pk: int):
+    ek = get_object_or_404(DuyuruEki, pk=ek_pk, duyuru_id=pk)
+    servisler.ek_sil(request.user, ek)
+    messages.success(request, "Ek kaldırıldı.")
+    return redirect(_ekler_adresi(pk))
+
+
+@goruntuleyen
+def ek_indir(request, pk: int, ek_pk: int):
+    from apps.formlar.dosyalar import ek_yaniti
+
+    return ek_yaniti(get_object_or_404(DuyuruEki, pk=ek_pk, duyuru_id=pk))

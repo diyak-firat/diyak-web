@@ -118,6 +118,16 @@ class DuyuruFormu(forms.Form):
         help_text="Gündem listesinde başlığın altında görünür. En fazla 300 karakter.",
     )
     govde = forms.CharField(label="Metin", required=False, widget=forms.Textarea(attrs={"rows": 14}))
+    kapak = forms.FileField(
+        label="Kapak görseli", required=False,
+        widget=forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+        help_text="İsteğe bağlı. JPEG, PNG veya WebP, en fazla 10 MB. Sunucuda küçültülür ve konum gibi gizli bilgileri (EXIF) silinir.",
+    )
+    kapak_alt = forms.CharField(
+        label="Kapak görselinin açıklaması", max_length=200, required=False,
+        help_text="Görseli göremeyenler için bir cümle, ör. “Atölyede bilgisayar başında çalışan öğrenciler”. Kapak varsa zorunlu.",
+    )
+    kapak_kaldir = forms.BooleanField(label="Kapak görselini kaldır", required=False)
     etkinlik_bicimi = forms.ChoiceField(
         label="Biçim", required=False, initial=ETKINLIK_BICIMLERI[0][0], choices=ETKINLIK_BICIMLERI,
     )
@@ -176,7 +186,7 @@ class DuyuruFormu(forms.Form):
         return temiz
 
     def duyuru_verisi(self) -> dict:
-        return {k: self.cleaned_data[k] for k in ("baslik", "etiket", "ozet", "govde")}
+        return {k: self.cleaned_data[k] for k in ("baslik", "etiket", "ozet", "govde", "kapak_alt")}
 
     def etkinlik_bilgisi(self) -> dict | None:
         zaman, yer = self.cleaned_data.get("etkinlik_baslangic"), (self.cleaned_data.get("etkinlik_yer") or "").strip()
@@ -524,3 +534,7 @@ class SiraIstegiReddiFormu(forms.Form):
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text="Not isteği gönderen kişiye panelde gösterilir.",
     )
+
+
+class DuyuruEkiFormu(FormEkiFormu):
+    ad = forms.CharField(label="Görünen ad", max_length=150, help_text="ör. “Etkinlik programı”")

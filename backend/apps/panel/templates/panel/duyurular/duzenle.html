@@ -18,7 +18,7 @@
 {% endif %}
 
 <div class="duzen-iki">
-  <form method="post" novalidate id="duyuru-formu" data-duyuru-formu data-kaydedilmemis-uyari>
+  <form method="post" enctype="multipart/form-data" novalidate id="duyuru-formu" data-duyuru-formu data-kaydedilmemis-uyari>
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="form-hata" role="alert">{% for h in form.non_field_errors %}<p>{{ h }}</p>{% endfor %}</div>{% endif %}
     {% with a=form.baslik %}{% include "panel/_alan.html" %}{% endwith %}
@@ -37,10 +37,17 @@
       {% if duyuru.durum == 'yayinda' %}<p class="form-yardim">Yayındaki etkinliğin tarihini ve yerini yalnızca Yönetim Kurulu değiştirebilir.</p>{% endif %}
     </fieldset>
     {% with a=form.ozet %}{% include "panel/_alan.html" %}{% endwith %}
-    <div class="form-alan form-alan-genis" data-editor data-etiket="govde-etiketi">
+    <fieldset class="alan-grubu kapak-grubu">
+      <legend>Kapak görseli <span class="ikincil">(isteğe bağlı)</span></legend>
+      {% if duyuru.kapak_gorseli %}<img class="kapak-kucuk" src="{{ duyuru.kapak_gorseli.url }}" alt="">{% endif %}
+      {% with a=form.kapak %}{% include "panel/_alan.html" %}{% endwith %}
+      {% with a=form.kapak_alt %}{% include "panel/_alan.html" %}{% endwith %}
+      {% if duyuru.kapak_gorseli %}{% with a=form.kapak_kaldir %}{% include "panel/_onay_alani.html" %}{% endwith %}{% endif %}
+    </fieldset>
+    <div class="form-alan form-alan-genis" data-editor data-etiket="govde-etiketi" data-gorsel-adresi="{% url 'panel:duyuru_gorsel' %}" data-gorsel-oneki="{{ gorsel_oneki }}">
       <label id="govde-etiketi" for="{{ form.govde.id_for_label }}">{{ form.govde.label }}</label>
       {{ form.govde }}
-      <noscript><p class="form-yardim">JavaScript kapalı: metni paragraflar halinde yazın. Biçimlendirme için &lt;p&gt;, &lt;strong&gt;, &lt;em&gt; kullanılabilir.</p></noscript>
+      <noscript><p class="form-yardim">JavaScript kapalı: metni paragraflar halinde yazın. Biçimlendirme için &lt;p&gt;, &lt;strong&gt;, &lt;em&gt; kullanılabilir. Görsel eklemek için JavaScript gerekir.</p></noscript>
       {% for h in form.govde.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
     </div>
     <div class="dugmeler">
@@ -56,13 +63,35 @@
 
   <section class="onizleme-kutu" aria-labelledby="onizleme-baslik">
     <h2 id="onizleme-baslik" class="ust-baslik">Önizleme</h2>
-    {% include "panel/duyurular/_onizleme.html" with baslik=form.baslik.value ozet=form.ozet.value etiket=form.etiket.value etiket_adi=duyuru.get_etiket_display|default:"Duyuru" govde=duyuru.govde tarih=duyuru.yayin_tarihi|default:simdi etkinlik_zaman=duyuru.etkinlik.baslangic etkinlik_bitis=duyuru.etkinlik.bitis etkinlik_yer=duyuru.etkinlik.yer etkinlik_harita=duyuru.etkinlik.harita_baglantisi %}
+    {% include "panel/duyurular/_onizleme.html" with kapak=duyuru.kapak_gorseli kapak_alt=duyuru.kapak_alt ekler=duyuru.ekler.all baslik=form.baslik.value ozet=form.ozet.value etiket=form.etiket.value etiket_adi=duyuru.get_etiket_display|default:"Duyuru" govde=duyuru.govde tarih=duyuru.yayin_tarihi|default:simdi etkinlik_zaman=duyuru.etkinlik.baslangic etkinlik_bitis=duyuru.etkinlik.bitis etkinlik_yer=duyuru.etkinlik.yer etkinlik_harita=duyuru.etkinlik.harita_baglantisi %}
   </section>
 </div>
 
 {% include "panel/duyurular/_kayit_formu.html" %}
 
 {% if duyuru %}
+<section class="bolum" id="ekler" aria-labelledby="ekler-baslik">
+  <h2 id="ekler-baslik">PDF ekleri</h2>
+  <p class="aciklama">Program, afiş gibi belgeler. Sitede duyurunun altında indirme bağlantısı olarak görünür. Yalnızca PDF, en fazla 10 MB, en fazla 10 ek.</p>
+  {% if duyuru.ekler.all %}
+  <ul class="ek-listesi">
+    {% for ek in duyuru.ekler.all %}
+    <li>
+      <a href="{% url 'panel:duyuru_ek_indir' duyuru.pk ek.pk %}">{{ ek.ad }}</a>
+      <form method="post" action="{% url 'panel:duyuru_ek_sil' duyuru.pk ek.pk %}">{% csrf_token %}<button type="submit" class="metin-dugme">Kaldır<span class="gorunmez">: {{ ek.ad }}</span></button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="{% url 'panel:duyuru_ek_ekle' duyuru.pk %}" enctype="multipart/form-data" class="ek-formu ust-bosluk">
+    {% csrf_token %}
+    {% with a=ek_formu.ad %}{% include "panel/_alan.html" %}{% endwith %}
+    {% with a=ek_formu.dosya %}{% include "panel/_alan.html" %}{% endwith %}
+    <button type="submit" class="dugme-ikincil">PDF ekle</button>
+  </form>
+  <p class="ikincil ust-bosluk">Ek eklemeden önce yukarıdaki değişiklikleri kaydedin.</p>
+</section>
+
 <section class="bolum" aria-labelledby="diger-islemler">
   <h2 id="diger-islemler">Diğer işlemler</h2>
   {% include "panel/duyurular/_silme_bekleyen.html" %}

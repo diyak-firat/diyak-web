@@ -19,6 +19,7 @@ urlpatterns = [
     path("api/saglik/", api.saglik, name="saglik"),
     path("api/duyurular/", duyuru_api.DuyuruListesi.as_view(), name="api_duyurular"),
     path("api/duyurular/<slug:slug>/", duyuru_api.DuyuruAyrintisi.as_view(), name="api_duyuru"),
+    path("api/duyurular/<slug:slug>/ekler/<int:pk>/", duyuru_api.ek, name="api_duyuru_eki"),
     path("api/ekip/", ekip_api.ekip, name="api_ekip"),
     path("api/kaynaklar/", kaynak_api.kaynaklar, name="api_kaynaklar"),
     path("api/kaynaklar/<slug:slug>/pdf/", kaynak_api.pdf, name="api_kaynak_pdf"),

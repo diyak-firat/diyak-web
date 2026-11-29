@@ -130,7 +130,7 @@ Tüm ekranlar Türkçe.
 | **Giriş** | E-posta + şifre, ardından 2FA kodu | Herkes |
 | **Ana ekran** | **Onay bekleyenler** (Yönetim Kurulu için en üstte), taslaklarım, açık formlar ve doluluk oranları, son 7 günün yanıt sayıları | Herkes (yetkisine göre) |
 | **Duyurular** | Liste: başlık, etiket, etkinlik tarihi, durum, son değişiklik. Filtre: durum, etiket, etkinlik zamanı (yaklaşan / geçmiş) | Editör, Yönetim Kurulu |
-| **Duyuru düzenle** | Başlık, etiket, özet, metin editörü, kapak görseli. Etiket "Etkinlik" ise etkinlik bilgisi: biçim (yüz yüze / çevrim içi), başlangıç, bitiş, yer, harita bağlantısı (yalnızca yüz yüze). Etkinliklerin ayrı ekranı yoktur (K-31). **Canlı önizleme** (sitedeki gönderi sayfasının görünümü). Düğmeler: Kaydet · Onaya gönder · (Yönetim Kurulu) Yayımla | Editör, Yönetim Kurulu |
+| **Duyuru düzenle** | Başlık, etiket, özet, metin editörü (metin içi görsel, alt metin zorunlu), kapak görseli ve açıklaması, PDF ekleri. Etiket "Etkinlik" ise etkinlik bilgisi: biçim (yüz yüze / çevrim içi), başlangıç, bitiş, yer, harita bağlantısı (yalnızca yüz yüze). Etkinliklerin ayrı ekranı yoktur (K-31). **Canlı önizleme** (sitedeki gönderi sayfasının görünümü). Düğmeler: Kaydet · Onaya gönder · (Yönetim Kurulu) Yayımla | Editör, Yönetim Kurulu |
 | **Formlar** | Liste: başlık, etkinlik, durum, yanıt / kontenjan, kapanış. Filtre: durum. Etkinlik duyurusunun sayfasında "Kayıt formu" bölümü ve **Kayıt formu ekle** düğmesi | Editör, Yönetim Kurulu, Danışman (görür) |
 | **Form oluştur / düzenle** | Form ayarları (bağlı etkinlik, açılış, kapanış, kontenjan, kayıt usulü, birden çok yanıt, tekil alan, kayıt sonrası mesaj ve bağlantı, aydınlatma metni, saklama süresi, açık rıza, form sahipleri, kapak görseli, PDF ekleri) ve sorular (§7). Formun **canlı önizlemesi**. **Paylaş** kutusu: bağlantı, simgeli kopyalama düğmesi, karekod (PNG ve SVG) | Editör, Yönetim Kurulu |
 | **Onay ekranı** | Onaya gönderilen duyuru, form veya ekip değişikliğinin tam görünümü; formlar için kontrol listesi; Onayla / Düzeltme iste (not ile) | Yönetim Kurulu |
@@ -171,7 +171,9 @@ duyurular.Duyuru
   etiket            Etkinlik | Duyuru | Çağrı | Yayın
   ozet              str ≤ 300
   govde             temizlenmiş HTML (§9)
-  kapak_gorseli     dosya referansı, isteğe bağlı
+  kapak_gorseli     isteğe bağlı; yeniden kodlanır, EXIF silinir (en çok 1600 px genişlik)
+  kapak_alt         kapak görselinin açıklaması (alt metin); kapak varsa onaya göndermek için zorunlu
+  ekler             → DuyuruEki (PDF), en çok 10
   etkinlik          → etkinlikler.Etkinlik, isteğe bağlı
   durum             taslak | onay_bekliyor | yayinda | kaldirildi | iptal (K-32)
   yayin_tarihi      yayımlanınca dolar
@@ -183,6 +185,9 @@ etkinlikler.Etkinlik           Ayrı ekranı yok; etkinlik etiketli duyurunun i�
   cevrim_ici        bool (ekranda "Biçim: yüz yüze / çevrim içi")
   harita_baglantisi yalnızca Google Haritalar, yalnızca yüz yüze etkinlikte
   iptal_tarihi      yanıtı olan etkinlik silinmez, iptal edilir (K-32)
+
+duyurular.DuyuruEki           Duyuruya eklenen PDF; yalnızca duyuru yayındayken herkese açık, indirme olarak
+  duyuru, ad, dosya, sira
 
 duyurular.SilmeIstegi         Editörün silme isteği; Başkan veya Başkan Yrd. karar verir (K-32)
   duyuru, isteyen, gerekce, durum (bekliyor | onaylandi | reddedildi)
@@ -463,10 +468,11 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 - Django Admin yalnızca teknik sorumlulara açık. `Yanit` modeli Admin'e kaydedilmez veya içerik alanları gizlenir.
 
 **Girdi ve çıktı**
-- Duyuru metni editörden HTML olarak gelir ve **kaydedilmeden önce** `nh3` ile izin listesine göre temizlenir. İzin listesi: `p, br, h2, h3, strong, em, a[href], ul, ol, li, blockquote`. Bağlantılar `rel="noopener noreferrer"` alır, yalnızca `https:` ve `mailto:` adreslerine izin verilir.
+- Duyuru metni editörden HTML olarak gelir ve **kaydedilmeden önce** `nh3` ile izin listesine göre temizlenir. İzin listesi: `p, br, h2, h3, strong, em, a[href], ul, ol, li, blockquote, img[src, alt]`. Bağlantılar `rel="noopener noreferrer"` alır, yalnızca `https:` ve `mailto:` adreslerine izin verilir. **Görsel (`img`) yalnızca panelden yüklenip sunucuda yeniden kodlanmış duyuru görselinin adresini gösterebilir** (`/medya/duyurular/gorseller/<32 hex>.jpg`); dış adresli, `data:` veya başka yoldaki görsel tamamen atılır (K-37). Her görselin alt metni olmadan duyuru onaya gönderilemez.
 - Form etiketleri ve yanıtlar her zaman kaçışlanarak gösterilir. Hiçbir yerde `|safe` / `mark_safe` kullanılmaz (temizlenmiş duyuru gövdesi hariç).
 - **CSV dışa aktarımı:** `=`, `+`, `-`, `@`, tab veya satır başı ile başlayan hücrelerin başına `'` eklenir (Excel formül enjeksiyonu). Dosya UTF-8 BOM ile ve noktalı virgülle ayrılarak yazılır ki Türkçe Excel'de doğru açılsın. Katılmama notu CSV'ye girmez. Yanıt sayfaları ve CSV tarayıcı önbelleğine alınmaz.
-- Görseller (duyuru kapağı, ekip fotoğrafları) güvenli yükleme akışıyla gelir (ARCHITECTURE.md). Sunucuda yeniden boyutlandırılır ve EXIF bilgisi silinir.
+- Görseller (duyuru kapağı ve metin içi görselleri, ekip fotoğrafları) güvenli yükleme akışıyla gelir (ARCHITECTURE.md). Sunucuda yeniden boyutlandırılır ve EXIF bilgisi silinir.
+- PDF ekleri (form, duyuru, kaynak) içerikten doğrulanır, betik içerenler reddedilir ve yalnızca indirme olarak sunulur; duyuru ve kaynak PDF'i yalnızca içerik yayındayken herkese açıktır.
 
 **Herkese açık formlar**
 - Spam koruması: gizli tuzak alan; imzalı sayfa açılış zamanı (3 saniyeden hızlı veya imzasız gönderim reddedilir); aynı IP'den aynı forma 10 dakikada en fazla 300 gönderim (`KAYIT_IP_SINIRI`, `KAYIT_IP_PENCERESI` ile ayarlanır; kampüs ve yurt ağlarında çok kişi aynı IP'yi paylaştığı için yüksektir ve yalnızca kaba saldırıya karşıdır). Sayaç Valkey'de IP'nin tuzlu özetiyle tutulur, IP veritabanına yazılmaz; sayaca ulaşılamazsa kayıt yine alınır). Bota hata gösterilmez, başarı sayfası gösterilir, hiçbir şey kaydedilmez.

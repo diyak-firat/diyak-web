@@ -62,4 +62,31 @@
     hedef('govde').innerHTML = olay.detail.html;
   });
   guncelle();
+
+  // Kapak görseli: seçilen dosya önizlemede hemen görünür (yalnızca bu tarayıcıda; yükleme kaydedince olur).
+  const kapakGirdisi = alan('kapak');
+  const kapakKutusu = hedef('kapak');
+  const kapakGorseli = onizleme.querySelector('[data-onizleme-kapak-gorsel]');
+  if (kapakGirdisi && kapakKutusu) {
+    const kayitli = kapakGorseli.getAttribute('src');
+    let geciciAdres = null;
+    const kapakGuncelle = () => {
+      if (geciciAdres) URL.revokeObjectURL(geciciAdres);
+      geciciAdres = null;
+      const dosya = kapakGirdisi.files[0];
+      const kaldir = alan('kapak_kaldir');
+      if (dosya) {
+        geciciAdres = URL.createObjectURL(dosya);
+        kapakGorseli.src = geciciAdres;
+      } else if (kayitli && !(kaldir && kaldir.checked)) {
+        kapakGorseli.src = kayitli;
+      } else {
+        kapakGorseli.removeAttribute('src');
+      }
+      kapakGorseli.alt = alan('kapak_alt').value.trim();
+      kapakKutusu.hidden = !kapakGorseli.getAttribute('src');
+    };
+    form.addEventListener('change', kapakGuncelle);
+    alan('kapak_alt').addEventListener('input', kapakGuncelle);
+  }
 })();

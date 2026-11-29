@@ -899,6 +899,78 @@ fieldset.etkinlik-alanlari legend {
   user-select: none;
 }
 
+/* Duyuru görselleri ve ekleri */
+.editor-yuzey img,
+.onizleme-govde img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 1em;
+  border-radius: var(--radius);
+}
+.editor-yuzey img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.editor-gorsel input[type="file"] {
+  max-width: 260px;
+}
+.kapak-grubu {
+  max-width: 720px;
+}
+.kapak-kucuk {
+  display: block;
+  max-width: 240px;
+  height: auto;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+}
+.onizleme-kapak {
+  margin: 28px 0 0;
+}
+.onizleme-kapak[hidden] {
+  display: none;
+}
+.onizleme-kapak img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+.onizleme-ekler {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.onizleme-ekler h2 {
+  font-size: 20px;
+}
+.onizleme-ekler ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.onizleme-ekler li {
+  padding-block: 6px;
+}
+.ek-listesi {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ek-listesi li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.ek-formu {
+  max-width: 480px;
+}
+
 /* ---------- Ekip ---------- */
 
 .grup-basi {
