@@ -839,6 +839,43 @@ fieldset.etkinlik-alanlari legend {
 .sira-listesi .sira-girdi {
   width: 5em;
 }
+.sira-hucre {
+  white-space: nowrap;
+}
+.sira-tutamak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px 6px -10px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  vertical-align: middle;
+}
+.sira-tutamak:hover {
+  background: var(--chip);
+  color: var(--navy);
+}
+.sira-no {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-sira-satiri].tasiniyor {
+  background: var(--tint);
+  outline: 1px solid var(--line-strong);
+}
+[data-sira-satiri].tasiniyor .sira-tutamak {
+  cursor: grabbing;
+}
+[data-sira-govde].surukleniyor {
+  user-select: none;
+}
 
 /* ---------- Ekip ---------- */
 

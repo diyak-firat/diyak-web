@@ -336,15 +336,23 @@ def _tur_veya_404(tur: str) -> str:
 
 
 def _gonderilen_sira(request, mevcut: list[Kaynak]) -> list[int]:
-    """Her satırın sıra kutusundaki sayıya göre yeni sırayı çıkarır; eşit sayılarda eski sıra korunur."""
-    anahtarlar = []
-    for i, k in enumerate(mevcut):
+    """Satırların sıra numaralarından yeni sırayı çıkarır. Numaralar 1..n arasında ve her biri bir kez
+    kullanılmalı; aynı numara iki satırda olursa hangisinin önde olacağı belli olmadığı için reddedilir.
+
+    Sürükle-bırak ekranında numaraları betik yazar; JavaScript kapalıyken kişi elle yazar.
+    """
+    numaralar = {}
+    for k in mevcut:
         try:
-            deger = int(request.POST.get(f"sira_{k.pk}", ""))
+            numaralar[k.pk] = int(request.POST.get(f"sira_{k.pk}", ""))
         except ValueError as hata:
             raise ValidationError("Her satırın sırasına bir sayı yazın.") from hata
-        anahtarlar.append((deger, i, k.pk))
-    return [pk for _, _, pk in sorted(anahtarlar)]
+    if sorted(numaralar.values()) != list(range(1, len(mevcut) + 1)):
+        raise ValidationError(
+            f"Sıra numaraları 1'den {len(mevcut)}'e kadar olmalı ve her numara bir kez kullanılmalı "
+            "(ör. iki satırın yerini değiştirmek için 1 ile 2'yi takas edin)."
+        )
+    return sorted(numaralar, key=numaralar.get)
 
 
 @hazirlayan

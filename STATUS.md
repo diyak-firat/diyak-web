@@ -83,6 +83,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Kaynak sırası sürükle-bırak ve klavyeyle (ok tuşları) düzenlenir; aynı sıra numarası iki satıra yazılınca sessizce yok sayılmak yerine hata verilir
 - [x] **Kaynaklar yönetimi** (bu PR; K-36): `kaynaklar` uygulaması (yayın / veri kümesi / araç, bilgi satırı, https bağlantılar, PDF, BibTeX), duyurularla aynı onay akışı, sıralama isteği (Yönetim Kurulu onayı, liste değişirse geçersiz), silme isteği (K-32 kuralları), `/api/kaynaklar/` (sitenin şemasıyla) ve yayındaki kaynağın PDF'i, Kaynaklar ekranları, ana ekran ve rehber. `kaynaklar.json`'daki kayıtlar yer tutucu olduğu için aktarılmadı
 - [x] Önbellek ve kısa ömürlü sayaçlar için Valkey servisi ve `django-redis` (K-28)
 - [x] **A3 · Ekip sayfası** (PR #29 ve bu PR; K-27): dönem, grup ve kişi modelleri, Pillow ile fotoğraf işleme (EXIF silinir), onaylanan halin dondurulması, `/api/ekip/` (yalnızca yazılı yayın onaylı kişiler), Ekip ekranı (dönem açma, sitedeki bölümlerle başlatma, kişi ve fotoğraf, sıralama, önizleme), onay ekranı (sitedeki halden fark), rehber. `ekip.json`'daki kişiler yer tutucu olduğu için aktarılmadı; grup yapısı "sitedeki bölümlerle başlat" seçeneğiyle geliyor. Astro'nun ekip sayfasını API'den çekmesi gündemle birlikte (K-26)

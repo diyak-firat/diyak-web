@@ -326,3 +326,24 @@ def test_menude_ve_ana_ekranda(client, tam_giris, editor, yk):
     assert reverse("panel:kaynaklar") in sayfa and "Bekleyen kaynak" in sayfa
     tam_giris(editor)
     assert "Bekleyen kaynak" in client.get(reverse("panel:ana")).content.decode()  # taslaklarım
+
+
+@pytest.mark.parametrize("numaralar", [(2, 2), (1, 1), (0, 1), (1, 3)])
+def test_yinelenen_veya_aralik_disi_numara_reddedilir(client, tam_giris, yk, iki_yayin, numaralar):
+    """İki satıra aynı numara yazılırsa sessizce eski sıra kalmaz; hata gösterilir (2026-11-29 hatası)."""
+    a, b = iki_yayin
+    tam_giris(yk)
+    yanit = client.post(
+        reverse("panel:kaynak_sira", args=[Tur.YAYIN]),
+        {"islem": "kaydet", f"sira_{a.pk}": numaralar[0], f"sira_{b.pk}": numaralar[1]},
+        follow=True,
+    )
+    assert "her numara bir kez kullanılmalı" in yanit.content.decode()
+    assert list(servisler.yayindakiler(Tur.YAYIN).values_list("pk", flat=True)) == [a.pk, b.pk]
+
+
+def test_sira_ekrani_surukleme_betigini_ve_jssiz_kutulari_icerir(client, tam_giris, editor, iki_yayin):
+    tam_giris(editor)
+    sayfa = client.get(reverse("panel:kaynak_sira", args=[Tur.YAYIN])).content.decode()
+    assert "panel/sira.js" in sayfa and "data-sira-tutamak" in sayfa
+    assert sayfa.count('type="number"') == 2  # JavaScript kapalıyken elle numara
