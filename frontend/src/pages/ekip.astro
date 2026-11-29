@@ -1,5 +1,5 @@
 ---
-// Ekip sayfası. Veriler src/data/ekip.json dosyasından gelir.
+// Ekip sayfası. Veriler panelden (/api/ekip/) veya src/data/ekip.json dosyasından gelir (lib/ekip.ts).
 // Açıklama metni, birim görev tanımları ve yol gösterici bilinçli olarak yok (docs/DESIGN.md).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DanismanKarti from '../components/ekip/DanismanKarti.astro';
@@ -7,10 +7,11 @@ import KisiKarti from '../components/ekip/KisiKarti.astro';
 import { ekip } from '../lib/ekip';
 
 const no = (i: number) => String(i).padStart(2, '0');
+const ilkNo = ekip.danisman ? 2 : 1;
 const gruplar = [
   { ad: 'Yönetim', uyeler: ekip.yonetim, hepsiVurgulu: true },
   ...ekip.birimler.map((b) => ({ ad: b.ad, uyeler: b.uyeler, hepsiVurgulu: false })),
-];
+].filter((g) => g.uyeler.length > 0);
 ---
 
 <BaseLayout baslik="Ekip" sayfa="ekip" aciklama="DİYAK akademik danışmanı, yönetimi ve birimleri.">
@@ -19,20 +20,22 @@ const gruplar = [
     <p class="term">{ekip.donem} dönemi</p>
   </div>
 
-  <section class="band group" aria-labelledby="grup-1">
-    <div class="wrap">
-      <h2 class="group-title" id="grup-1">
-        <span>{no(1)}</span>Akademik Danışman
-      </h2>
-      <DanismanKarti danisman={ekip.danisman} />
-    </div>
-  </section>
+  {ekip.danisman && (
+    <section class="band group" aria-labelledby="grup-1">
+      <div class="wrap">
+        <h2 class="group-title" id="grup-1">
+          <span>{no(1)}</span>Akademik Danışman
+        </h2>
+        <DanismanKarti danisman={ekip.danisman} />
+      </div>
+    </section>
+  )}
 
   {gruplar.map((g, i) => (
-    <section class="band group" aria-labelledby={`grup-${i + 2}`}>
+    <section class="band group" aria-labelledby={`grup-${i + ilkNo}`}>
       <div class="wrap">
-        <h2 class="group-title" id={`grup-${i + 2}`}>
-          <span>{no(i + 2)}</span>
+        <h2 class="group-title" id={`grup-${i + ilkNo}`}>
+          <span>{no(i + ilkNo)}</span>
           {g.ad}
         </h2>
         <div class="people">

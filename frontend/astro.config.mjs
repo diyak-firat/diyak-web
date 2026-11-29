@@ -1,10 +1,13 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import medyaKopyala from './src/entegrasyon/medya.mjs';
 
 export default defineConfig({
   // TODO: Bilgi İşlem'den alınan alan adıyla değiştir (ör. https://diyak.firat.edu.tr)
   site: 'https://diyak.example.org',
   output: 'static',
+  // Panelden okunan içeriğin görselleri ve PDF'leri derlemede siteye kopyalanır (K-38, lib/api.mjs).
+  integrations: [medyaKopyala()],
   trailingSlash: 'ignore',
   build: {
     format: 'directory',

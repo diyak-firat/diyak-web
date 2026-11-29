@@ -1,0 +1,12 @@
+# Cloudflare Pages yanıt başlıkları (K-38). Panelden kopyalanan dosyalar /medya/ altındadır.
+# PDF'ler tarayıcıda açılmaz, yalnızca indirilir (panel ve API'deki kuralla aynı).
+/medya/*
+  X-Content-Type-Options: nosniff
+
+/medya/duyurular/belgeler/*
+  Content-Disposition: attachment
+  Content-Security-Policy: default-src 'none'; sandbox
+
+/medya/kaynaklar/*
+  Content-Disposition: attachment
+  Content-Security-Policy: default-src 'none'; sandbox

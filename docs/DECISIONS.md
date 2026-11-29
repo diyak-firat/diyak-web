@@ -305,3 +305,16 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Metinden çıkarılan görsel veya PDF dosyası diskte kalır (STATUS: kullanılmayan dosyaları silen gece görevi).
 - Metindeki PDF'ler ve görseller, duyuru yayımlanmadan da tahmin edilemez adresleriyle erişilebilirdir (ekip fotoğraflarıyla aynı yaklaşım). Canlıda PDF klasörü yalnızca indirme olarak sunulmalı.
 - Görsel ve PDF eklemek JavaScript gerektirir.
+
+### K-38 · Site panel içeriğini derleme sırasında API'den okur
+**Tarih:** 2026-11-29
+**Karar:**
+- Astro, `DIYAK_API` ortam değişkeni tanımlıysa gündemi `/api/duyurular/`'dan, ekibi `/api/ekip/`'ten, kaynakları `/api/kaynaklar/`'dan derleme sırasında okur. Tanımlı değilse site bugünkü dosyalardan derlenir (`src/content/gundem`, `src/data/*.json`).
+- API'den okunan bölümde dosyadaki örnekler kullanılmaz; ikisi karışmaz. Panelde yayımlanmış ekip yoksa ekip sayfası `ekip.json`'dan derlenir.
+- Bir uç noktaya ulaşılamazsa uyarı yazılır ve o bölüm dosyalardan derlenir. `DIYAK_API_ZORUNLU=1` ise derleme durur. Canlı derlemede açık tutulur, çünkü bir ağ hatası canlı siteyi yer tutucu içeriğe döndürmemeli.
+- Duyuru kapakları, metindeki görseller ve PDF'ler, kaynak PDF'leri ve ekip fotoğrafları derlemenin sonunda sitenin `/medya/` klasörüne kopyalanır; içerikteki adresler yerel yola çevrilir (`frontend/src/lib/api.mjs`, `src/entegrasyon/medya.mjs`). Site çalışırken panel sunucusuna bağlı değildir. Yalnızca panelin kendi adresindeki ve güvenli biçimdeki yollar kopyalanır. PDF'ler Cloudflare'de `_headers` ile yalnızca indirme olarak sunulur.
+- Yeni bağımlılık eklenmedi (Node'un `fetch`'i kullanılır).
+**Gerekçe:** Kullanıcı kararı (2026-11-29): sunucu kararını beklemeden yapılsın, adres sonra değişsin; API'ye ulaşılamazsa site dosyalarla derlensin.
+**Bedeli:**
+- İçerik siteye ancak yeniden derlemeyle gelir. Panelde yayımlama veya yayından kaldırma derlemeyi tetikleyen deploy hook'u ayrı iş (STATUS).
+- Ana sayfadaki ilk kaynaklar artık API'deki genel sıraya göre gelir (önce yayınlar).
