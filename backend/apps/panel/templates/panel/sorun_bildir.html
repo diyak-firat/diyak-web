@@ -1,0 +1,19 @@
+{% extends "panel/base.html" %}
+{% block baslik %}Sorun bildir · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi"><div><p class="ust-baslik">Yardım</p><h1>Sorun bildir</h1></div></header>
+<p class="aciklama">Bir şey çalışmıyor veya beklediğiniz gibi değilse yazın; teknik sorumluya e-postayla gider. Hangi sayfada olduğunuz, adınız ve saat kendiliğinden eklenir.</p>
+<p class="bilgi bolum-ici ust-bosluk"><strong>Kişisel veri yazmayın:</strong> form yanıtlarından, kişilerin adından, e-postasından veya numarasından bilgi yapıştırmayın. Sorunu “#3 numaralı yanıt” gibi tarif etmeniz yeter.</p>
+{% if not alici_var %}<p class="bilgi bolum-ici">Şu an bildirimi alacak bir teknik sorumlu yok. Lütfen Başkan'a yazın.</p>{% endif %}
+<form method="post" novalidate class="genis-form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-hata" role="alert">{% for h in form.non_field_errors %}<p>{{ h }}</p>{% endfor %}</div>{% endif %}
+  {% with a=form.metin %}{% include "panel/_alan.html" %}{% endwith %}
+  {{ form.sayfa }}
+  {% if form.sayfa.value %}<p class="ikincil">Sayfa: <code>{{ form.sayfa.value }}</code></p>{% endif %}
+  <div class="dugmeler ust-bosluk">
+    <button type="submit"{% if not alici_var %} disabled{% endif %}>Gönder</button>
+    <a href="{{ form.sayfa.value|default:'/' }}">Vazgeç</a>
+  </div>
+</form>
+{% endblock %}

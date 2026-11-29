@@ -22,6 +22,7 @@
       </ul>
       <div class="menu-alt">
         <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
+        <a class="menu-sorun" href="{% url 'panel:sorun_bildir' %}?sayfa={{ request.path|urlencode }}">Sorun bildir</a>
         <form method="post" action="{% url 'panel:cikis' %}">{% csrf_token %}<button type="submit" class="metin-dugme">Çıkış yap</button></form>
       </div>
     </nav>

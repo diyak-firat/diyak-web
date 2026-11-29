@@ -83,6 +83,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Panelde **Sorun bildir** (sol menünün altında; e-postayla Teknik sorumlulara, sorgusuz sayfa yolu, saatte 5)
 - [x] **Site panel içeriğini gösteriyor** (K-38): `DIYAK_API` tanımlıysa gündem, ekip ve kaynaklar derlemede API'den okunur; görseller ve PDF'ler `dist/medya/`'ya kopyalanır; API'ye ulaşılamazsa dosyalara dönülür (`DIYAK_API_ZORUNLU=1` ile durur). Gündem sayfasında kapak ve alt yazısı, bitiş saati, harita bağlantısı ve kayıt düğmesi
 - [x] Dosya kutuları yüklü dosya varken "Dosya seçilmedi" demez (duyuru kapağı, kaynak PDF'i, ekip fotoğrafı); tam sayfa önizleme yeni sekmede açılır, indirme bağlantıları kaydedilmemiş değişiklik uyarısı çıkarmaz
 - [x] Duyurularda kapak görseli, metin içi görsel ve metin içi PDF (yalnızca kendi yüklediğimiz adresler; isteğe bağlı, görünen alt yazı); API'de `kapak` ve tam görsel/PDF adresleri (K-37). Statik dosyalara sürüm eki (tarayıcı eski betiği kullanmasın)

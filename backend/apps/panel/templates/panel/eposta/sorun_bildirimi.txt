@@ -1,0 +1,13 @@
+{% autoescape off %}Panelden bir sorun bildirildi.
+
+Gönderen: {{ kisi }} <{{ eposta }}>
+Sayfa: {{ sayfa }}
+Zaman: {{ zaman|date:"d.m.Y H:i" }}
+Tarayıcı: {{ tarayici|default:"—" }}
+
+{{ metin }}
+
+Bu e-postayı yalnızca teknik sorumlular alır. İçinde kişisel veri varsa sorunu çözdükten sonra silin.
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

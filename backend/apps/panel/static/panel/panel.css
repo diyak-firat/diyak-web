@@ -180,6 +180,13 @@ input[type='radio'] {
   font-weight: 500;
   overflow-wrap: anywhere;
 }
+.menu-sorun {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  justify-self: start;
+  color: var(--navy);
+}
 
 .icerik {
   padding: 40px clamp(20px, 4vw, 56px) 64px;
@@ -269,6 +276,14 @@ button:hover,
 .dugme:hover {
   background: var(--navy-2);
   color: var(--paper);
+}
+/* Devre dışı düğme etkin olandan ayırt edilsin (ör. bildirimi alacak kimse yokken "Gönder") */
+button:disabled,
+button:disabled:hover {
+  background: var(--chip);
+  border-color: var(--line-strong);
+  color: var(--placeholder);
+  cursor: not-allowed;
 }
 .dugme-ikincil {
   background: transparent;

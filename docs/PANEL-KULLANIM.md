@@ -440,6 +440,10 @@ Duyurulardaki kurallarla aynı:
 
 > Kaynaklar sitede, site paneldeki içeriği okumaya başladığında görünecek (geliştiriliyor). O zamana kadar onaylanan kaynaklar panelde hazır bekler.
 
+### Sorun bildir
+
+Bir şey çalışmıyorsa sol menünün altındaki **Sorun bildir**e basın, ne yapmaya çalıştığınızı ve ne olduğunu yazın. Hangi sayfada olduğunuz, adınız ve saat kendiliğinden eklenir; bildirim teknik sorumlulara e-postayla gider. Form yanıtlarından veya kişilerden bilgi yapıştırmayın; “#3 numaralı yanıt” gibi tarif etmeniz yeter.
+
 ## 14. Yakında eklenecek bölümler
 
 Bu ekranlar eklendikçe rehbere adım adım bölümleri yazılacak:
