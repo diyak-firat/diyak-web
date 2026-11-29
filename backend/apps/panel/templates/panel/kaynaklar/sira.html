@@ -1,4 +1,5 @@
 {% extends "panel/base.html" %}
+{% load static %}
 {% block baslik %}{{ baslik }} sırası · DİYAK Panel{% endblock %}
 {% block icerik %}
 <header class="sayfa-basi">
@@ -7,7 +8,10 @@
     <h1>{{ baslik }}: sırayı düzenle</h1>
   </div>
 </header>
-<p class="aciklama">Yalnızca yayındaki kaynaklar sıralanır. Her satıra sitedeki yerini yazın (1 en üstte).{% if yk %} Kaydettiğiniz sıra onay beklemeden sitede görünür.{% else %} Değişiklik sıralama isteği olarak Yönetim Kurulu onayına gider.{% endif %}</p>
+<p class="aciklama">Yalnızca yayındaki kaynaklar sıralanır; en üstteki sitede ilk görünür.
+  <span data-sira-yardim hidden>Satırı soldaki tutamaktan tutup sürükleyin. Klavyeyle: tutamağa gelin, ok tuşlarıyla taşıyın.</span>
+  <noscript>Her satıra sitedeki yerini yazın (1 en üstte); her numarayı bir kez kullanın.</noscript>
+  {% if yk %}Kaydettiğiniz sıra onay beklemeden sitede görünür.{% else %}Değişiklik sıralama isteği olarak Yönetim Kurulu onayına gider.{% endif %}</p>
 
 {% if bekleyen %}
 <p class="bilgi bolum-ici">Bu tür için bekleyen bir sıralama isteği var: <a href="{% url 'panel:kaynak_sira_istegi' bekleyen.pk %}">isteği aç</a>.{% if yk %} Sırayı burada kaydederseniz istek geçersiz olur.{% else %} O karara bağlanmadan yeni istek gönderilemez.{% endif %}</p>
@@ -16,27 +20,37 @@
 {% if kaynaklar|length < 2 %}
 <p class="bos-durum">Sıralanacak en az iki yayındaki kaynak yok.</p>
 {% else %}
-<form method="post" class="sira-listesi ust-bosluk" novalidate>
+<form method="post" class="sira-listesi ust-bosluk" novalidate data-sira-formu data-kaydedilmemis-uyari>
   {% csrf_token %}
   <div class="tablo-kutu">
     <table>
       <thead><tr><th scope="col">Sıra</th><th scope="col">Başlık</th><th scope="col">Bilgi satırı</th></tr></thead>
-      <tbody>
+      <tbody data-sira-govde>
         {% for k in kaynaklar %}
-        <tr>
-          <td><label class="gorunmez" for="sira-{{ k.pk }}">“{{ k.baslik }}” sırası</label><input class="sira-girdi" id="sira-{{ k.pk }}" name="sira_{{ k.pk }}" type="number" min="1" max="{{ kaynaklar|length }}" value="{{ forloop.counter }}" inputmode="numeric" required></td>
-          <td>{{ k.baslik }}</td>
+        <tr data-sira-satiri>
+          <td class="sira-hucre">
+            <button type="button" class="sira-tutamak" data-sira-tutamak hidden aria-label="“{{ k.baslik }}” satırını taşı (ok tuşları)" aria-describedby="sira-durumu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>
+            </button>
+            <span class="sira-no" data-sira-no hidden>{{ forloop.counter }}</span>
+            <label class="gorunmez" for="sira-{{ k.pk }}">“{{ k.baslik }}” sırası</label>
+            <input class="sira-girdi" id="sira-{{ k.pk }}" name="sira_{{ k.pk }}" type="number" min="1" max="{{ kaynaklar|length }}" value="{{ forloop.counter }}" inputmode="numeric" required data-sira-girdi>
+          </td>
+          <td data-sira-baslik>{{ k.baslik }}</td>
           <td class="ikincil">{{ k.bilgi }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  <p class="gorunmez" id="sira-durumu" role="status" aria-live="polite" data-sira-durumu></p>
   <div class="dugmeler ust-bosluk">
     {% if yk %}<button type="submit" name="islem" value="kaydet">Sırayı kaydet</button>
     {% elif not bekleyen %}<button type="submit" name="islem" value="istek">Onaya gönder</button>{% endif %}
     <a href="{% url 'panel:kaynaklar' %}">Vazgeç</a>
   </div>
 </form>
+<script src="{% static 'panel/sira.js' %}" defer></script>
+<script src="{% static 'panel/kaydedilmemis.js' %}" defer></script>
 {% endif %}
 {% endblock %}

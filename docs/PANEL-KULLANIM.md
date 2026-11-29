@@ -410,7 +410,7 @@ Yayındaki kaynağı yalnızca Yönetim Kurulu düzenler; değişiklik onaysız 
 
 ### Sıralamak
 
-Bir türde en az iki yayındaki kaynak varsa listede **Sırayı düzenle** çıkar. Her satıra sitedeki yerini yazın (1 en üstte).
+Bir türde en az iki yayındaki kaynak varsa listede **Sırayı düzenle** çıkar. Satırı soldaki tutamaktan (⋮⋮) tutup yukarı veya aşağı sürükleyin. Klavyeyle: Tab ile tutamağa gelin, ↑ ↓ ile taşıyın (Home en üste, End en alta). JavaScript kapalıysa her satıra sitedeki yerini yazın; her numara bir kez kullanılır.
 - **Yönetim Kurulu** **Sırayı kaydet**e basar; sıra hemen geçerli olur.
 - **Editör** **Onaya gönder**e basar; bu bir **sıralama isteği**dir. Yönetim Kurulu istekte eski ve yeni sırayı yan yana görür, onaylar veya notla reddeder.
 - İstek beklerken o türe kaynak eklenir, kaldırılır veya sıra başka biri tarafından kaydedilirse istek **geçersiz** olur. Sırayı güncel listeye göre yeniden hazırlayın.
