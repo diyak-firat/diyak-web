@@ -98,6 +98,10 @@ KAYIT_ADRESI = env("KAYIT_ADRESI", PANEL_ADRESI).rstrip("/")
 # Formun doldurulan sayfası: aynı IP'den aynı forma pencere başına en fazla bu kadar gönderim.
 # Kampüs ağında çok kişi aynı IP'yi paylaşır; sınır yalnızca kaba saldırıya karşıdır (K-28).
 KAYIT_IP_SINIRI = int(env("KAYIT_IP_SINIRI", "300"))
+# Paneldeki "Sorun bildir": bildirim etkin Teknik sorumlulara gider; burada ayrıca sabit bir adres
+# verilebilir (ör. teknik ekibin ortak kutusu). Kişi başına saatte en fazla SORUN_BILDIRIM_SINIRI.
+SORUN_BILDIRIM_EPOSTASI = env("SORUN_BILDIRIM_EPOSTASI", "").strip()
+SORUN_BILDIRIM_SINIRI = int(env("SORUN_BILDIRIM_SINIRI", "5"))
 KAYIT_IP_PENCERESI = int(env("KAYIT_IP_PENCERESI", "600"))  # saniye
 
 # 2FA (PANEL.md §9): TOTP, telefon uygulamasıyla. Hatalı kodlarda django-otp bekleme süresi uygular.
