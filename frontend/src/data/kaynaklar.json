@@ -5,6 +5,7 @@
     "tur": "Yayın",
     "baslik": "[Makale başlığı]",
     "alt": "[Yazar A.], [Yazar B.], [Danışman] · [Konferans / Dergi], [Yıl]",
+    "aciklama": "[Birkaç cümlelik özet: çalışmanın sorusu, yöntemi ve sonucu. Bu metin yalnızca Kaynaklar sayfasında görünür.]",
     "baglantilar": [
       {
         "ad": "PDF",
@@ -44,6 +45,7 @@
     "tur": "Araç",
     "baslik": "[Araç adı]",
     "alt": "[Bir cümlelik açıklama] · [Lisans]",
+    "aciklama": "[Birkaç cümlelik açıklama: araç ne yapar, kimin işine yarar, nasıl kurulur.]",
     "baglantilar": [
       {
         "ad": "GitHub",

@@ -10,7 +10,7 @@ from django.db.models import Max
 
 from apps.duyurular.models import turkce_slug
 
-from .dogrula import baglantilari_dogrula, bibtex_dogrula
+from .dogrula import aciklama_dogrula, baglantilari_dogrula, bibtex_dogrula
 
 
 class Tur(models.TextChoices):
@@ -35,6 +35,9 @@ class Kaynak(models.Model):
     baslik = models.CharField("başlık", max_length=200)
     slug = models.SlugField("adres", max_length=90, unique=True, editable=False)
     bilgi = models.CharField("bilgi satırı", max_length=300, blank=True)
+    aciklama = models.TextField(
+        "açıklama", blank=True, help_text="Birkaç cümlelik özet; yalnızca /kaynaklar sayfasında görünür, ana sayfada görünmez."
+    )
     baglantilar = models.JSONField("bağlantılar", default=list, blank=True)
     pdf = models.FileField("PDF", upload_to="kaynaklar/belgeler/", blank=True)
     pdf_adi = models.CharField("PDF bağlantısının adı", max_length=40, blank=True, default="PDF")
@@ -61,6 +64,7 @@ class Kaynak(models.Model):
     def save(self, *args, **kwargs):
         self.baglantilar = baglantilari_dogrula(self.baglantilar)
         self.bibtex = bibtex_dogrula(self.bibtex)
+        self.aciklama = aciklama_dogrula(self.aciklama)
         self.pdf_adi = (self.pdf_adi or "").strip() or "PDF"
         if not self.slug:
             self.slug = self._benzersiz_slug()

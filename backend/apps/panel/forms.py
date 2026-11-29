@@ -433,6 +433,14 @@ class KaynakFormu(forms.Form):
         max_length=300,
         help_text="Sitede başlığın altındaki gri satır. Bölümleri “ · ” ile ayırın.",
     )
+    aciklama = forms.CharField(
+        label="Açıklama",
+        required=False,
+        max_length=1500,
+        widget=forms.Textarea(attrs={"rows": 5}),
+        help_text="İsteğe bağlı. Birkaç cümlelik özet: ne yapıldı, ne işe yarar. Yalnızca sitedeki Kaynaklar sayfasında "
+        "görünür, ana sayfada görünmez. Paragrafları boş satırla ayırın.",
+    )
     bibtex = forms.CharField(
         label="BibTeX",
         required=False,
@@ -478,7 +486,7 @@ class KaynakFormu(forms.Form):
         return [(self[f"bag_ad_{i}"], self[f"bag_url_{i}"]) for i in range(self.satir_sayisi)]
 
     def clean(self):
-        from apps.kaynaklar.dogrula import baglantilari_dogrula, bibtex_dogrula
+        from apps.kaynaklar.dogrula import aciklama_dogrula, baglantilari_dogrula, bibtex_dogrula
 
         temiz = super().clean()
         baglantilar = []
@@ -496,6 +504,7 @@ class KaynakFormu(forms.Form):
         temiz["baglantilar"] = baglantilar
         try:
             temiz["bibtex"] = bibtex_dogrula(temiz.get("bibtex", ""))
+            temiz["aciklama"] = aciklama_dogrula(temiz.get("aciklama", ""))
         except forms.ValidationError as hata:
             self.add_error("bibtex", hata)
         return temiz
@@ -503,7 +512,7 @@ class KaynakFormu(forms.Form):
     def kaynak_verisi(self) -> dict:
         t = self.cleaned_data
         return {
-            "tur": t["tur"], "baslik": t["baslik"], "bilgi": t["bilgi"], "baglantilar": t["baglantilar"],
+            "tur": t["tur"], "baslik": t["baslik"], "bilgi": t["bilgi"], "aciklama": t.get("aciklama", ""), "baglantilar": t["baglantilar"],
             "bibtex": t["bibtex"], "pdf_adi": t.get("pdf_adi") or "PDF",
         }
 

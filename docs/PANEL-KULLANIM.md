@@ -396,6 +396,7 @@ Sitedeki **Yayınlar ve açık kaynaklar** sayfasının (`/kaynaklar`) içeriği
 - **Tür:** Yayın, Veri kümesi veya Araç. Sitede hangi başlığın altında duracağını belirler.
 - **Başlık:** makalenin, veri kümesinin veya aracın adı.
 - **Bilgi satırı:** sitede başlığın altındaki gri satır. Bölümleri “ · ” ile ayırın. Yayın için ör. “Ayşe Yılmaz, Mehmet Demir · [Konferans], 2026”; veri kümesi için “Kısa açıklama · Boyut · Lisans”.
+- **Açıklama:** isteğe bağlı, birkaç cümlelik özet (makalenin sorusu ve sonucu, aracın ne işe yaradığı). Yalnızca Kaynaklar sayfasında görünür, ana sayfada görünmez. Paragrafları boş satırla ayırın.
 - **Bağlantılar:** en fazla 6; her birinin adı (GitHub, Hugging Face, Kod…) ve `https://` ile başlayan adresi. Yeni satır için **Bağlantı ekle**.
 - **PDF:** isteğe bağlı (makale, poster). Yalnızca PDF, en fazla 10 MB. Sitede bağlantıların başında, verdiğiniz adla (varsayılan “PDF”) indirme bağlantısı olur.
 - **BibTeX:** isteğe bağlı. Kaydı Google Scholar, ACL Anthology vb. yerden olduğu gibi yapıştırın. Sitede açılır kutuda ve **Kopyala** düğmesiyle görünür.

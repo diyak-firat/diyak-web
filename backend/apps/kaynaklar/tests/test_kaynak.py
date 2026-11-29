@@ -287,3 +287,13 @@ def test_suresi_dolmus_yk_hicbir_sey_yapamaz(kullanici_yap, editor):
     with pytest.raises(PermissionDenied):
         servisler.kaydet_kaynak(eski, veri())
     assert not SiraIstegi.objects.exists()
+
+
+def test_aciklama_duz_metin_ve_paragraflar(editor):
+    from apps.kaynaklar.dogrula import aciklama_dogrula
+
+    assert aciklama_dogrula("  Bir   iki\r\nüç.\r\n\r\n\r\nİkinci  paragraf. ") == "Bir iki üç.\n\nİkinci paragraf."
+    with pytest.raises(ValidationError):
+        aciklama_dogrula("x" * 1501)
+    k = servisler.kaydet_kaynak(editor, veri(aciklama="<script>alert(1)</script> Özet."))
+    assert k.aciklama == "<script>alert(1)</script> Özet."  # saklanır, her yerde kaçışlanarak gösterilir

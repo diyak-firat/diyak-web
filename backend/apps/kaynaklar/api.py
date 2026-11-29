@@ -1,7 +1,7 @@
 """/api/kaynaklar/ (PANEL.md §11, K-36). Astro derleme sırasında okur.
 
 Yalnızca yayındaki kaynaklar döner; alanlar sitenin ``kaynaklar.json`` şemasıyla aynıdır
-(frontend/src/content.config.ts), böylece site bileşenleri değişmez. ``sira`` türlerin sitedeki
+(frontend/src/content.config.ts). ``aciklama`` paragrafları boş satırla ayrılmış düz metindir. ``sira`` türlerin sitedeki
 sırasına göre (Yayın, Veri kümesi, Araç) baştan sona numaralanır. Hazırlayan, onaylayan gibi panel
 içi bilgiler API'de yoktur.
 """
@@ -33,6 +33,8 @@ def _satir(request, kaynak: Kaynak, sira: int) -> dict:
         "alt": kaynak.bilgi,
         "baglantilar": baglantilar,
     }
+    if kaynak.aciklama:
+        satir["aciklama"] = kaynak.aciklama  # yalnızca /kaynaklar sayfasında gösterilir
     if kaynak.bibtex:
         satir["bibtex"] = kaynak.bibtex
     return satir

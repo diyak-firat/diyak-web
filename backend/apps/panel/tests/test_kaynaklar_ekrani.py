@@ -347,3 +347,12 @@ def test_sira_ekrani_surukleme_betigini_ve_jssiz_kutulari_icerir(client, tam_gir
     sayfa = client.get(reverse("panel:kaynak_sira", args=[Tur.YAYIN])).content.decode()
     assert "panel/sira.js" in sayfa and "data-sira-tutamak" in sayfa
     assert sayfa.count('type="number"') == 2  # JavaScript kapalıyken elle numara
+
+
+def test_aciklama_formdan_kaydedilir_ve_kacislanir(client, tam_giris, editor):
+    tam_giris(editor)
+    client.post(reverse("panel:kaynak_yeni"), form_verisi(aciklama="Özet <b>kalın</b>.\r\n\r\nİkinci paragraf."))
+    k = Kaynak.objects.get()
+    assert k.aciklama == "Özet <b>kalın</b>.\n\nİkinci paragraf."
+    sayfa = client.get(reverse("panel:kaynak", args=[k.pk])).content.decode()
+    assert "<b>kalın</b>" not in sayfa and "&lt;b&gt;kalın&lt;/b&gt;" in sayfa

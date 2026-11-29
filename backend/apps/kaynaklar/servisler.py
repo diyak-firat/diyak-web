@@ -19,7 +19,7 @@ from apps.formlar.dosyalar import pdf_dogrula
 
 from .models import Durum, IstekDurumu, Kaynak, SilmeIstegi, SiraIstegi, Tur, sonraki_sira
 
-ALANLAR = ("tur", "baslik", "bilgi", "baglantilar", "bibtex", "pdf_adi")
+ALANLAR = ("tur", "baslik", "bilgi", "aciklama", "baglantilar", "bibtex", "pdf_adi")
 
 
 def duzenleyebilir_mi(kullanici, kaynak: Kaynak | None = None) -> bool:
