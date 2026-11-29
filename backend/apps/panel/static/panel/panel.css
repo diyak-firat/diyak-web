@@ -662,7 +662,24 @@ fieldset.etkinlik-alanlari legend {
   padding-top: 24px;
 }
 .onizleme {
+  max-width: 960px;
+  container-type: inline-size;
+}
+/* Sitedeki gibi (gundem/[id].astro): metin ortada 720px sütunda; kapak ve metindeki görseller
+   960px'e kadar (önizleme kutusu daha darsa kutu genişliğinde) iki yana taşar. */
+.onizleme.onizleme > * {
   max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.onizleme.onizleme > .onizleme-kapak,
+.onizleme-govde.onizleme-govde > figure,
+.onizleme-govde.onizleme-govde > img {
+  position: relative;
+  left: 50%;
+  width: min(960px, 100cqw);
+  max-width: none;
+  transform: translateX(-50%);
 }
 .onizleme-geri {
   color: var(--navy);
