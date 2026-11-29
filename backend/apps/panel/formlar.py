@@ -440,7 +440,10 @@ def ana_ekran_formlari(kullanici) -> list[dict] | None:
     formlar = (
         Form.objects.filter(durum=FormDurumu.ACIK)
         .select_related("etkinlik")
-        .annotate(son_yedi_gun=Count("yanitlar", filter=Q(yanitlar__gonderim__gte=simdi - timedelta(days=7))))
+        .annotate(
+            yanit_sayisi=Count("yanitlar"),
+            son_yedi_gun=Count("yanitlar", filter=Q(yanitlar__gonderim__gte=simdi - timedelta(days=7))),
+        )
         .order_by(F("kapanis").asc(nulls_last=True), "pk")
     )
     hepsi = yetki.onaylayabilir_mi(kullanici) or yetki.rolu_var(kullanici, Rol.DANISMAN)
@@ -451,7 +454,6 @@ def ana_ekran_formlari(kullanici) -> list[dict] | None:
         satirlar.append(
             {
                 "form": f,
-                "kisi": f.kayit_sayisi(),
                 "dolu": dolu,
                 "yuzde": min(100, round(100 * dolu / f.kontenjan)) if f.kontenjan else None,
                 "son_yedi_gun": f.son_yedi_gun,

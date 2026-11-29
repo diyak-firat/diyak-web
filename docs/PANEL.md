@@ -225,6 +225,7 @@ formlar.Form
 
 formlar.Yanit
   form              → Form
+  sira              formun kendi içindeki yanıt numarası (#1, #2…); tablo, CSV ve silme onayında görünür
   cevaplar          JSON {alan_id: değer}   (tüm alanlar, varsayılanlar dahil)
   tekil_deger       tekil_alan seçildiyse onun normalize edilmiş değeri
   tekil_kilit       form tek yanıt kabul ediyorsa tekil_deger'in kopyası; (form, tekil_kilit) benzersiz

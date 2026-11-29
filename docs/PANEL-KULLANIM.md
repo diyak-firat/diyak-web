@@ -342,7 +342,7 @@ Paylaşım bağlantısı, karekod veya sitedeki "Kayıt ol" düğmesi formun dol
 
 ### Ana ekranda açık formlar
 
-Ana ekrandaki **Açık formlar** tablosu yanıt alan her formu gösterir: **Kişi** (yanıt veren kişi sayısı; reddedilenler hariç, aynı kişinin birden çok yanıtı tek sayılır), **Kontenjan** (kabul edilenler / kontenjan ve yüzdesi), **Son 7 gün** (gelen yanıt sayısı) ve kapanış. Kişi sayısına tıklayınca, yanıtları görme yetkiniz varsa yanıt tablosu açılır.
+Ana ekrandaki **Açık formlar** tablosu yanıt alan her formu gösterir: **Yanıt** sayısı, **Kontenjan** (kabul edilen kişiler / kontenjan ve yüzdesi), **Son 7 gün** (bu sürede gelen yanıtlar) ve kapanış. Yanıt sayısına basınca, yanıtları görme yetkiniz varsa yanıt tablosu açılır.
 
 ### Yanıtlar
 

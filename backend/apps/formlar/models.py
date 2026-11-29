@@ -308,6 +308,9 @@ class Katilim(models.TextChoices):
 
 class Yanit(models.Model):
     form = models.ForeignKey(Form, on_delete=models.PROTECT, related_name="yanitlar")
+    # Formun kendi içindeki yanıt numarası (#1, #2…). Bir kez verilir; yanıt silinince diğerleri kaymaz;
+    # tablo, CSV ve silme onayı bunu gösterir. Kayıt sırasında form satırı kilitli olduğu için çakışmaz.
+    sira = models.PositiveIntegerField("yanıt no", editable=False)
     cevaplar = models.JSONField("cevaplar")
     tekil_deger = models.CharField("tekil değer", max_length=254, null=True, blank=True)
     # Form tek yanıt kabul ediyorsa tekil_deger'in kopyası; veritabanı aynı kişinin ikinci yanıtını reddeder.
@@ -329,11 +332,15 @@ class Yanit(models.Model):
             models.UniqueConstraint(
                 fields=["form", "tekil_kilit"], condition=models.Q(tekil_kilit__isnull=False), name="yanit_tekil_kilit"
             ),
+            models.UniqueConstraint(fields=["form", "sira"], name="yanit_form_sira"),
         ]
         indexes = [models.Index(fields=["tekil_deger", "katilim"], name="yanit_tekil_katilim")]
 
     def save(self, *args, **kwargs):
         self.tekil_kilit = None if self.form.coklu_yanit else self.tekil_deger
+        if self.sira is None:
+            son = Yanit.objects.filter(form_id=self.form_id).aggregate(m=models.Max("sira"))["m"]
+            self.sira = (son or 0) + 1
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:

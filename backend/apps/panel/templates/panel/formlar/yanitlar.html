@@ -64,14 +64,14 @@ Tablo yana kayarken de görünür kalsın diye sayfanın üstüne yapışır.{% 
       <tbody>
         {% for s in satirlar %}{% with y=s.yanit %}
         <tr{% if s.eski %} class="eski-yanit"{% endif %}>
-          <td class="tarih">#{{ y.pk }}
+          <td class="tarih">#{{ y.sira }}
             {% if s.eski %}<br><span class="etiket etiket-cizgi" title="Bu kişinin daha yeni bir yanıtı var; geçerli olan en son yanıttır.">eski yanıt</span>{% endif %}
             {% if s.katilmama %}<br><span class="etiket not-etiketi">Daha önce {{ s.katilmama }} etkinliğe kayıt olup katılmadı</span>{% endif %}
           </td>
           <td class="tarih">{{ y.gonderim|date:"d.m.Y H:i" }}</td>
-          {% if durum_secenekleri %}<td>{% if yonetebilir %}<select name="durum_{{ y.pk }}" aria-label="#{{ y.pk }} durum">{% for d, ad in durum_secenekleri %}<option value="{{ d }}"{% if d == y.durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_durum_display }}{% endif %}</td>{% endif %}
-          {% if form.etkinlik %}<td>{% if yonetebilir %}<select name="katilim_{{ y.pk }}" aria-label="#{{ y.pk }} katılım">{% for d, ad in katilim_secenekleri %}<option value="{{ d }}"{% if d == y.katilim %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_katilim_display }}{% endif %}</td>{% endif %}
-          {% for h in s.hucreler %}<td class="yanit-hucresi" data-sutun="{{ forloop.counter0 }}" data-satir="#{{ y.pk }}"{% if h %} title="{{ h|truncatechars:300 }}"{% endif %}>{{ h|default:"—" }}</td>{% endfor %}
+          {% if durum_secenekleri %}<td>{% if yonetebilir %}<select name="durum_{{ y.pk }}" aria-label="#{{ y.sira }} durum">{% for d, ad in durum_secenekleri %}<option value="{{ d }}"{% if d == y.durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_durum_display }}{% endif %}</td>{% endif %}
+          {% if form.etkinlik %}<td>{% if yonetebilir %}<select name="katilim_{{ y.pk }}" aria-label="#{{ y.sira }} katılım">{% for d, ad in katilim_secenekleri %}<option value="{{ d }}"{% if d == y.katilim %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_katilim_display }}{% endif %}</td>{% endif %}
+          {% for h in s.hucreler %}<td class="yanit-hucresi" data-sutun="{{ forloop.counter0 }}" data-satir="#{{ y.sira }}"{% if h %} title="{{ h|truncatechars:300 }}"{% endif %}>{{ h|default:"—" }}</td>{% endfor %}
           {% if form.acik_riza_gerekli %}<td>{{ y.acik_riza|yesno:"Evet,Hayır" }}</td>{% endif %}
           {% if silebilir %}<td><button type="submit" form="sil-{{ y.pk }}" class="metin-dugme">Sil</button></td>{% endif %}
         </tr>
@@ -96,7 +96,7 @@ Tablo yana kayarken de görünür kalsın diye sayfanın üstüne yapışır.{% 
 
 {% if silebilir %}
 {% for s in satirlar %}
-<form method="post" id="sil-{{ s.yanit.pk }}" action="{% url 'panel:form_yanit_sil' form.pk s.yanit.pk %}" data-onay-iste="#{{ s.yanit.pk }} numaralı yanıt kalıcı olarak silinecek. Bunu yalnızca kişi verilerinin silinmesini istediyse yapın. Emin misiniz?" hidden>{% csrf_token %}</form>
+<form method="post" id="sil-{{ s.yanit.pk }}" action="{% url 'panel:form_yanit_sil' form.pk s.yanit.pk %}" data-onay-iste="#{{ s.yanit.sira }} numaralı yanıt kalıcı olarak silinecek. Bunu yalnızca kişi verilerinin silinmesini istediyse yapın. Emin misiniz?" hidden>{% csrf_token %}</form>
 {% endfor %}
 {% endif %}
 <script src="{% static 'panel/onay.js' %}" defer></script>
