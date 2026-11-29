@@ -159,6 +159,42 @@ def davet_kabul(request):
     return render(request, "panel/davet_kabul.html", {"form": form, "davet": davet_kaydi})
 
 
+def _satir(tur, baslik, adres, kisi, zaman, nesne=None) -> dict:
+    return {"tur": tur, "baslik": baslik, "adres": adres, "kisi": kisi, "zaman": zaman, "nesne": nesne}
+
+
+def _onay_satirlari(duyurular, formlar, ekip, duyuru_silme, kaynak) -> list[dict] | None:
+    """Ana ekrandaki "Onay bekleyenler" tablosu: türü ne olursa olsun tek tablo, en eski en üstte."""
+    if duyurular is None and duyuru_silme is None:
+        return None
+    satirlar = [_satir("Duyuru", d.baslik, reverse("panel:duyuru", args=[d.pk]), d.olusturan, d.guncelleme) for d in duyurular or []]
+    satirlar += [_satir("Form", f.baslik, reverse("panel:form", args=[f.pk]), f.olusturan, f.guncelleme) for f in formlar or []]
+    satirlar += [_satir("Kaynak", x.baslik, reverse("panel:kaynak", args=[x.pk]), x.olusturan, x.guncelleme) for x in kaynak["kaynak_bekleyenler"]]
+    satirlar += [
+        _satir("Sıralama isteği", i.baslik, reverse("panel:kaynak_sira_istegi", args=[i.pk]), i.isteyen, i.olusturma)
+        for i in kaynak["sira_istekleri"]
+    ]
+    if ekip is not None:
+        satirlar.append(_satir("Ekip değişikliği", ekip.ozet, reverse("panel:ekip_degisiklik", args=[ekip.pk]), ekip.olusturan, ekip.guncelleme))
+    satirlar += [
+        _satir("Silme isteği · duyuru", i.duyuru.baslik, reverse("panel:duyuru", args=[i.duyuru_id]), i.isteyen, i.olusturma)
+        for i in duyuru_silme or []
+    ]
+    satirlar += [
+        _satir("Silme isteği · kaynak", i.kaynak.baslik, reverse("panel:kaynak", args=[i.kaynak_id]), i.isteyen, i.olusturma)
+        for i in kaynak["kaynak_silme_istekleri"]
+    ]
+    return sorted(satirlar, key=lambda r: r["zaman"])
+
+
+def _taslak_satirlari(duyurular, kaynaklar) -> list[dict] | None:
+    if duyurular is None:
+        return None
+    satirlar = [_satir("Duyuru", d.baslik, reverse("panel:duyuru", args=[d.pk]), None, d.guncelleme, d) for d in duyurular]
+    satirlar += [_satir("Kaynak", x.baslik, reverse("panel:kaynak", args=[x.pk]), None, x.guncelleme, x) for x in kaynaklar]
+    return sorted(satirlar, key=lambda r: r["zaman"], reverse=True)
+
+
 @panel_gerekli()
 def ana(request):
     from apps.accounts.models import RolAtamasi
@@ -193,16 +229,19 @@ def ana(request):
         if icerik_hazirlayabilir_mi(k)
         else None
     )
+    kaynak = kaynak_ozeti(k)
     return render(
         request,
         "panel/ana.html",
         {
+            "onay_satirlari": _onay_satirlari(onay_bekleyenler, form_bekleyenler, ekip_bekleyen, silme_istekleri, kaynak),
+            "taslak_satirlari": _taslak_satirlari(taslaklarim, kaynak["kaynak_taslaklarim"]),
             "rollerim": rollerim,
             "onay_bekleyenler": onay_bekleyenler,
             "ekip_bekleyen": ekip_bekleyen,
             "silme_istekleri": silme_istekleri,
             "form_bekleyenler": form_bekleyenler,
             "taslaklarim": taslaklarim,
-            **kaynak_ozeti(k),
+            **kaynak,
         },
     )
