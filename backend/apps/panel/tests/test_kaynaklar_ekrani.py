@@ -356,3 +356,25 @@ def test_aciklama_formdan_kaydedilir_ve_kacislanir(client, tam_giris, editor):
     assert k.aciklama == "Özet <b>kalın</b>.\n\nİkinci paragraf."
     sayfa = client.get(reverse("panel:kaynak", args=[k.pk])).content.decode()
     assert "<b>kalın</b>" not in sayfa and "&lt;b&gt;kalın&lt;/b&gt;" in sayfa
+
+
+def test_ana_ekranda_bekleyenler_tek_tabloda(client, tam_giris, editor, yk, baskan, iki_yayin):
+    """Duyuru, kaynak, sıralama ve silme istekleri aynı "Onay bekleyenler" tablosunda, türüyle."""
+    from apps.duyurular import servisler as duyuru_servisleri
+    from apps.duyurular.models import Etiket
+
+    a, b = iki_yayin
+    duyuru = duyuru_servisleri.kaydet_duyuru(editor, {"baslik": "Bekleyen duyuru", "etiket": Etiket.DUYURU, "ozet": "x", "govde": "<p>x</p>"})
+    akis.onaya_gonder(editor, duyuru)
+    akis.onaya_gonder(editor, servisler.kaydet_kaynak(editor, veri(baslik="Bekleyen kaynak")))
+    servisler.sira_istegi_gonder(editor, Tur.YAYIN, [b.pk, a.pk])
+    servisler.silme_istegi_gonder(editor, a, "Gerek yok.")
+    tam_giris(baskan)
+    satirlar = client.get(reverse("panel:ana")).context["onay_satirlari"]
+    assert [r["tur"] for r in satirlar] == ["Duyuru", "Kaynak", "Sıralama isteği", "Silme isteği · kaynak"]
+    tam_giris(yk)  # Başkan olmayan YK silme isteğini görmez
+    assert "Silme isteği · kaynak" not in [r["tur"] for r in client.get(reverse("panel:ana")).context["onay_satirlari"]]
+    tam_giris(editor)
+    yanit = client.get(reverse("panel:ana"))
+    assert yanit.context["onay_satirlari"] is None
+    assert [r["tur"] for r in yanit.context["taslak_satirlari"]] == ["Kaynak", "Duyuru"]

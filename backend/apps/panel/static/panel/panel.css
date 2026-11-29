@@ -820,6 +820,18 @@ fieldset.etkinlik-alanlari legend {
   border-radius: var(--radius);
   color: var(--text);
 }
+.ana-tablo {
+  table-layout: fixed;
+}
+.ana-tablo .sutun-tur {
+  width: 200px;
+}
+.ana-tablo .sutun-kisi {
+  width: 220px;
+}
+.ana-tablo .sutun-tarih {
+  width: 170px;
+}
 .kaynak-tablosu {
   table-layout: fixed;
 }
