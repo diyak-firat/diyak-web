@@ -90,7 +90,7 @@ Türler: `feat` yeni özellik, `fix` hata düzeltme, `docs` doküman, `style` g�
 
 Belgelerdeki yer tutucular (ör. OPERASYON.md'deki `diyak-sunucu.example`) repoda doldurulmaz; sunucudaki ve bilgisayardaki kopyada doldurulur. Git geçmişine giren bilgi dosyadan silinse bile geçmişte kalır. Gizli operasyon bilgileri ayrı bir private repoda (ör. `diyak-ops`) veya parola yöneticisinde tutulur. Panel adresi (`panel.<alan-adi>`) gizli değildir, yazılabilir.
 
-Panelde kullanıcıyı etkileyen bir değişiklik yapıldığında `docs/PANEL-KULLANIM.md` de güncellenir.
+Panelde kullanıcıyı etkileyen bir değişiklik yapıldığında panelin Yardım anlatımları (`backend/apps/panel/templates/panel/yardim/`) güncellenir; ekran değiştiyse görüntüler sahte veriyle yeniden üretilir (`python3 araclar/yardim_goruntuleri.py <ad>`). Giriş, hesap, roller, teknik sorumlunun işleri ve KVKK kuralları değiştiyse `docs/PANEL-KULLANIM.md` de güncellenir.
 
 ## Veritabanı ve yedek kuralları
 

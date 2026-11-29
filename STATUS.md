@@ -2,14 +2,14 @@
 
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
-**Faz:** 1 — statik site yayında değil; Faz 2 paneli geliştiriliyor (A1–A3 bitti, A4 sürüyor)
+**Faz:** 1 — statik site yayında değil; Faz 2 paneli geliştiriliyor (A1–A6 bitti; sıradaki işler yayın hazırlığı ve içerik)
 **Son güncelleme:** 2026-11-29
 
 ## Şu an
 
 - [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası
 - [x] **A5 · Yanıtlar ve saklama**: yanıt tablosu (arama, durum süzgeci, sayfalama), durum ve katılım işaretleme, katılmama notu, CSV (formül enjeksiyonu korumalı, BOM), tek yanıt silme (YK, onay penceresi), görüntüleme / CSV / silme işlem kaydında; gece görevi: kapanışı geçen formu kapatma, silinme tarihi gelen yanıtları silme ve arşivleme, kapanışsız formda yanıt başına saklama
-- [ ] **A6 · Cilalama**: ~~ana ekranda açık formlar ve doluluk oranları, son 7 günün yanıt sayıları~~ (bitti); ~~panelde **Yardım** sayfası~~ (bitti: 9 anlatım, sahte veriyle ekran görüntüleri, `araclar/yardim_goruntuleri.py`); `docs/PANEL-KULLANIM.md`'yi sadeleştirme (kullanıcı anlatımları Yardım'a taşındı; teknik, KVKK ve kurulum kalır); ~~aydınlatma metni sürümleri için panel ekranı~~ (bitti)
+- [x] **A6 · Cilalama**: ana ekranda açık formlar ve doluluk, aydınlatma metni ekranı, Sorun bildir, panelde Yardım (9 anlatım, sahte veriyle ekran görüntüleri; `araclar/yardim_goruntuleri.py`), `docs/PANEL-KULLANIM.md` sadeleştirildi (giriş, hesap, roller, teknik sorumlu, KVKK; ekran anlatımları Yardım'da)
 
 ## Sıradaki
 
