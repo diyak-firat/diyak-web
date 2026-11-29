@@ -60,17 +60,15 @@ def _baskan_ve_yardimci_epostalari(haric=None) -> list[str]:
     return sorted(set(sorgu.values_list("kullanici__email", flat=True)))
 
 
-def silme_istegi_epostasi_gonder(istek) -> None:
+def silme_istegi_epostasi_gonder(istek, nesne=None, tur="duyuru", adres_adi="panel:duyuru") -> None:
     """Başkan ve Başkan Yardımcısı'na: yalnızca başlık ve panel bağlantısı (gerekçe panelde)."""
     alicilar = _baskan_ve_yardimci_epostalari(haric=istek.isteyen)
     if not alicilar:
         return
+    nesne = nesne or istek.duyuru
     metin = render_to_string(
         "panel/eposta/silme_istegi.txt",
-        {
-            "baslik": istek.duyuru.baslik,
-            "baglanti": settings.PANEL_ADRESI + reverse("panel:duyuru", args=[istek.duyuru_id]),
-        },
+        {"tur": tur, "baslik": nesne.baslik, "baglanti": settings.PANEL_ADRESI + reverse(adres_adi, args=[nesne.pk])},
     )
     send_mail("DİYAK Panel: onay bekleyen 1 silme isteği var", metin, None, alicilar)
 
@@ -81,3 +79,14 @@ def silme_karari_epostasi_gonder(isteyen, baslik: str, onaylandi: bool) -> None:
     metin = render_to_string("panel/eposta/silme_karari.txt", {"baslik": baslik, "onaylandi": onaylandi})
     konu = "silme isteğiniz onaylandı" if onaylandi else "silme isteğiniz reddedildi"
     send_mail(f"DİYAK Panel: {konu}", metin, None, [isteyen.email])
+
+
+def sira_karari_epostasi_gonder(istek) -> None:
+    """Sıralama isteği reddedildiğinde isteyene; notun kendisi panelde görünür."""
+    if istek.isteyen is None or not istek.isteyen.is_active:
+        return
+    metin = render_to_string(
+        "panel/eposta/sira_reddedildi.txt",
+        {"baslik": istek.baslik, "baglanti": settings.PANEL_ADRESI + reverse("panel:kaynak_sira_istegi", args=[istek.pk])},
+    )
+    send_mail("DİYAK Panel: sıralama isteğiniz reddedildi", metin, None, [istek.isteyen.email])

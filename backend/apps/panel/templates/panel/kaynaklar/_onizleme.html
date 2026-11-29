@@ -1,0 +1,16 @@
+{% comment %}
+Sitedeki kaynak satırının (frontend/src/components/kaynaklar/KaynakSatiri.astro) yapısı. Site tasarımı
+değişirse bu şablon ve panel.css'teki .onizleme-kaynak kuralları da güncellenir (PANEL.md §11).
+data-onizleme-* nitelikleri düzenleme ekranındaki canlı önizleme içindir (panel/kaynak.js).
+Bağlantılar önizlemede tıklanmaz; adresleri düzenleme alanında görünür.
+{% endcomment %}
+<div class="onizleme-kaynak" aria-label="Sitedeki görünüm">
+  <p class="kaynak-tur" data-onizleme-tur>{{ tur_adi }}</p>
+  <p class="kaynak-baslik" data-onizleme-baslik>{{ baslik|default:"[Başlık]" }}</p>
+  <p class="kaynak-bilgi" data-onizleme-bilgi>{{ bilgi|default:"[Bilgi satırı]" }}</p>
+  <p class="kaynak-baglantilar" data-onizleme-baglantilar{% if not pdf and not baglantilar %} hidden{% endif %}>{% if pdf %}<span>{{ pdf_adi|default:"PDF" }}</span>{% endif %}{% for b in baglantilar %}<span>{{ b.ad }}</span>{% endfor %}</p>
+  <details data-onizleme-bibtex-kutu{% if not bibtex %} hidden{% endif %}>
+    <summary>BibTeX</summary>
+    <pre><code data-onizleme-bibtex>{{ bibtex }}</code></pre>
+  </details>
+</div>

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import duyurular, ekip, formlar, hesabim, yanitlar, islem_kaydi, kullanicilar, views
+from . import duyurular, ekip, formlar, hesabim, kaynaklar, yanitlar, islem_kaydi, kullanicilar, views
 
 app_name = "panel"
 
@@ -65,6 +65,31 @@ urlpatterns = [
     path("ekip/degisiklik/<int:pk>/onayla/", ekip.degisiklik_onayla, name="ekip_degisiklik_onayla"),
     path("ekip/degisiklik/<int:pk>/duzeltme-iste/", ekip.degisiklik_duzeltme, name="ekip_degisiklik_duzeltme"),
     path("ekip/degisiklik/<int:pk>/geri-cek/", ekip.degisiklik_geri_cek, name="ekip_degisiklik_geri_cek"),
+    path("kaynaklar/", kaynaklar.liste, name="kaynaklar"),
+    path("kaynaklar/yeni/", kaynaklar.yeni, name="kaynak_yeni"),
+    path("kaynaklar/<int:pk>/", kaynaklar.detay, name="kaynak"),
+    path("kaynaklar/<int:pk>/pdf/", kaynaklar.pdf_indir, name="kaynak_pdf"),
+    path("kaynaklar/<int:pk>/onaya-gonder/", kaynaklar.onaya_gonder, name="kaynak_onaya_gonder"),
+    path("kaynaklar/<int:pk>/onayla/", kaynaklar.onayla, name="kaynak_onayla"),
+    path("kaynaklar/<int:pk>/duzeltme-iste/", kaynaklar.duzeltme_iste, name="kaynak_duzeltme_iste"),
+    path("kaynaklar/<int:pk>/geri-cek/", kaynaklar.geri_cek, name="kaynak_geri_cek"),
+    path("kaynaklar/<int:pk>/yayindan-kaldir/", kaynaklar.yayindan_kaldir, name="kaynak_yayindan_kaldir"),
+    path("kaynaklar/<int:pk>/sil/", kaynaklar.sil, name="kaynak_sil"),
+    path("kaynaklar/<int:pk>/silme-istegi/", kaynaklar.silme_istegi, name="kaynak_silme_istegi"),
+    path(
+        "kaynaklar/<int:pk>/silme-istegi/<int:istek_pk>/onayla/",
+        kaynaklar.silme_istegini_onayla,
+        name="kaynak_silme_onayla",
+    ),
+    path(
+        "kaynaklar/<int:pk>/silme-istegi/<int:istek_pk>/reddet/",
+        kaynaklar.silme_istegini_reddet,
+        name="kaynak_silme_reddet",
+    ),
+    path("kaynaklar/sira/<str:tur>/", kaynaklar.sira, name="kaynak_sira"),
+    path("kaynaklar/sira-istegi/<int:pk>/", kaynaklar.sira_istegi, name="kaynak_sira_istegi"),
+    path("kaynaklar/sira-istegi/<int:pk>/onayla/", kaynaklar.sira_istegini_onayla, name="kaynak_sira_onayla"),
+    path("kaynaklar/sira-istegi/<int:pk>/reddet/", kaynaklar.sira_istegini_reddet, name="kaynak_sira_reddet"),
     path("islem-kaydi/", islem_kaydi.liste, name="islem_kaydi"),
     path("hesabim/", hesabim.hesabim, name="hesabim"),
     path("hesabim/sifre/", hesabim.sifre_degistir, name="hesabim_sifre"),

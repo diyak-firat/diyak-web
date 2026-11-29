@@ -1,0 +1,50 @@
+{% extends "panel/base.html" %}
+{% block baslik %}Kaynaklar · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik">Kaynaklar</p>
+    <h1>Yayınlar ve açık kaynaklar</h1>
+  </div>
+  {% if yeni_yazabilir %}<a class="dugme" href="{% url 'panel:kaynak_yeni' %}">Yeni kaynak</a>{% endif %}
+</header>
+<form method="get" class="filtre" aria-label="Kaynakları filtrele">
+  <div class="form-alan">
+    <label for="durum">Durum</label>
+    <select id="durum" name="durum">
+      <option value="">Tümü</option>
+      {% for deger, ad in durumlar %}<option value="{{ deger }}"{% if deger == secili_durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="dugme-ikincil">Filtrele</button>
+</form>
+
+{% for g in gruplar %}
+<section class="bolum" aria-labelledby="tur-{{ g.tur }}">
+  <div class="grup-basi">
+    <h2 id="tur-{{ g.tur }}">{{ g.baslik }}</h2>
+    {% if yeni_yazabilir and g.yayindaki_sayi > 1 %}<a class="dugme dugme-ikincil" href="{% url 'panel:kaynak_sira' g.tur %}">Sırayı düzenle</a>{% endif %}
+  </div>
+  {% if g.sira_istegi %}<p class="bilgi bolum-ici">Bekleyen sıralama isteği: <a href="{% url 'panel:kaynak_sira_istegi' g.sira_istegi.pk %}">{{ g.sira_istegi.baslik }}</a></p>{% endif %}
+  <div class="tablo-kutu">
+    <table class="kaynak-tablosu">
+      <colgroup><col><col class="sutun-sira"><col class="sutun-durum"><col class="sutun-kisi"><col class="sutun-tarih"></colgroup>
+      <thead><tr><th scope="col">Başlık</th><th scope="col">Sıra</th><th scope="col">Durum</th><th scope="col">Hazırlayan</th><th scope="col">Son değişiklik</th></tr></thead>
+      <tbody>
+        {% for k in g.kaynaklar %}
+        <tr>
+          <td><a href="{% url 'panel:kaynak' k.pk %}">{{ k.baslik }}</a>{% if k.durum == 'taslak' and k.onay_notu %} <span class="etiket etiket-cizgi">Düzeltme istendi</span>{% endif %}</td>
+          <td class="tarih">{% if k.durum == 'yayinda' %}{{ forloop.counter }}{% else %}—{% endif %}</td>
+          <td>{% include "panel/duyurular/_durum.html" with d=k %}</td>
+          <td>{% if k.olusturan %}{{ k.olusturan.get_full_name|default:k.olusturan.email }}{% else %}—{% endif %}</td>
+          <td class="tarih">{{ k.guncelleme|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="bos-durum">{% if secili_durum %}Bu filtreye uyan kaynak yok.{% else %}Henüz kaynak yok.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

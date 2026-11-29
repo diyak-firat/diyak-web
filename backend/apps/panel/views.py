@@ -167,6 +167,8 @@ def ana(request):
     from apps.duyurular.models import Durum, Duyuru
     from apps.ekip.models import Degisiklik, DegisiklikDurumu
 
+    from .kaynaklar import ana_ekran_ozeti as kaynak_ozeti
+
     k = request.user
     rollerim = RolAtamasi.objects.etkin().filter(kullanici=k).order_by("rol")
     onay_bekleyenler = Duyuru.objects.filter(durum=Durum.ONAY_BEKLIYOR).order_by("guncelleme") if onaylayabilir_mi(k) else None
@@ -201,5 +203,6 @@ def ana(request):
             "silme_istekleri": silme_istekleri,
             "form_bekleyenler": form_bekleyenler,
             "taslaklarim": taslaklarim,
+            **kaynak_ozeti(k),
         },
     )

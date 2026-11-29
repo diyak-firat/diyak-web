@@ -3,7 +3,7 @@
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
 **Faz:** 1 — statik site yayında değil; Faz 2 paneli geliştiriliyor (A1–A3 bitti, A4 sürüyor)
-**Son güncelleme:** 2026-11-28
+**Son güncelleme:** 2026-11-29
 
 ## Şu an
 
@@ -62,12 +62,12 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Yedeğe `media` volume'ünü (ekip fotoğrafları, K-27) ekle; OPERASYON.md §5 buna göre güncellenmeli (onay gerek)
 - [ ] Gece görevi: hiçbir kişi kaydında ve onaylı/bekleyen ekip değişikliğinde kullanılmayan fotoğraf dosyalarını sil
 - [ ] Yayın betiği: elle yedek olmadan migrate çalıştırmasın (OPERASYON.md §6)
-- [ ] Kayıt sayfası canlıya çıkarken: `/kayit/` yalnızca sitenin alan adında, panel yolları yalnızca `panel.<alan-adi>`da sunulsun (Caddy); Caddy arkasında gerçek istemci IP'si için `X-Forwarded-For` güvenli şekilde okunsun (şu an `REMOTE_ADDR`); `/medya/formlar/ekler/` doğrudan erişime kapatılsın veya `attachment` başlığıyla sunulsun; `KAYIT_ADRESI` doldurulsun
+- [ ] Kayıt sayfası canlıya çıkarken: `/kayit/` yalnızca sitenin alan adında, panel yolları yalnızca `panel.<alan-adi>`da sunulsun (Caddy); Caddy arkasında gerçek istemci IP'si için `X-Forwarded-For` güvenli şekilde okunsun (şu an `REMOTE_ADDR`); `/medya/formlar/ekler/` ve `/medya/kaynaklar/belgeler/` doğrudan erişime kapatılsın veya `attachment` başlığıyla sunulsun; `KAYIT_ADRESI` doldurulsun
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
 - [ ] Sentry ve uptime/disk izleme
 
 **Yönetim paneli** (PANEL.md §12)
-- [ ] **Astro'nun gündemi `/api/duyurular/`'dan, ekip sayfasını `/api/ekip/`'ten çekmesi** (K-26: hosting kararından sonra). Aynı işte: yayımla ve yayından kaldırda Cloudflare Pages deploy hook'u (1 dakikalık pencerede birleştirme, Redis veya zamanlayıcı gerekir); geçişte gündemde gerçek Markdown gönderisi varsa `faz1_aktar` ile panele aktarma (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
+- [ ] **Astro'nun gündemi `/api/duyurular/`'dan, ekip sayfasını `/api/ekip/`'ten, kaynakları `/api/kaynaklar/`'dan çekmesi** (K-26, K-36). Kullanıcı kararı (2026-11-29): hosting kararını beklemeden yapılır; API'ye ulaşılamazsa site mevcut dosyalarla derlenir. Kaynak PDF'leri derlemede indirilip sitenin dosyası olarak sunulur; ana sayfadaki ilk 3 kaynak artık API'deki sıraya göre (önce yayınlar) gelir. Aynı işte: yayımla ve yayından kaldırda Cloudflare Pages deploy hook'u (1 dakikalık pencerede birleştirme, Redis veya zamanlayıcı gerekir); geçişte gündemde gerçek Markdown gönderisi varsa `faz1_aktar` ile panele aktarma (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
 - [ ] Duyuruya kapak görseli (dosya yükleme akışı A3'te kurulunca)
 - [ ] A3 · Ekip sayfası: panelden yönetim, yayın onayı, fotoğraflar, `ekip.json`'dan aktarım. Akademik danışman ve ekip üyelerinin gerçek bilgileri ilk kez bu arayüzden girilecek; panelin ilk gerçek testi olur (o zamana kadar `ekip.json` yer tutucu kalır)
 
@@ -83,6 +83,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Kaynaklar yönetimi** (bu PR; K-36): `kaynaklar` uygulaması (yayın / veri kümesi / araç, bilgi satırı, https bağlantılar, PDF, BibTeX), duyurularla aynı onay akışı, sıralama isteği (Yönetim Kurulu onayı, liste değişirse geçersiz), silme isteği (K-32 kuralları), `/api/kaynaklar/` (sitenin şemasıyla) ve yayındaki kaynağın PDF'i, Kaynaklar ekranları, ana ekran ve rehber. `kaynaklar.json`'daki kayıtlar yer tutucu olduğu için aktarılmadı
 - [x] Önbellek ve kısa ömürlü sayaçlar için Valkey servisi ve `django-redis` (K-28)
 - [x] **A3 · Ekip sayfası** (PR #29 ve bu PR; K-27): dönem, grup ve kişi modelleri, Pillow ile fotoğraf işleme (EXIF silinir), onaylanan halin dondurulması, `/api/ekip/` (yalnızca yazılı yayın onaylı kişiler), Ekip ekranı (dönem açma, sitedeki bölümlerle başlatma, kişi ve fotoğraf, sıralama, önizleme), onay ekranı (sitedeki halden fark), rehber. `ekip.json`'daki kişiler yer tutucu olduğu için aktarılmadı; grup yapısı "sitedeki bölümlerle başlat" seçeneğiyle geliyor. Astro'nun ekip sayfasını API'den çekmesi gündemle birlikte (K-26)
 - [x] **A2 · Onay altyapısı ve duyurular, panel tarafı** (PR #25, #26 ve bu PR): `Duyuru`, yalın `Etkinlik`, ortak onay akışı, `nh3` temizliği, Tiptap editörü (K-26), duyuru ekranları, onay ekranı, e-posta bildirimleri, `/api/duyurular/` (yalnızca yayımlanmış). Astro bağlantısı ve deploy hook ayrı iş

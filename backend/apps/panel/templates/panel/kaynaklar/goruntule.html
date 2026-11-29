@@ -1,0 +1,58 @@
+{% extends "panel/base.html" %}
+{% block baslik %}{{ kaynak.baslik }} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:kaynaklar' %}">Kaynaklar</a></p>
+    <h1>{{ kaynak.baslik }}</h1>
+  </div>
+  <div class="etiketler">{% include "panel/duyurular/_durum.html" with d=kaynak %}</div>
+</header>
+
+{% if kaynak.durum == 'onay_bekliyor' %}
+<div class="bilgi bolum-ici geri-cek-kutusu">
+  <p>Bu kaynak Yönetim Kurulu onayını bekliyor; onay bekleyen içerik düzenlenemez.{% if geri_cekebilir %} Değiştirmek isterseniz onay isteğini geri çekin: kaynak taslağa döner, düzenleyip yeniden onaya gönderirsiniz.{% endif %}</p>
+  {% if geri_cekebilir %}<form method="post" action="{% url 'panel:kaynak_geri_cek' kaynak.pk %}">{% csrf_token %}<button type="submit" class="dugme-ikincil">Geri çek ve düzenle</button></form>{% endif %}
+</div>
+{% endif %}
+
+{% include "panel/kaynaklar/_onizleme.html" with tur_adi=kaynak.get_tur_display baslik=kaynak.baslik bilgi=kaynak.bilgi baglantilar=kaynak.baglantilar pdf=kaynak.pdf pdf_adi=kaynak.pdf_adi bibtex=kaynak.bibtex %}
+
+{% if kaynak.baglantilar or kaynak.pdf %}
+<section class="bolum" aria-labelledby="baglanti-adresleri">
+  <h2 id="baglanti-adresleri">Bağlantı adresleri</h2>
+  <p class="aciklama">Onaylamadan önce adreslerin doğru yere gittiğini kontrol edin.</p>
+  <ul class="ust-bosluk">
+    {% if kaynak.pdf %}<li>{{ kaynak.pdf_adi }}: <a href="{% url 'panel:kaynak_pdf' kaynak.pk %}">yüklü PDF'i indir</a></li>{% endif %}
+    {% for b in kaynak.baglantilar %}<li>{{ b.ad }}: <a href="{{ b.url }}" target="_blank" rel="noopener noreferrer">{{ b.url }}</a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<p class="ikincil ust-bosluk">Hazırlayan: {{ kaynak.olusturan.get_full_name|default:kaynak.olusturan.email|default:"—" }}{% if kaynak.onaylayan %} · Onaylayan: {{ kaynak.onaylayan.get_full_name|default:kaynak.onaylayan.email }}{% endif %} · Son değişiklik: {{ kaynak.guncelleme|date:"d.m.Y H:i" }}</p>
+
+{% if onaylayabilir %}
+<section class="bolum" aria-labelledby="onay">
+  <h2 id="onay">Onay</h2>
+  <p class="aciklama">Kaynağı yukarıdaki haliyle okuyun. Onayladığınızda sitede türünün sonuna eklenir ve işlem kaydına adınızla yazılır.{% if kaynak.olusturan_id == request.user.pk %} Bu kaynağı siz hazırladınız; kayıtta “kendi içeriğini onayladı” olarak görünür.{% endif %}</p>
+  <form method="post" action="{% url 'panel:kaynak_onayla' kaynak.pk %}" class="dugmeler">
+    {% csrf_token %}
+    <input type="hidden" name="surum" value="{{ surum }}">
+    <button type="submit">Onayla ve yayımla</button>
+  </form>
+  <form method="post" action="{% url 'panel:kaynak_duzeltme_iste' kaynak.pk %}" class="ust-bosluk">
+    {% csrf_token %}
+    {% with a=duzeltme_formu.not_ %}{% include "panel/_alan.html" %}{% endwith %}
+    <button type="submit" class="dugme-ikincil">Düzeltme iste</button>
+  </form>
+</section>
+{% endif %}
+
+{% if silebilir or silme_istegi_gonderebilir or bekleyen_silme %}
+<section class="bolum" aria-labelledby="silme-bolumu">
+  <h2 id="silme-bolumu">Silme</h2>
+  {% include "panel/kaynaklar/_silme_bekleyen.html" %}
+  <div class="dugmeler dugmeler-sik">{% include "panel/kaynaklar/_silme.html" %}</div>
+</section>
+{% endif %}
+{% endblock %}

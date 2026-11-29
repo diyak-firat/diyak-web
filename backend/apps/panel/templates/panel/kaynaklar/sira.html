@@ -1,0 +1,42 @@
+{% extends "panel/base.html" %}
+{% block baslik %}{{ baslik }} sırası · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:kaynaklar' %}">Kaynaklar</a></p>
+    <h1>{{ baslik }}: sırayı düzenle</h1>
+  </div>
+</header>
+<p class="aciklama">Yalnızca yayındaki kaynaklar sıralanır. Her satıra sitedeki yerini yazın (1 en üstte).{% if yk %} Kaydettiğiniz sıra onay beklemeden sitede görünür.{% else %} Değişiklik sıralama isteği olarak Yönetim Kurulu onayına gider.{% endif %}</p>
+
+{% if bekleyen %}
+<p class="bilgi bolum-ici">Bu tür için bekleyen bir sıralama isteği var: <a href="{% url 'panel:kaynak_sira_istegi' bekleyen.pk %}">isteği aç</a>.{% if yk %} Sırayı burada kaydederseniz istek geçersiz olur.{% else %} O karara bağlanmadan yeni istek gönderilemez.{% endif %}</p>
+{% endif %}
+
+{% if kaynaklar|length < 2 %}
+<p class="bos-durum">Sıralanacak en az iki yayındaki kaynak yok.</p>
+{% else %}
+<form method="post" class="sira-listesi ust-bosluk" novalidate>
+  {% csrf_token %}
+  <div class="tablo-kutu">
+    <table>
+      <thead><tr><th scope="col">Sıra</th><th scope="col">Başlık</th><th scope="col">Bilgi satırı</th></tr></thead>
+      <tbody>
+        {% for k in kaynaklar %}
+        <tr>
+          <td><label class="gorunmez" for="sira-{{ k.pk }}">“{{ k.baslik }}” sırası</label><input class="sira-girdi" id="sira-{{ k.pk }}" name="sira_{{ k.pk }}" type="number" min="1" max="{{ kaynaklar|length }}" value="{{ forloop.counter }}" inputmode="numeric" required></td>
+          <td>{{ k.baslik }}</td>
+          <td class="ikincil">{{ k.bilgi }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="dugmeler ust-bosluk">
+    {% if yk %}<button type="submit" name="islem" value="kaydet">Sırayı kaydet</button>
+    {% elif not bekleyen %}<button type="submit" name="islem" value="istek">Onaya gönder</button>{% endif %}
+    <a href="{% url 'panel:kaynaklar' %}">Vazgeç</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

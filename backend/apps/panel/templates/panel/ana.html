@@ -13,6 +13,9 @@
   <h2 id="onay-bekleyenler">Onay bekleyenler</h2>
   {% for f in form_bekleyenler %}<p class="bilgi bolum-ici">Form onay bekliyor: <a href="{% url 'panel:form' f.pk %}">{{ f.baslik }}</a></p>{% endfor %}
   {% for istek in silme_istekleri %}<p class="bilgi bolum-ici">Silme isteği: <a href="{% url 'panel:duyuru' istek.duyuru_id %}">{{ istek.duyuru.baslik }}</a> <span class="ikincil">· {% if istek.isteyen %}{{ istek.isteyen.get_full_name|default:istek.isteyen.email }}{% else %}—{% endif %}, {{ istek.olusturma|date:"d.m.Y H:i" }}</span></p>{% endfor %}
+  {% for kb in kaynak_bekleyenler %}<p class="bilgi bolum-ici">Kaynak onay bekliyor: <a href="{% url 'panel:kaynak' kb.pk %}">{{ kb.baslik }}</a></p>{% endfor %}
+  {% for si in sira_istekleri %}<p class="bilgi bolum-ici">Sıralama isteği: <a href="{% url 'panel:kaynak_sira_istegi' si.pk %}">{{ si.baslik }}</a> <span class="ikincil">· {% if si.isteyen %}{{ si.isteyen.get_full_name|default:si.isteyen.email }}{% else %}—{% endif %}, {{ si.olusturma|date:"d.m.Y H:i" }}</span></p>{% endfor %}
+  {% for istek in kaynak_silme_istekleri %}<p class="bilgi bolum-ici">Kaynak silme isteği: <a href="{% url 'panel:kaynak' istek.kaynak_id %}">{{ istek.kaynak.baslik }}</a> <span class="ikincil">· {% if istek.isteyen %}{{ istek.isteyen.get_full_name|default:istek.isteyen.email }}{% else %}—{% endif %}, {{ istek.olusturma|date:"d.m.Y H:i" }}</span></p>{% endfor %}
   {% if ekip_bekleyen %}<p class="bilgi bolum-ici">Ekip sayfası değişikliği onay bekliyor: <a href="{% url 'panel:ekip_degisiklik' ekip_bekleyen.pk %}">{{ ekip_bekleyen.ozet }}</a></p>{% endif %}
   {% if onay_bekleyenler %}
   <div class="tablo-kutu">
@@ -29,7 +32,7 @@
       </tbody>
     </table>
   </div>
-  {% elif not ekip_bekleyen and not silme_istekleri and not form_bekleyenler %}
+  {% elif not ekip_bekleyen and not silme_istekleri and not form_bekleyenler and not kaynak_bekleyenler and not sira_istekleri and not kaynak_silme_istekleri %}
   <p class="bos-durum">Onay bekleyen bir şey yok.</p>
   {% endif %}
 </section>
@@ -38,6 +41,7 @@
 {% if taslaklarim is not None %}
 <section class="bolum" aria-labelledby="taslaklarim">
   <h2 id="taslaklarim">Taslaklarım</h2>
+  {% for kt in kaynak_taslaklarim %}<p class="bilgi bolum-ici">Kaynak: <a href="{% url 'panel:kaynak' kt.pk %}">{{ kt.baslik }}</a> <span class="ikincil">· {{ kt.get_durum_display }}{% if kt.durum == 'taslak' and kt.onay_notu %} · düzeltme istendi{% endif %}</span></p>{% endfor %}
   {% if taslaklarim %}
   <div class="tablo-kutu">
     <table>
@@ -53,7 +57,7 @@
       </tbody>
     </table>
   </div>
-  {% else %}
+  {% elif not kaynak_taslaklarim %}
   <p class="bos-durum">Taslağınız yok. Yeni bir duyuru yazmak için <a href="{% url 'panel:duyuru_yeni' %}">Yeni duyuru</a>.</p>
   {% endif %}
 </section>
