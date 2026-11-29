@@ -1,0 +1,45 @@
+{% extends "panel/base.html" %}
+{% block baslik %}{% if metin %}Aydınlatma metni, sürüm {{ metin.surum }}{% else %}Yeni aydınlatma metni sürümü{% endif %} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:form_aydinlatma' %}">Aydınlatma metinleri</a></p>
+    <h1>{% if metin %}Sürüm {{ metin.surum }}{% else %}Yeni sürüm{% endif %}</h1>
+  </div>
+  {% if metin and guncel and metin.pk == guncel.pk %}<div class="etiketler"><span class="etiket etiket-koyu">Yürürlükte</span></div>{% endif %}
+</header>
+
+{% if form %}
+{% if not metin %}<p class="aciklama">Yürürlükteki sürümün kopyasıyla başlar; değişen yerleri düzeltin. Kaydettiğinizde yeni sürüm numarası verilir.</p>{% endif %}
+<form method="post" novalidate class="genis-form" data-kaydedilmemis-uyari>
+  {% csrf_token %}
+  {% include "panel/_form_alanlari.html" %}
+  <div class="dugmeler">
+    <button type="submit">{% if metin %}Kaydet{% else %}Sürümü kaydet{% endif %}</button>
+    <a href="{% url 'panel:form_aydinlatma' %}">Vazgeç</a>
+  </div>
+</form>
+{% else %}
+{% if yonetebilir %}<p class="bilgi bolum-ici">Bu sürüme onay veren yanıtlar var; değiştirilemez. Metin değişecekse <a href="{% url 'panel:form_aydinlatma_yeni' %}">yeni sürüm açın</a>.</p>{% endif %}
+<dl class="bilgiler">
+  <dt>Başlık</dt><dd>{{ metin.baslik }}</dd>
+  <dt>Yürürlük tarihi</dt><dd>{{ metin.yururluk_tarihi|date:"d.m.Y" }}</dd>
+  <dt>Saklama süresi</dt><dd>{{ metin.saklama_gun }} gün</dd>
+  <dt>Resmî metnin adresi</dt><dd>{% if metin.kaynak_adresi %}<a href="{{ metin.kaynak_adresi }}" target="_blank" rel="noopener noreferrer">{{ metin.kaynak_adresi }}</a>{% else %}—{% endif %}</dd>
+</dl>
+<div class="aydinlatma-metni aydinlatma-tam ust-bosluk">{{ metin.metin|linebreaks }}</div>
+{% endif %}
+
+{% if metin %}
+<section class="bolum" aria-labelledby="kullanan-formlar">
+  <h2 id="kullanan-formlar">Bu sürümü kullanan formlar</h2>
+  {% if formlar %}
+  <ul>{% for f in formlar %}<li><a href="{% url 'panel:form' f.pk %}">{{ f.baslik }}</a> <span class="ikincil">· {{ f.get_durum_display }}</span></li>{% endfor %}</ul>
+  {% else %}
+  <p class="bos-durum">Henüz kullanan form yok.</p>
+  {% endif %}
+  {% if silinebilir %}<div class="dugmeler dugmeler-sik ust-bosluk"><a class="dugme dugme-ikincil" href="{% url 'panel:form_aydinlatma_sil' metin.pk %}">Sürümü sil</a></div>{% endif %}
+</section>
+{% endif %}
+{% load static %}<script src="{% static 'panel/kaydedilmemis.js' %}" defer></script>
+{% endblock %}

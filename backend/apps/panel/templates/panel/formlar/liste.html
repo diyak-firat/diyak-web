@@ -3,7 +3,10 @@
 {% block icerik %}
 <header class="sayfa-basi">
   <div><p class="ust-baslik">Formlar</p><h1>Formlar</h1></div>
-  {% if yeni_yazabilir %}<a class="dugme" href="{% url 'panel:form_yeni' %}">Yeni form</a>{% endif %}
+  <div class="dugmeler dugmeler-sik">
+    <a class="dugme dugme-ikincil" href="{% url 'panel:form_aydinlatma' %}">Aydınlatma metinleri</a>
+    {% if yeni_yazabilir %}<a class="dugme" href="{% url 'panel:form_yeni' %}">Yeni form</a>{% endif %}
+  </div>
 </header>
 <p class="aciklama">Etkinlik kaydı, başvuru, üyelik kaydı veya anket. Etkinliğe bağlı formu etkinlik duyurusunun sayfasındaki “Kayıt formu ekle” düğmesiyle de açabilirsiniz.</p>
 

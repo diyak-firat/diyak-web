@@ -109,6 +109,8 @@ Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt fo
 | Formu erken kapat | form sahibi | ✓ | | |
 | Yanıtları görüntüle / CSV indir | form sahibi | ✓ (tümü) | ✓ (görüntüleme) | |
 | Tek bir yanıtı sil (kişi talebiyle) | | ✓ | | |
+| Aydınlatma metinlerini görüntüle | ✓ | ✓ | ✓ | |
+| Aydınlatma metni sürümü aç / düzenle / sil | | ✓ | | |
 | Ekip sayfası taslağı düzenle | ✓ | ✓ | | |
 | Ekip sayfası değişikliğini yayımla | | ✓ | | |
 | Kaynak taslağı oluştur / düzenle / onaya gönder | ✓ | ✓ | | |
@@ -136,6 +138,7 @@ Tüm ekranlar Türkçe.
 | **Onay ekranı** | Onaya gönderilen duyuru, form veya ekip değişikliğinin tam görünümü; formlar için kontrol listesi; Onayla / Düzeltme iste (not ile) | Yönetim Kurulu |
 | **Yanıtlar** | Formun yanıt tablosu, arama, CSV indir, tek yanıt silme, katılım işaretleme (katıldı / katılmadı). Daha önce kayıt olup katılmayan kişilerin yanında bilgi notu. Üstte: "Bu yanıtlar GG.AA.YYYY tarihinde otomatik silinecek" | Form sahibi, Yönetim Kurulu, Danışman |
 | **Ekip** | Dönem; danışman; yönetim; birimler ve kişiler. Kişi: ad, görev, e-posta, fotoğraf, isteğe bağlı bağlantılar, **"yayın için yazılı onay alındı"** kutusu. Sıralama sürükleyerek. Değişiklikler onaya gönderilir | Editör, Yönetim Kurulu |
+| **Aydınlatma metinleri** | Formlar ekranından açılır. Sürümler (yürürlükteki işaretli), yürürlük tarihi, saklama süresi, kullanan form ve yanıt sayısı. **Yeni sürüm** yürürlükteki metnin kopyasıyla başlar. Yanıt almış sürüm değiştirilemez, yeni sürüm açılır; saklama süresi onu kullanan formlarınkinden kısa olamaz; yalnızca hiçbir formun kullanmadığı sürüm silinir. Her değişiklik işlem kaydına yazılır | Görüntüleme: Editör, Yönetim Kurulu, Danışman; değiştirme: Yönetim Kurulu |
 | **Kaynaklar** | Türe göre gruplu liste (Yayınlar, Veri kümeleri, Araçlar): başlık, durum, son değişiklik; durum süzgeci. **Sırayı düzenle** (tür başına, yalnızca yayındakiler). Kaynak düzenle: tür, başlık, bilgi satırı, bağlantılar, PDF, BibTeX ve sitedeki satırın **canlı önizlemesi** | Editör, Yönetim Kurulu, Danışman (görür) |
 | **Kullanıcılar** | Davet et, rol ata (bitiş tarihiyle), rolü kaldır, hesabı kapat; rolü yakında bitecekler listesi | Başkan, Başkan Yrd., Teknik (kısıtlı) |
 | **İşlem kaydı** | Tarih, kişi, işlem, nesne. Filtrelenebilir | Yönetim Kurulu, Danışman, Teknik |

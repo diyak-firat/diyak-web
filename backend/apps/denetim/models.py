@@ -38,6 +38,7 @@ class Eylem(models.TextChoices):
     SIRALAMA = "siralama", "Sıralama değiştirme"
     SIRALAMA_ISTEGI = "siralama_istegi", "Sıralama isteği"
     SIRALAMA_REDDI = "siralama_reddi", "Sıralama isteğini reddetme"
+    AYDINLATMA_METNI = "aydinlatma_metni", "Aydınlatma metni değişikliği"
 
 
 class IslemKaydi(models.Model):

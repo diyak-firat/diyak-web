@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import duyurular, ekip, formlar, hesabim, kaynaklar, yanitlar, islem_kaydi, kullanicilar, views
+from . import aydinlatma, duyurular, ekip, formlar, hesabim, kaynaklar, yanitlar, islem_kaydi, kullanicilar, views
 
 app_name = "panel"
 
@@ -27,6 +27,10 @@ urlpatterns = [
     path("duyurular/<int:pk>/silme-istegi/", duyurular.silme_istegi, name="duyuru_silme_istegi"),
     path("formlar/", formlar.liste, name="formlar"),
     path("formlar/yeni/", formlar.yeni, name="form_yeni"),
+    path("formlar/aydinlatma/", aydinlatma.liste, name="form_aydinlatma"),
+    path("formlar/aydinlatma/yeni/", aydinlatma.yeni, name="form_aydinlatma_yeni"),
+    path("formlar/aydinlatma/<int:pk>/", aydinlatma.detay, name="form_aydinlatma_metni"),
+    path("formlar/aydinlatma/<int:pk>/sil/", aydinlatma.sil, name="form_aydinlatma_sil"),
     path("formlar/gorsel/", formlar.gorsel_yukle, name="form_gorsel"),
     path("formlar/<int:pk>/", formlar.detay, name="form"),
     path("formlar/<int:pk>/onaya-gonder/", formlar.onaya_gonder, name="form_onaya_gonder"),
