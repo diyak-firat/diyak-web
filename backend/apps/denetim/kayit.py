@@ -4,6 +4,12 @@ from django.db import models
 
 from .models import Eylem, IslemKaydi
 
+# Sitede görünen içeriği değiştiren işlemler: site yeniden derlenmeli (apps/site_derleme.py, K-39).
+SITEYI_DEGISTIREN = frozenset({
+    Eylem.ONAYLAMA, Eylem.YAYIMLAMA, Eylem.YAYINDAN_KALDIRMA, Eylem.SILME, Eylem.IPTAL,
+    Eylem.SIRALAMA, Eylem.FORM_ACMA, Eylem.FORM_KAPAMA,
+})
+
 
 def kaydet(
     eylem: Eylem,
@@ -18,6 +24,10 @@ def kaydet(
     """
     if kullanici is not None and not getattr(kullanici, "is_authenticated", False):
         kullanici = None
+    if eylem in SITEYI_DEGISTIREN:
+        from apps import site_derleme
+
+        site_derleme.iste()
     return IslemKaydi.objects.create(
         kullanici=kullanici,
         eylem=eylem,

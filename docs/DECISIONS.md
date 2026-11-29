@@ -318,3 +318,17 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Bedeli:**
 - İçerik siteye ancak yeniden derlemeyle gelir. Panelde yayımlama veya yayından kaldırma derlemeyi tetikleyen deploy hook'u ayrı iş (STATUS).
 - Ana sayfadaki ilk kaynaklar artık API'deki genel sıraya göre gelir (önce yayınlar).
+
+### K-39 · Panelde yayın sonrası site derlemesi (deploy hook)
+**Tarih:** 2026-11-29
+**Karar:**
+- Sitede görünen içeriği değiştiren her işlem sitenin yeniden derlenmesini ister: onay, yayındaki düzenleme, yayından kaldırma, silme, iptal, sıralama, form açma ve kapama.
+- Bu işlemler zaten işlem kaydına yazıldığı için tetikleme tek yerden yapılır (`denetim.kayit.kaydet` → `apps/site_derleme.py`). Yeni bir işlem eklenince ayrıca bağlamak gerekmez.
+- İstek işlem veritabanına yazıldıktan sonra ve arka planda gönderilir; panelin yanıtını bekletmez, başarısız olursa yalnızca günlüğe yazılır.
+- Art arda gelen işlemler 60 saniyelik pencerede birleşir: ilki hemen, pencere içindekiler için pencere bitince bir kez daha istenir (Valkey sayacı).
+- Adres (`SITE_DERLEME_ADRESI`) gizlidir ve yalnızca sunucudaki `.env`'de tutulur.
+- Yerel tanıtım için `araclar/yerel_site.py` siteyi panelin API'sinden derleyip sunar ve API değişince yeniden derler. Yerelde konteynerden bilgisayara gelen bağlantıyı güvenlik duvarı engelleyebildiği için yön terstir.
+**Gerekçe:** Kullanıcı isteği (2026-11-29): panelde yapılan değişikliğin sitede göründüğü gösterilebilsin. K-38 ile site içeriği derlemede okuduğu için derlemenin tetiklenmesi gerekiyordu.
+**Bedeli:**
+- Panel süreçlerinde kısa ömürlü iş parçacıkları açılır. Birden çok süreçte birleştirme önbellek sayacıyla yapılır; önbelleğe ulaşılamazsa her işlem ayrı derleme ister.
+- Kontenjanın dolması gibi işlem kaydına düşmeyen değişiklikler (sitede "Yedek listeye kaydol" yazısı) bir sonraki derlemede görünür.
