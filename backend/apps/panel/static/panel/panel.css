@@ -931,6 +931,11 @@ fieldset.etkinlik-alanlari legend {
 .onizleme-kapak[hidden] {
   display: none;
 }
+.onizleme-kapak img[hidden],
+.onizleme-kapak canvas[hidden] {
+  display: none;
+}
+.onizleme-kapak canvas,
 .onizleme-kapak img {
   display: block;
   width: 100%;

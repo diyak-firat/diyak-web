@@ -64,29 +64,39 @@
   guncelle();
 
   // Kapak görseli: seçilen dosya önizlemede hemen görünür (yalnızca bu tarayıcıda; yükleme kaydedince olur).
+  // Seçilen dosya bir adrese çevrilmeden doğrudan tuvale çizilir; DOM'a dosyadan gelen adres yazılmaz.
   const kapakGirdisi = alan('kapak');
   const kapakKutusu = hedef('kapak');
   const kapakGorseli = onizleme.querySelector('[data-onizleme-kapak-gorsel]');
-  if (kapakGirdisi && kapakKutusu) {
-    const kayitli = kapakGorseli.getAttribute('src');
-    let geciciAdres = null;
-    const kapakGuncelle = () => {
-      if (geciciAdres) URL.revokeObjectURL(geciciAdres);
-      geciciAdres = null;
+  if (kapakGirdisi && kapakKutusu && window.createImageBitmap) {
+    const tuval = document.createElement('canvas');
+    tuval.setAttribute('role', 'img');
+    tuval.hidden = true;
+    kapakGorseli.after(tuval);
+    const kayitliVar = kapakGorseli.hasAttribute('src') && kapakGorseli.getAttribute('src') !== '';
+    const kapakGuncelle = async () => {
       const dosya = kapakGirdisi.files[0];
       const kaldir = alan('kapak_kaldir');
-      const adres = dosya ? URL.createObjectURL(dosya) : '';
-      if (adres.startsWith('blob:')) {
-        // Yalnızca bu tarayıcının ürettiği geçici dosya adresi kullanılır; başka şema atanmaz.
-        geciciAdres = adres;
-        kapakGorseli.src = adres;
-      } else if (kayitli && !(kaldir && kaldir.checked)) {
-        kapakGorseli.src = kayitli;
-      } else {
-        kapakGorseli.removeAttribute('src');
+      const aciklama = alan('kapak_alt').value.trim();
+      kapakGorseli.alt = aciklama;
+      tuval.setAttribute('aria-label', aciklama);
+      let cizildi = false;
+      if (dosya) {
+        try {
+          const bitmap = await createImageBitmap(dosya);
+          tuval.width = bitmap.width;
+          tuval.height = bitmap.height;
+          tuval.getContext('2d').drawImage(bitmap, 0, 0);
+          bitmap.close();
+          cizildi = true;
+        } catch {
+          cizildi = false; // görsel okunamadı; sunucu kaydederken ayrıca hata verir
+        }
       }
-      kapakGorseli.alt = alan('kapak_alt').value.trim();
-      kapakKutusu.hidden = !kapakGorseli.getAttribute('src');
+      const kayitliGoster = !cizildi && kayitliVar && !(kaldir && kaldir.checked);
+      tuval.hidden = !cizildi;
+      kapakGorseli.hidden = !kayitliGoster;
+      kapakKutusu.hidden = !cizildi && !kayitliGoster;
     };
     form.addEventListener('change', kapakGuncelle);
     alan('kapak_alt').addEventListener('input', kapakGuncelle);
