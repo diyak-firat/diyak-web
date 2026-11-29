@@ -20,10 +20,4 @@ data-onizleme-* nitelikleri düzenleme ekranındaki canlı önizleme içindir (p
   </dl>
   {# Gövde kaydedilirken nh3 ile temizlenir (apps/duyurular/temizle.py); |safe yalnızca burada kullanılır (AGENTS.md). #}
   <div class="onizleme-govde" data-onizleme-govde>{{ govde|safe }}</div>
-  {% if ekler %}
-  <section class="onizleme-ekler" aria-label="Ekler">
-    <h2>Ekler</h2>
-    <ul>{% for ek in ekler %}<li>{% if panel_ekleri %}<a href="{% url 'panel:duyuru_ek_indir' ek.duyuru_id ek.pk %}">{{ ek.ad }}</a>{% else %}<span>{{ ek.ad }}</span>{% endif %} <span class="ikincil">PDF</span></li>{% endfor %}</ul>
-  </section>
-  {% endif %}
 </article>

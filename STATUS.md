@@ -60,14 +60,14 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Yedek anahtarlarını en az iki kişi için üret (OPERASYON.md §4)
 - [ ] Otomatik yedek, cron ve izleme servisi (OPERASYON.md §5)
 - [ ] Yedeğe `media` volume'ünü (ekip fotoğrafları, K-27) ekle; OPERASYON.md §5 buna göre güncellenmeli (onay gerek)
-- [ ] Gece görevi: hiçbir kişi kaydında ve onaylı/bekleyen ekip değişikliğinde kullanılmayan fotoğraf dosyalarını sil; aynı işte hiçbir duyuru metninde geçmeyen `medya/duyurular/gorseller/` dosyalarını (belli bir yaştan eski olanları) sil
+- [ ] Gece görevi: hiçbir kişi kaydında ve onaylı/bekleyen ekip değişikliğinde kullanılmayan fotoğraf dosyalarını sil; aynı işte hiçbir duyuru metninde geçmeyen `medya/duyurular/gorseller/` ve `medya/duyurular/belgeler/` dosyalarını (belli bir yaştan eski olanları) sil
 - [ ] Yayın betiği: elle yedek olmadan migrate çalıştırmasın (OPERASYON.md §6)
-- [ ] Kayıt sayfası canlıya çıkarken: `/kayit/` yalnızca sitenin alan adında, panel yolları yalnızca `panel.<alan-adi>`da sunulsun (Caddy); Caddy arkasında gerçek istemci IP'si için `X-Forwarded-For` güvenli şekilde okunsun (şu an `REMOTE_ADDR`); `/medya/formlar/ekler/`, `/medya/duyurular/ekler/` ve `/medya/kaynaklar/belgeler/` doğrudan erişime kapatılsın veya `attachment` başlığıyla sunulsun; `KAYIT_ADRESI` doldurulsun
+- [ ] Kayıt sayfası canlıya çıkarken: `/kayit/` yalnızca sitenin alan adında, panel yolları yalnızca `panel.<alan-adi>`da sunulsun (Caddy); Caddy arkasında gerçek istemci IP'si için `X-Forwarded-For` güvenli şekilde okunsun (şu an `REMOTE_ADDR`); `/medya/formlar/ekler/` ve `/medya/kaynaklar/belgeler/` doğrudan erişime kapatılsın; `/medya/duyurular/belgeler/` yalnızca `attachment` ve `nosniff` başlıklarıyla sunulsun veya `attachment` başlığıyla sunulsun; `KAYIT_ADRESI` doldurulsun
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
 - [ ] Sentry ve uptime/disk izleme
 
 **Yönetim paneli** (PANEL.md §12)
-- [ ] **Astro'nun gündemi `/api/duyurular/`'dan, ekip sayfasını `/api/ekip/`'ten, kaynakları `/api/kaynaklar/`'dan çekmesi** (K-26, K-36). Kullanıcı kararı (2026-11-29): hosting kararını beklemeden yapılır; API'ye ulaşılamazsa site mevcut dosyalarla derlenir. Kaynak PDF'leri, duyuru kapakları, metin içi görseller ve duyuru ekleri derlemede indirilip sitenin dosyası olarak sunulur; gündem sayfası kapağı ve "Ekler" listesini panel önizlemesindeki gibi gösterir; ana sayfadaki ilk 3 kaynak artık API'deki sıraya göre (önce yayınlar) gelir. Aynı işte: yayımla ve yayından kaldırda Cloudflare Pages deploy hook'u (1 dakikalık pencerede birleştirme, Redis veya zamanlayıcı gerekir); geçişte gündemde gerçek Markdown gönderisi varsa `faz1_aktar` ile panele aktarma (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
+- [ ] **Astro'nun gündemi `/api/duyurular/`'dan, ekip sayfasını `/api/ekip/`'ten, kaynakları `/api/kaynaklar/`'dan çekmesi** (K-26, K-36). Kullanıcı kararı (2026-11-29): hosting kararını beklemeden yapılır; API'ye ulaşılamazsa site mevcut dosyalarla derlenir. Kaynak PDF'leri, duyuru kapakları, metin içi görseller ve PDF'ler derlemede indirilip sitenin dosyası olarak sunulur; gündem sayfası kapağı panel önizlemesindeki gibi gösterir; ana sayfadaki ilk 3 kaynak artık API'deki sıraya göre (önce yayınlar) gelir. Aynı işte: yayımla ve yayından kaldırda Cloudflare Pages deploy hook'u (1 dakikalık pencerede birleştirme, Redis veya zamanlayıcı gerekir); geçişte gündemde gerçek Markdown gönderisi varsa `faz1_aktar` ile panele aktarma (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
 - [ ] A3 · Ekip sayfası: panelden yönetim, yayın onayı, fotoğraflar, `ekip.json`'dan aktarım. Akademik danışman ve ekip üyelerinin gerçek bilgileri ilk kez bu arayüzden girilecek; panelin ilk gerçek testi olur (o zamana kadar `ekip.json` yer tutucu kalır)
 
 ### Operasyon kayıtları
@@ -82,7 +82,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
-- [x] Duyurularda kapak görseli (alt metinli), metin içi görsel (yalnızca kendi yüklediğimiz adres, alt metin zorunlu) ve PDF ekleri; API'de `kapak`, `ekler` ve tam görsel adresleri (K-37)
+- [x] Duyurularda kapak görseli, metin içi görsel ve metin içi PDF (yalnızca kendi yüklediğimiz adresler; alt metin isteğe bağlı); API'de `kapak` ve tam görsel/PDF adresleri (K-37). Statik dosyalara sürüm eki (tarayıcı eski betiği kullanmasın)
 - [x] Kaynaklara isteğe bağlı açıklama (birkaç cümlelik özet): panelde, API'de ve sitede yalnızca `/kaynaklar` sayfasında
 - [x] Kaynak sırası sürükle-bırak ve klavyeyle (ok tuşları) düzenlenir; aynı sıra numarası iki satıra yazılınca sessizce yok sayılmak yerine hata verilir
 - [x] **Kaynaklar yönetimi** (bu PR; K-36): `kaynaklar` uygulaması (yayın / veri kümesi / araç, bilgi satırı, https bağlantılar, PDF, BibTeX), duyurularla aynı onay akışı, sıralama isteği (Yönetim Kurulu onayı, liste değişirse geçersiz), silme isteği (K-32 kuralları), `/api/kaynaklar/` (sitenin şemasıyla) ve yayındaki kaynağın PDF'i, Kaynaklar ekranları, ana ekran ve rehber. `kaynaklar.json`'daki kayıtlar yer tutucu olduğu için aktarılmadı

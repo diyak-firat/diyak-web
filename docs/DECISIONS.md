@@ -289,16 +289,18 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Sitedeki sıra da onaydan geçtiği için küçük bir sıra değişikliği Yönetim Kurulu'nu bekler.
 - Kaynaklar sitede ancak Astro API'den beslenince görünür (STATUS, "Site panel içeriğini göstersin").
 
-### K-37 · Duyurularda kapak görseli, metin içi görsel ve PDF ekleri
-**Tarih:** 2026-11-29
+### K-37 · Duyurularda kapak görseli, metin içi görsel ve metin içi PDF
+**Tarih:** 2026-11-29 (aynı gün düzeltildi: PDF'ler metin içine alındı, alt metin isteğe bağlı oldu)
 **Karar:**
-- Duyuruya isteğe bağlı kapak görseli (alt metniyle), metin içinde görsel ve en çok 10 PDF eki eklenebilir. Görseller formlardaki ve ekip fotoğraflarındaki akıştan geçer: Pillow ile yeniden kodlanır, EXIF silinir.
-- `nh3` izin listesine `img[src, alt]` eklendi. `src` yalnızca panelden yüklenmiş duyuru görselinin adresi olabilir (`/medya/duyurular/gorseller/<32 hex>.jpg`); diğer her görsel atılır. Editör de yalnızca bu adresi ayrıştırır, yapıştırılan dış görseller girmez.
-- Alt metni olmayan görsel veya kapak, duyurunun onaya gönderilmesini engeller.
-- Görsel düğümü yeni bir npm paketi eklenmeden, Tiptap çekirdeğiyle (`@tiptap/core` `Node`) yazıldı.
-- Ek eklemek veya silmek duyurunun sürümünü değiştirir; okunmamış hal onaylanamaz. PDF eki yalnızca duyuru yayındayken `/api/duyurular/<slug>/ekler/<id>/` adresinden, indirme olarak verilir.
-- API metindeki görsel adreslerini ve kapağı tam adres olarak verir; site derlenirken indirir (STATUS, Astro–API maddesi).
+- Duyuruya isteğe bağlı kapak görseli, metin içinde görsel ve metin içinde PDF bağlantısı eklenebilir. Görseller formlardaki ve ekip fotoğraflarındaki akıştan geçer: Pillow ile yeniden kodlanır, EXIF silinir. PDF'ler formlardaki PDF kurallarıyla doğrulanır.
+- `nh3`: `img[src, alt]` eklendi; `src` yalnızca `/medya/duyurular/gorseller/<32 hex>.jpg`. Bağlantı `href`'i `https:`, `mailto:` veya `/medya/duyurular/belgeler/<32 hex>.pdf` olabilir. Editör de yalnızca bu adresleri kabul eder; yapıştırılan dış görseller girmez.
+- Alt metin (kapak ve metin içi görsel) isteğe bağlıdır (kullanıcı kararı).
+- Ayrı "PDF ekleri" bölümü ve `DuyuruEki` tablosu kaldırıldı (kullanıcı kararı; tablo hiçbir sunucuya çıkmamıştı). PDF, editörde görünen adıyla bir bağlantı olarak metne girer.
+- Görsel ve PDF düğümleri yeni bir npm paketi eklenmeden, Tiptap çekirdeğiyle yazıldı.
+- API metindeki görsel ve PDF adreslerini ve kapağı tam adres olarak verir; site derlenirken indirir (STATUS, Astro–API maddesi).
+- Statik dosya adreslerine değişiklik zamanından sürüm eki konur (`?v=`); güncellenen panel betiği tarayıcı önbelleğinden eski haliyle gelmez.
 **Gerekçe:** Kullanıcı kararı (2026-11-29). Duyurular afiş, fotoğraf ve program belgesiyle paylaşılıyor. Dış görsellere izin vermek izleme pikseli ve EXIF'li dosya riski taşır.
 **Bedeli:**
-- Metinden çıkarılan görselin dosyası diskte kalır (STATUS: kullanılmayan dosyaları silen gece görevi).
-- Görsel eklemek JavaScript gerektirir; JavaScript kapalıyken metin yazılabilir ama görsel eklenemez.
+- Metinden çıkarılan görsel veya PDF dosyası diskte kalır (STATUS: kullanılmayan dosyaları silen gece görevi).
+- Metindeki PDF'ler ve görseller, duyuru yayımlanmadan da tahmin edilemez adresleriyle erişilebilirdir (ekip fotoğraflarıyla aynı yaklaşım). Canlıda PDF klasörü yalnızca indirme olarak sunulmalı.
+- Görsel ve PDF eklemek JavaScript gerektirir.

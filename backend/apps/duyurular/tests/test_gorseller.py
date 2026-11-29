@@ -1,4 +1,4 @@
-"""Duyuru kapak görseli, metin içi görsel ve PDF ekleri (PANEL.md §9, temizle.py)."""
+"""Duyuru kapak görseli, metin içi görsel ve metin içi PDF (PANEL.md §9, temizle.py)."""
 
 import io
 
@@ -10,13 +10,14 @@ from PIL import Image
 
 from apps.accounts.models import Rol
 from apps.duyurular import servisler
-from apps.duyurular.models import Durum, DuyuruEki, Etiket
+from apps.duyurular.models import Durum, Etiket
 from apps.duyurular.temizle import html_temizle
 from apps.onay import akis
 
 pytestmark = pytest.mark.django_db
 PDF = b"%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << >>\n%%EOF\n"
 GORSEL = "/medya/duyurular/gorseller/" + "a" * 32 + ".jpg"
+BELGE = "/medya/duyurular/belgeler/" + "b" * 32 + ".pdf"
 
 
 @pytest.fixture(autouse=True)
@@ -77,12 +78,27 @@ def test_dis_veya_baska_yoldaki_gorsel_atilir(src):
     assert "<img" not in html_temizle(f'<p>a</p><img src="{src}" alt="x">')
 
 
-def test_alt_metni_olmayan_gorsel_onaya_gitmez(editor):
-    d = servisler.kaydet_duyuru(editor, {**VERI, "govde": f'<p>a</p><img src="{GORSEL}" alt=" ">'})
-    with pytest.raises(ValidationError):
-        akis.onaya_gonder(editor, d)
-    d = servisler.kaydet_duyuru(editor, {"govde": f'<p>a</p><img src="{GORSEL}" alt="Salon">'}, d)
+def test_alt_metni_olmayan_gorsel_ve_kapak_onaya_gidebilir(editor):
+    """Alt metin isteğe bağlı (kullanıcı kararı, 2026-11-29)."""
+    d = servisler.kaydet_duyuru(editor, {**VERI, "govde": f'<p>a</p><img src="{GORSEL}">'}, kapak=jpeg())
     akis.onaya_gonder(editor, d)
+
+
+def test_kendi_pdfimize_baglanti_kalir_digerleri_atilir():
+    assert html_temizle(f'<p><a href="{BELGE}">Program</a></p>') == f'<p><a href="{BELGE}" rel="noopener noreferrer">Program</a></p>'
+    for adres in ("/medya/formlar/ekler/" + "b" * 32 + ".pdf", "/medya/duyurular/belgeler/x.pdf", "/admin/", "javascript:alert(1)"):
+        assert "href" not in html_temizle(f'<p><a href="{adres}">x</a></p>'), adres
+
+
+def test_metin_pdfi_dogrulanir_ve_temizlemeden_gecer(editor, kullanici_yap):
+    adres = servisler.metin_belgesi_kaydet(editor, pdf())
+    assert f'href="{adres}"' in html_temizle(f'<a href="{adres}">Program</a>')
+    with pytest.raises(ValidationError):
+        servisler.metin_belgesi_kaydet(editor, SimpleUploadedFile("x.pdf", b"<html>"))
+    with pytest.raises(ValidationError):
+        servisler.metin_belgesi_kaydet(editor, SimpleUploadedFile("x.pdf", b"%PDF-1.4\n/JavaScript (x)\n%%EOF\n"))
+    with pytest.raises(PermissionDenied):
+        servisler.metin_belgesi_kaydet(kullanici_yap(Rol.DANISMAN), pdf())
 
 
 def test_metin_gorseli_yeniden_kodlanir_ve_temizlemeden_gecer(editor):
@@ -103,12 +119,10 @@ def test_metin_gorseli_yetkisi(kullanici_yap):
 # --- Kapak -------------------------------------------------------------------------
 
 
-def test_kapak_islenir_alt_ister_ve_kaldirilir(editor, django_capture_on_commit_callbacks):
+def test_kapak_islenir_ve_kaldirilir(editor, django_capture_on_commit_callbacks):
     d = servisler.kaydet_duyuru(editor, VERI, kapak=jpeg(exif=True))
     with d.kapak_gorseli.open() as f, Image.open(f) as g:
         assert g.width == 1600 and not g.getexif()
-    with pytest.raises(ValidationError):
-        akis.onaya_gonder(editor, d)  # kapak var, alt metin yok
     d = servisler.kaydet_duyuru(editor, {"kapak_alt": "Atölyeden bir kare"}, d)
     depo, ad = d.kapak_gorseli.storage, d.kapak_gorseli.name
     with django_capture_on_commit_callbacks(execute=True):
@@ -121,65 +135,30 @@ def test_gorsel_olmayan_kapak_reddedilir(editor):
         servisler.kaydet_duyuru(editor, VERI, kapak=SimpleUploadedFile("x.jpg", b"<svg onload=alert(1)>"))
 
 
-# --- PDF ekleri ----------------------------------------------------------------------
-
-
-def test_ek_eklenir_surum_degisir_ve_yalnizca_duzenleyebilen_ekler(editor, yk, kullanici_yap):
-    d = servisler.kaydet_duyuru(editor, VERI)
-    once = akis.surum(d)
-    ek = servisler.ek_ekle(editor, d, pdf(), "Program")
-    d.refresh_from_db()
-    assert akis.surum(d) != once and ek.ad == "Program"
-    with pytest.raises(PermissionDenied):
-        servisler.ek_ekle(kullanici_yap(Rol.DANISMAN), d, pdf(), "x")
-    akis.onaya_gonder(editor, d)
-    with pytest.raises(PermissionDenied):  # onay bekleyen duyuruya ek eklenmez
-        servisler.ek_ekle(editor, d, pdf(), "Yeni")
-    with pytest.raises(PermissionDenied):
-        servisler.ek_sil(editor, ek)
-
-
-def test_pdf_olmayan_ek_ve_sinir(editor, settings):
-    d = servisler.kaydet_duyuru(editor, VERI)
-    with pytest.raises(ValidationError):
-        servisler.ek_ekle(editor, d, SimpleUploadedFile("x.pdf", b"<html>"), "X")
-    with pytest.raises(ValidationError):
-        servisler.ek_ekle(editor, d, pdf(), "  ")
-    for i in range(servisler.EN_FAZLA_EK):
-        servisler.ek_ekle(editor, d, pdf(), f"Ek {i}")
-    with pytest.raises(ValidationError):
-        servisler.ek_ekle(editor, d, pdf(), "Fazla")
-
-
 def test_silinen_duyurunun_dosyalari_silinir(editor, baskan, django_capture_on_commit_callbacks):
     d = servisler.kaydet_duyuru(editor, {**VERI, "kapak_alt": "x"}, kapak=jpeg())
-    ek = servisler.ek_ekle(editor, d, pdf(), "Program")
-    dosyalar = [(d.kapak_gorseli.storage, d.kapak_gorseli.name), (ek.dosya.storage, ek.dosya.name)]
+    depo, ad = d.kapak_gorseli.storage, d.kapak_gorseli.name
     with django_capture_on_commit_callbacks(execute=True):
         servisler.sil(baskan, d)
-    assert not any(depo.exists(ad) for depo, ad in dosyalar)
-    assert not DuyuruEki.objects.exists()
+    assert not depo.exists(ad)
 
 
 # --- API -----------------------------------------------------------------------------------
 
 
-def test_api_kapak_ekler_ve_tam_gorsel_adresi(client, editor, yk):
-    adres = servisler.metin_gorseli_kaydet(editor, jpeg())
+def test_api_kapak_ve_tam_gorsel_ve_pdf_adresi(client, editor, yk):
+    gorsel = servisler.metin_gorseli_kaydet(editor, jpeg())
+    belge = servisler.metin_belgesi_kaydet(editor, pdf())
     d = servisler.kaydet_duyuru(
-        editor, {**VERI, "kapak_alt": "Salon", "govde": f'<p>a</p><img src="{adres}" alt="Salon">'}, kapak=jpeg()
+        editor,
+        {**VERI, "kapak_alt": "Salon", "govde": f'<p><a href="{belge}">Program</a></p><img src="{gorsel}" alt="Salon">'},
+        kapak=jpeg(),
     )
-    ek = servisler.ek_ekle(editor, d, pdf(), "Program")
-    ek_adresi = reverse("api_duyuru_eki", args=[d.slug, ek.pk])
-    assert client.get(ek_adresi).status_code == 404  # taslağın eki herkese açık değil
     akis.onayla(yk, akis.onaya_gonder(editor, d))
     veri = client.get(reverse("api_duyurular")).json()[0]
     assert veri["kapak"] == {"adres": f"http://testserver{d.kapak_gorseli.url}", "alt": "Salon"}
-    assert f'src="http://testserver{adres}"' in veri["govde"]
-    assert veri["ekler"] == [{"ad": "Program", "adres": f"http://testserver{ek_adresi}"}]
-    yanit = client.get(ek_adresi)
-    assert yanit.status_code == 200 and yanit["Content-Disposition"].startswith("attachment")
-    servisler.yayindan_kaldir(yk, d)
-    assert client.get(ek_adresi).status_code == 404
+    assert f'src="http://testserver{gorsel}"' in veri["govde"]
+    assert f'href="http://testserver{belge}"' in veri["govde"]
+    assert "ekler" not in veri
     d.refresh_from_db()
-    assert d.durum == Durum.KALDIRILDI
+    assert d.durum == Durum.YAYINDA

@@ -125,7 +125,7 @@ class DuyuruFormu(forms.Form):
     )
     kapak_alt = forms.CharField(
         label="Kapak görselinin açıklaması", max_length=200, required=False,
-        help_text="Görseli göremeyenler için bir cümle, ör. “Atölyede bilgisayar başında çalışan öğrenciler”. Kapak varsa zorunlu.",
+        help_text="İsteğe bağlı. Görseli göremeyenler için bir cümle, ör. “Atölyede bilgisayar başında çalışan öğrenciler”.",
     )
     kapak_kaldir = forms.BooleanField(label="Kapak görselini kaldır", required=False)
     etkinlik_bicimi = forms.ChoiceField(
@@ -535,6 +535,3 @@ class SiraIstegiReddiFormu(forms.Form):
         help_text="Not isteği gönderen kişiye panelde gösterilir.",
     )
 
-
-class DuyuruEkiFormu(FormEkiFormu):
-    ad = forms.CharField(label="Görünen ad", max_length=150, help_text="ör. “Etkinlik programı”")

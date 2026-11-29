@@ -1,8 +1,9 @@
 /*
  * Panel duyuru editörü (K-26). Araç çubuğu PANEL.md §9'daki izin listesiyle sınırlıdır:
- * kalın, italik, başlık (h2/h3), madde ve numaralı liste, alıntı, bağlantı, görsel.
- * Görsel yalnızca panelden yüklenir (sunucu yeniden kodlar, EXIF siler) ve alt metin ister; yapıştırılan
+ * kalın, italik, başlık (h2/h3), madde ve numaralı liste, alıntı, bağlantı, görsel, PDF.
+ * Görsel yalnızca panelden yüklenir (sunucu yeniden kodlar, EXIF siler); alt metin isteğe bağlıdır. Yapıştırılan
  * veya sürüklenen dış görseller editöre alınmaz (yalnızca kendi görsel klasörümüzün adresi kabul edilir).
+ * PDF de panelden yüklenir ve metne, görünen adıyla bir bağlantı olarak girer (yalnızca kendi PDF klasörümüz).
  * Sunucu, gelen HTML'i her kayıtta nh3 ile yeniden temizler; buradaki kısıtlar yalnızca kolaylıktır.
  *
  * JavaScript kapalıysa sayfadaki <textarea name="govde"> olduğu gibi kullanılır.
@@ -10,6 +11,7 @@
  */
 import { Editor, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import { TextSelection } from '@tiptap/pm/state';
 
 const IZINLI_ADRES = /^(https:\/\/|mailto:)/i;
 
@@ -66,6 +68,7 @@ const DUGMELER = [
   { ayrac: true },
   { ad: 'Bağlantı', baglanti: true, aktif: (e) => e.isActive('link') },
   { ad: 'Görsel', gorsel: true, aktif: (e) => e.isActive('gorsel') },
+  { ad: 'PDF', belge: true },
   { ayrac: true },
   { ad: 'Geri al', komut: (e) => e.chain().focus().undo().run(), etkin: (e) => e.can().undo() },
   { ad: 'Yinele', komut: (e) => e.chain().focus().redo().run(), etkin: (e) => e.can().redo() },
@@ -97,6 +100,22 @@ function kur(kutu) {
   const baglantiHata = oge('p', { class: 'form-hata', role: 'alert', hidden: '' });
   baglantiFormu.append(metinGirdisi, adresGirdisi, baglantiEkle, baglantiKaldir, baglantiVazgec, baglantiHata);
 
+  const belgeAdresi = kutu.dataset.belgeAdresi;
+  const belgeOneki = kutu.dataset.belgeOneki;
+  const izinliAdres = (adres) => IZINLI_ADRES.test(adres) || Boolean(belgeOneki && adres.startsWith(belgeOneki));
+  const belgeFormu = oge('div', { class: 'editor-baglanti editor-gorsel', hidden: '' });
+  const belgeDosyasi = oge('input', { type: 'file', accept: 'application/pdf,.pdf', 'aria-label': 'PDF dosyası' });
+  const belgeAdi = oge('input', {
+    type: 'text',
+    maxlength: '150',
+    'aria-label': 'Görünecek ad',
+    placeholder: 'Görünecek ad, ör. “Etkinlik programı (PDF)”',
+  });
+  const belgeEkle = oge('button', { type: 'button' }, 'PDF ekle');
+  const belgeVazgec = oge('button', { type: 'button', class: 'metin-dugme' }, 'Vazgeç');
+  const belgeHata = oge('p', { class: 'form-hata', role: 'alert', hidden: '' });
+  belgeFormu.append(belgeDosyasi, belgeAdi, belgeEkle, belgeVazgec, belgeHata);
+
   const gorselAdresi = kutu.dataset.gorselAdresi;
   const gorselOneki = kutu.dataset.gorselOneki;
   const gorselFormu = oge('div', { class: 'editor-baglanti editor-gorsel', hidden: '' });
@@ -104,8 +123,8 @@ function kur(kutu) {
   const altGirdisi = oge('input', {
     type: 'text',
     maxlength: '200',
-    'aria-label': 'Görselin açıklaması (alt metin)',
-    placeholder: 'Görselin açıklaması, ör. “Atölyeden bir kare”',
+    'aria-label': 'Görselin açıklaması (alt metin, isteğe bağlı)',
+    placeholder: 'Açıklama (isteğe bağlı), ör. “Atölyeden bir kare”',
   });
   const gorselEkle = oge('button', { type: 'button' }, 'Görseli ekle');
   const gorselKaldir = oge('button', { type: 'button', class: 'dugme-ikincil' }, 'Görseli kaldır');
@@ -115,7 +134,7 @@ function kur(kutu) {
 
   const yuzey = oge('div', { class: 'editor-yuzey' });
   alan.hidden = true;
-  alan.after(cubuk, baglantiFormu, gorselFormu, yuzey);
+  alan.after(cubuk, baglantiFormu, gorselFormu, belgeFormu, yuzey);
 
   const editor = new Editor({
     element: yuzey,
@@ -133,7 +152,7 @@ function kur(kutu) {
           autolink: true,
           protocols: ['https', 'mailto'],
           defaultProtocol: 'https',
-          isAllowedUri: (adres) => IZINLI_ADRES.test(adres),
+          isAllowedUri: (adres) => izinliAdres(adres),
           HTMLAttributes: { rel: 'noopener noreferrer', target: null },
         },
       }),
@@ -157,8 +176,13 @@ function kur(kutu) {
     const d = oge('button', { type: 'button', 'aria-pressed': 'false' }, tanim.ad);
     if (tanim.ipucu) d.title = tanim.ipucu;
     if (!tanim.aktif) d.removeAttribute('aria-pressed');
-    if (tanim.gorsel && !gorselAdresi) continue;
-    d.addEventListener('click', () => (tanim.baglanti ? baglantiAc() : tanim.gorsel ? gorselAc() : tanim.komut(editor)));
+    if ((tanim.gorsel && !gorselAdresi) || (tanim.belge && !belgeAdresi)) continue;
+    d.addEventListener('click', () => {
+      if (tanim.baglanti) baglantiAc();
+      else if (tanim.gorsel) gorselAc();
+      else if (tanim.belge) belgeAc();
+      else tanim.komut(editor);
+    });
     cubuk.append(d);
     dugmeler.push([d, tanim]);
   }
@@ -170,6 +194,8 @@ function kur(kutu) {
   function baglantiAc() {
     // İmleç bir bağlantının içindeyse bağlantının tamamı seçilir; böylece düzenlenebilir veya kaldırılabilir.
     if (editor.isActive('link')) editor.chain().extendMarkRange('link').run();
+    gorselFormu.hidden = true;
+    belgeFormu.hidden = true;
     metinGirdisi.value = seciliMetin();
     adresGirdisi.value = editor.getAttributes('link').href || '';
     baglantiHata.hidden = true;
@@ -183,7 +209,7 @@ function kur(kutu) {
   }
   function baglantiUygula() {
     const adres = adresGirdisi.value.trim();
-    if (!IZINLI_ADRES.test(adres)) {
+    if (!izinliAdres(adres)) {
       baglantiHata.textContent = 'Adres https:// veya mailto: ile başlamalı.';
       baglantiHata.hidden = false;
       adresGirdisi.focus();
@@ -224,6 +250,14 @@ function kur(kutu) {
   });
   baglantiVazgec.addEventListener('click', baglantiKapat);
 
+  /** Seçili bir görsel varsa imleci onun ardına alır; böylece eklenen veya yazılan şey görselin yerine geçmez. */
+  function gorselinArdinaGec() {
+    if (!editor.isActive('gorsel')) return;
+    const { tr } = editor.state;
+    const sonrasi = tr.doc.resolve(editor.state.selection.to);
+    editor.view.dispatch(tr.setSelection(TextSelection.near(sonrasi, 1)));
+  }
+
   // --- Görsel -------------------------------------------------------------------------
   function gorselHatasi(metin) {
     gorselHata.textContent = metin;
@@ -232,6 +266,7 @@ function kur(kutu) {
   function gorselAc() {
     const secili = editor.isActive('gorsel');
     baglantiFormu.hidden = true;
+    belgeFormu.hidden = true;
     dosyaGirdisi.value = '';
     dosyaGirdisi.hidden = secili;
     altGirdisi.value = secili ? editor.getAttributes('gorsel').alt || '' : '';
@@ -247,11 +282,6 @@ function kur(kutu) {
   }
   async function gorselUygula() {
     const alt = altGirdisi.value.trim();
-    if (!alt) {
-      gorselHatasi('Görselin ne gösterdiğini bir cümleyle yazın (ekran okuyucu kullananlar için).');
-      altGirdisi.focus();
-      return;
-    }
     if (editor.isActive('gorsel')) {
       editor.chain().focus().updateAttributes('gorsel', { alt }).run();
       gorselKapat();
@@ -263,32 +293,99 @@ function kur(kutu) {
       dosyaGirdisi.focus();
       return;
     }
+    gorselEkle.disabled = true;
+    gorselEkle.textContent = 'Yükleniyor…';
+    const sonuc = await yukle(gorselAdresi, dosya, 'Görsel');
+    gorselEkle.disabled = false;
+    gorselEkle.textContent = 'Görseli ekle';
+    if (sonuc.hata) {
+      gorselHatasi(sonuc.hata);
+      return;
+    }
+    editor.chain().focus().insertContent({ type: 'gorsel', attrs: { src: sonuc.adres, alt } }).run();
+    gorselinArdinaGec();
+    gorselKapat();
+  }
+
+  /** Dosyayı panele yükler; { adres } veya { hata } döner. */
+  async function yukle(adres, dosya, tur) {
     const veri = new FormData();
     veri.append('dosya', dosya);
     const csrf = alan.form?.querySelector('[name=csrfmiddlewaretoken]');
-    gorselEkle.disabled = true;
-    gorselEkle.textContent = 'Yükleniyor…';
     try {
-      const yanit = await fetch(gorselAdresi, {
+      const yanit = await fetch(adres, {
         method: 'POST',
         body: veri,
         headers: { 'X-CSRFToken': csrf ? csrf.value : '' },
         credentials: 'same-origin',
       });
       const sonuc = await yanit.json().catch(() => ({}));
-      if (!yanit.ok || !sonuc.adres) {
-        gorselHatasi(sonuc.hata || 'Görsel yüklenemedi; yeniden deneyin.');
-        return;
-      }
-      editor.chain().focus().insertContent({ type: 'gorsel', attrs: { src: sonuc.adres, alt } }).run();
-      gorselKapat();
+      if (!yanit.ok || !sonuc.adres) return { hata: sonuc.hata || `${tur} yüklenemedi; yeniden deneyin.` };
+      return { adres: sonuc.adres };
     } catch {
-      gorselHatasi('Görsel yüklenemedi; bağlantınızı kontrol edip yeniden deneyin.');
-    } finally {
-      gorselEkle.disabled = false;
-      gorselEkle.textContent = 'Görseli ekle';
+      return { hata: `${tur} yüklenemedi; bağlantınızı kontrol edip yeniden deneyin.` };
     }
   }
+
+  // --- PDF ----------------------------------------------------------------------------
+  function belgeAc() {
+    baglantiFormu.hidden = true;
+    gorselFormu.hidden = true;
+    belgeDosyasi.value = '';
+    belgeAdi.value = seciliMetin().trim();
+    belgeHata.hidden = true;
+    belgeFormu.hidden = false;
+    belgeDosyasi.focus();
+  }
+  function belgeKapat() {
+    belgeFormu.hidden = true;
+    editor.commands.focus();
+  }
+  belgeDosyasi.addEventListener('change', () => {
+    // Ad boşsa dosya adından önerilir: "etkinlik-programi.pdf" → "etkinlik programi (PDF)"
+    const dosya = belgeDosyasi.files[0];
+    if (dosya && !belgeAdi.value.trim()) {
+      belgeAdi.value = `${dosya.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim()} (PDF)`;
+    }
+  });
+  async function belgeUygula() {
+    const dosya = belgeDosyasi.files[0];
+    if (!dosya) {
+      belgeHata.textContent = 'Bir PDF dosyası seçin.';
+      belgeHata.hidden = false;
+      belgeDosyasi.focus();
+      return;
+    }
+    const ad = belgeAdi.value.trim() || 'PDF';
+    gorselinArdinaGec();
+    belgeEkle.disabled = true;
+    belgeEkle.textContent = 'Yükleniyor…';
+    const sonuc = await yukle(belgeAdresi, dosya, 'PDF');
+    belgeEkle.disabled = false;
+    belgeEkle.textContent = 'PDF ekle';
+    if (sonuc.hata) {
+      belgeHata.textContent = sonuc.hata;
+      belgeHata.hidden = false;
+      return;
+    }
+    editor
+      .chain()
+      .focus()
+      .insertContent([{ type: 'text', text: ad, marks: [{ type: 'link', attrs: { href: sonuc.adres } }] }])
+      .unsetMark('link')
+      .run();
+    belgeKapat();
+  }
+  belgeEkle.addEventListener('click', belgeUygula);
+  belgeAdi.addEventListener('keydown', (olay) => {
+    if (olay.key === 'Enter') {
+      olay.preventDefault();
+      belgeUygula();
+    } else if (olay.key === 'Escape') {
+      belgeKapat();
+    }
+  });
+  belgeVazgec.addEventListener('click', belgeKapat);
   gorselEkle.addEventListener('click', gorselUygula);
   altGirdisi.addEventListener('keydown', (olay) => {
     if (olay.key === 'Enter') {

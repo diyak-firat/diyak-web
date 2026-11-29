@@ -147,6 +147,11 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Adreslere sürüm eki: güncellenen panel betiği tarayıcı önbelleğinden eski haliyle gelmez.
+    "staticfiles": {"BACKEND": "apps.panel.statik.SurumluStatikDepo"},
+}
 
 # Yüklenen herkese açık görseller (ekip fotoğrafları; K-27). Yerelde backend/media/, sunucuda
 # `media` volume'ü. Canlıda Caddy sunar. Kişisel/özel dosyalar buraya konmaz (ARCHITECTURE.md).

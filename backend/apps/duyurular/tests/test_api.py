@@ -54,8 +54,8 @@ def test_yalnizca_izinli_alanlar_doner(client, yk):
     akis.onaya_gonder(yk, d)
     akis.onayla(yk, d)
     veri = client.get(LISTE).json()[0]
-    assert set(veri) == {"slug", "baslik", "etiket", "ozet", "govde", "kapak", "ekler", "yayin_tarihi", "etkinlik"}
-    assert veri["kapak"] is None and veri["ekler"] == []
+    assert set(veri) == {"slug", "baslik", "etiket", "ozet", "govde", "kapak", "yayin_tarihi", "etkinlik"}
+    assert veri["kapak"] is None
     assert veri["etiket"] == "Etkinlik"
     assert set(veri["etkinlik"]) == {"baslangic", "bitis", "yer", "cevrim_ici", "harita_baglantisi", "kayit"}
     assert veri["etkinlik"]["kayit"] is None  # açık kayıt formu yok

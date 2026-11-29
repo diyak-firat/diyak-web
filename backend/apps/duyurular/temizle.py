@@ -1,7 +1,8 @@
 """Duyuru gövdesinin HTML temizliği (PANEL.md §9). Gövde kaydedilmeden önce her zaman buradan geçer.
 
 İzin listesi: p, br, h2, h3, strong, em, a[href], ul, ol, li, blockquote, img[src, alt]. Bağlantılar
-yalnızca ``https:`` ve ``mailto:`` olabilir ve ``rel="noopener noreferrer"`` alır.
+``https:``, ``mailto:`` veya panelden yüklenmiş duyuru PDF'inin adresi
+(``/medya/duyurular/belgeler/<32 hex>.pdf``) olabilir ve ``rel="noopener noreferrer"`` alır.
 
 Görseller (``img``) yalnızca panelden yüklenmiş, sunucuda yeniden kodlanmış duyuru görselinin
 adresini gösterebilir (``/medya/duyurular/gorseller/<32 hex>.jpg``). Dış adresli, ``data:`` veya
@@ -17,6 +18,7 @@ from django.conf import settings
 ETIKETLER = frozenset({"p", "br", "h2", "h3", "strong", "em", "a", "ul", "ol", "li", "blockquote", "img"})
 IZINLI_ADRES_ONEKLERI = ("https://", "mailto:")
 GORSEL_KLASORU = "duyurular/gorseller"
+BELGE_KLASORU = "duyurular/belgeler"
 ALT_EN_FAZLA = 200
 _SRCSIZ_IMG = re.compile(r"<img(?![^>]*\ssrc=)[^>]*>")
 
@@ -25,9 +27,15 @@ def gorsel_adresi_deseni() -> re.Pattern:
     return re.compile(rf"^{re.escape(settings.MEDIA_URL)}{GORSEL_KLASORU}/[0-9a-f]{{32}}\.jpg$")
 
 
+def belge_adresi_deseni() -> re.Pattern:
+    return re.compile(rf"^{re.escape(settings.MEDIA_URL)}{BELGE_KLASORU}/[0-9a-f]{{32}}\.pdf$")
+
+
 def _nitelik_suzgeci(etiket: str, nitelik: str, deger: str) -> str | None:
     if etiket == "a" and nitelik == "href":
-        return deger if deger.strip().lower().startswith(IZINLI_ADRES_ONEKLERI) else None
+        if deger.strip().lower().startswith(IZINLI_ADRES_ONEKLERI) or belge_adresi_deseni().match(deger):
+            return deger
+        return None
     if etiket == "img" and nitelik == "src":
         return deger if gorsel_adresi_deseni().match(deger) else None
     if etiket == "img" and nitelik == "alt":
@@ -48,7 +56,3 @@ def html_temizle(html: str) -> str:
     )
     return _SRCSIZ_IMG.sub("", temiz).strip()
 
-
-def altsiz_gorsel_var_mi(html: str) -> bool:
-    """Alt metni boş görsel var mı (erişilebilirlik; onaya gönderme engeli)."""
-    return bool(re.search(r'<img(?![^>]*\salt="[^"]*\S[^"]*")[^>]*>', html or ""))
