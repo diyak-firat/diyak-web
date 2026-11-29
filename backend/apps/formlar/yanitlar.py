@@ -188,7 +188,7 @@ def csv_uret(kullanici, form: Form) -> bytes:
     baslik.append("Aydınlatma metni sürümü")
     yazici.writerow([_csv_hucresi(b) for b in baslik])
     for y in form.yanitlar.select_related("aydinlatma_surumu").order_by("gonderim", "pk"):
-        satir = [y.pk, timezone.localtime(y.gonderim).strftime("%d.%m.%Y %H:%M")]
+        satir = [y.sira, timezone.localtime(y.gonderim).strftime("%d.%m.%Y %H:%M")]
         if form.kayit_usulu != KayitUsulu.ANKET:
             satir.append(y.get_durum_display())
         satir += [y.get_katilim_display(), *[hucre(a, y.cevaplar) for a in alanlar]]

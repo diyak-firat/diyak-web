@@ -108,6 +108,7 @@ def csv_indir(request, pk: int):
 def sil(request, pk: int, yanit_pk: int):
     form = _form(request, pk)
     yanit = get_object_or_404(Yanit, pk=yanit_pk, form=form)
+    numara = yanit.sira
     kurallar.yanit_sil(request.user, yanit)
-    messages.success(request, f"Yanıt #{yanit_pk} silindi ve işlem kaydına yazıldı.")
+    messages.success(request, f"Yanıt #{numara} silindi ve işlem kaydına yazıldı.")
     return redirect(reverse("panel:form_yanitlar", args=[form.pk]))

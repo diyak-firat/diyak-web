@@ -417,7 +417,8 @@ def test_ana_ekranda_acik_formlar_doluluk_ve_son_yedi_gun(client, kullanici_yap,
     satirlar = client.get(reverse("panel:ana")).context["acik_formlar"]
     assert [r["form"].baslik for r in satirlar] == ["Atölye kaydı"]
     r = satirlar[0]
-    assert (r["kisi"], r["dolu"], r["yuzde"], r["son_yedi_gun"], r["yanit_gorebilir"]) == (4, 3, 75, 4, True)
+    assert (r["form"].yanit_sayisi, r["dolu"], r["yuzde"], r["son_yedi_gun"], r["yanit_gorebilir"]) == (5, 3, 75, 4, True)
+    assert reverse("panel:form_yanitlar", args=[acik.pk]) in client.get(reverse("panel:ana")).content.decode()
     sayfa = client.get(reverse("panel:ana")).content.decode()
     assert "Kişi 0" not in sayfa  # kişisel veri yok
 
@@ -434,3 +435,26 @@ def test_ana_ekranda_acik_formlar_yetkiye_gore(client, kullanici_yap, tam_giris)
     assert r["yanit_gorebilir"] is False and r["dolu"] is None  # sahibi değil; kontenjansız
     tam_giris(kullanici_yap(Rol.TEKNIK, email="tek-ana@ornek.org"))
     assert client.get(reverse("panel:ana")).context["acik_formlar"] is None
+
+
+def test_yanit_numarasi_her_formda_birden_baslar(client, kullanici_yap, tam_giris):
+    """2026-11-29 hatası: yanıt numarası genel kimlikti; ikinci form #4'ten başlıyordu."""
+    from apps.formlar.models import AydinlatmaMetni, Form, FormDurumu, Yanit
+
+    yk = kullanici_yap(Rol.YONETIM_KURULU, "Sayman", email="yk-no@ornek.org")
+    metin = AydinlatmaMetni.objects.get(surum=1)
+    birinci = Form.objects.create(baslik="Birinci", durum=FormDurumu.ACIK, aydinlatma_metni=metin, saklama_gun=30)
+    ikinci = Form.objects.create(baslik="İkinci", durum=FormDurumu.ACIK, aydinlatma_metni=metin, saklama_gun=30)
+    for _ in range(3):
+        Yanit.objects.create(form=birinci, cevaplar={}, aydinlatma_surumu=metin)
+    y1 = Yanit.objects.create(form=ikinci, cevaplar={}, aydinlatma_surumu=metin)
+    y2 = Yanit.objects.create(form=ikinci, cevaplar={}, aydinlatma_surumu=metin)
+    assert (y1.sira, y2.sira) == (1, 2)
+    tam_giris(yk)
+    sayfa = client.get(reverse("panel:form_yanitlar", args=[ikinci.pk])).content.decode()
+    assert "#1" in sayfa and "#2" in sayfa and f"#{y1.pk}<" not in sayfa
+    csv = client.get(reverse("panel:form_yanitlar_csv", args=[ikinci.pk])).content.decode("utf-8-sig").splitlines()
+    assert [satir.split(";")[0] for satir in csv[1:]] == ["1", "2"]
+    # Aradan bir yanıt silinince diğer numaralar kaymaz; yeni yanıt en büyük numaranın ardından gelir.
+    y1.delete()
+    assert Yanit.objects.create(form=ikinci, cevaplar={}, aydinlatma_surumu=metin).sira == 3

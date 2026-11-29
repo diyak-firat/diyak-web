@@ -41,12 +41,12 @@
   <div class="tablo-kutu">
     <table class="ana-tablo">
       <colgroup><col><col class="sutun-sayi"><col class="sutun-doluluk"><col class="sutun-sayi"><col class="sutun-tarih"></colgroup>
-      <thead><tr><th scope="col">Form</th><th scope="col">Kişi</th><th scope="col">Kontenjan</th><th scope="col">Son 7 gün</th><th scope="col">Kapanış</th></tr></thead>
+      <thead><tr><th scope="col">Form</th><th scope="col">Yanıt</th><th scope="col">Kontenjan</th><th scope="col">Son 7 gün</th><th scope="col">Kapanış</th></tr></thead>
       <tbody>
         {% for r in acik_formlar %}
         <tr>
           <td><a href="{% url 'panel:form' r.form.pk %}">{{ r.form.baslik }}</a>{% if r.acilmadi %} <span class="etiket etiket-cizgi">Açılış {{ r.form.acilis|date:"d.m H:i" }}</span>{% endif %}</td>
-          <td class="tarih">{% if r.yanit_gorebilir %}<a href="{% url 'panel:form_yanitlar' r.form.pk %}">{{ r.kisi }}</a>{% else %}{{ r.kisi }}{% endif %}</td>
+          <td class="tarih">{% if r.yanit_gorebilir %}<a href="{% url 'panel:form_yanitlar' r.form.pk %}">{{ r.form.yanit_sayisi }}</a>{% else %}{{ r.form.yanit_sayisi }}{% endif %}</td>
           <td>{% if r.dolu is not None %}
             <svg class="doluluk" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="doluluk-zemin" width="100" height="6" rx="3"/><rect class="doluluk-dolu" width="{{ r.yuzde }}" height="6" rx="3"/></svg>
             <span class="tarih">{{ r.dolu }} / {{ r.form.kontenjan }}</span> <span class="ikincil">(%{{ r.yuzde }})</span>
@@ -58,7 +58,7 @@
       </tbody>
     </table>
   </div>
-  <p class="ikincil ust-bosluk">Kişi: yanıt veren kişi sayısı (reddedilenler hariç; aynı kişinin birden çok yanıtı tek sayılır). Kontenjan: kabul edilenler. Son 7 gün: gelen yanıt sayısı.</p>
+  <p class="ikincil ust-bosluk">Yanıt sayısına basınca yanıt tablosu açılır. Kontenjan: kabul edilen kişiler. Son 7 gün: bu sürede gelen yanıtlar.</p>
   {% else %}
   <p class="bos-durum">Şu an yanıt alan form yok.</p>
   {% endif %}
