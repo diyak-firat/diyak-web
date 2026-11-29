@@ -75,9 +75,11 @@
       geciciAdres = null;
       const dosya = kapakGirdisi.files[0];
       const kaldir = alan('kapak_kaldir');
-      if (dosya) {
-        geciciAdres = URL.createObjectURL(dosya);
-        kapakGorseli.src = geciciAdres;
+      const adres = dosya ? URL.createObjectURL(dosya) : '';
+      if (adres.startsWith('blob:')) {
+        // Yalnızca bu tarayıcının ürettiği geçici dosya adresi kullanılır; başka şema atanmaz.
+        geciciAdres = adres;
+        kapakGorseli.src = adres;
       } else if (kayitli && !(kaldir && kaldir.checked)) {
         kapakGorseli.src = kayitli;
       } else {
