@@ -770,6 +770,16 @@ fieldset.etkinlik-alanlari legend {
   font-size: 14px;
   color: var(--muted);
 }
+.onizleme-kaynak .kaynak-aciklama {
+  max-width: 68ch;
+  margin-bottom: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.onizleme-kaynak .kaynak-aciklama p + p {
+  margin-top: 0.6em;
+}
 .onizleme-kaynak .kaynak-baglantilar {
   display: flex;
   flex-wrap: wrap;

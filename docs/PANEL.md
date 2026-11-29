@@ -250,6 +250,8 @@ kaynaklar.Kaynak              /kaynaklar sayfasındaki bir satır (K-36)
   slug              benzersiz, otomatik; API'de "id"
   bilgi             "bilgi satırı", düz metin ≤ 300 (sitede başlığın altındaki gri satır)
                     ör. Yayın: "Yazarlar · Konferans veya dergi, yıl"; diğerleri: "Açıklama · Boyut · Lisans"
+  aciklama          isteğe bağlı birkaç cümlelik özet, düz metin ≤ 1500, paragraflar boş satırla;
+                    yalnızca /kaynaklar sayfasında görünür, ana sayfada görünmez
   baglantilar       JSON [{ad, url}], en çok 6; url yalnızca https
   pdf, pdf_adi      isteğe bağlı PDF (editör yükler; formlardaki PDF kurallarıyla), bağlantıların başında görünür
   bibtex            isteğe bağlı düz metin ≤ 5000; "@" ile başlar, süslü parantezleri dengeli
@@ -408,7 +410,7 @@ Editör kişileri ekler, düzenler veya sıralar ve değişikliği onaya gönder
 - **Sıra** yalnızca yayındaki kaynaklar için anlamlıdır; yeni yayımlanan kaynak türünün sonuna eklenir. Yönetim Kurulu "Sırayı düzenle" ekranında sırayı doğrudan kaydeder. Editör aynı ekranda **sıralama isteği** gönderir; Yönetim Kurulu'na e-posta gider (yalnızca tür ve bağlantı). İstek ekranında eski ve yeni sıra yan yana görünür; Yönetim Kurulu onaylar veya not yazarak reddeder. İstek beklerken o türün yayındaki listesi veya sırası değişirse istek **geçersiz** olur ve onaylanamaz; yeniden hazırlanır.
 - **Silme** duyurulardaki kurallarla (K-32): hiç yayımlanmamış kendi taslağını hazırlayan (Yönetim Kurulu her taslağı) doğrudan siler; diğerleri için silme isteği gönderilir, Başkan veya Başkan Yardımcısı karar verir.
 - PDF formlardaki PDF ekleriyle aynı kurallardan geçer ve yalnızca indirme olarak sunulur; yalnızca yayındaki kaynağın PDF'i herkese açıktır.
-- Sitede gösterim: `/api/kaynaklar/` yalnızca yayındaki kaynakları, sitenin şemasıyla (`id`, `sira`, `tur`, `baslik`, `alt`, `baglantilar`, `bibtex`) döndürür.
+- Sitede gösterim: `/api/kaynaklar/` yalnızca yayındaki kaynakları, sitenin şemasıyla (`id`, `sira`, `tur`, `baslik`, `alt`, `aciklama`, `baglantilar`, `bibtex`) döndürür.
 
 ### Katılım (K-29)
 

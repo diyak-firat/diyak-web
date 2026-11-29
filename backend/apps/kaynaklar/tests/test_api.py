@@ -65,3 +65,11 @@ def test_yayinda_olmayan_kaynagin_pdfi_verilmez(client, editor, yk):
     assert client.get(adres).status_code == 200
     servisler.yayindan_kaldir(yk, k)
     assert client.get(adres).status_code == 404
+
+
+def test_aciklama_yalnizca_doluysa_doner(client, editor, yk):
+    yayimla(editor, yk, baslik="Açıklamalı", aciklama="Birinci paragraf.\n\nİkinci paragraf.")
+    yayimla(editor, yk, baslik="Açıklamasız")
+    satirlar = {s["baslik"]: s for s in client.get(LISTE).json()}
+    assert satirlar["Açıklamalı"]["aciklama"] == "Birinci paragraf.\n\nİkinci paragraf."
+    assert "aciklama" not in satirlar["Açıklamasız"]

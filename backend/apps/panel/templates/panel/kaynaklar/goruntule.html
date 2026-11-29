@@ -16,7 +16,7 @@
 </div>
 {% endif %}
 
-{% include "panel/kaynaklar/_onizleme.html" with tur_adi=kaynak.get_tur_display baslik=kaynak.baslik bilgi=kaynak.bilgi baglantilar=kaynak.baglantilar pdf=kaynak.pdf pdf_adi=kaynak.pdf_adi bibtex=kaynak.bibtex %}
+{% include "panel/kaynaklar/_onizleme.html" with tur_adi=kaynak.get_tur_display baslik=kaynak.baslik bilgi=kaynak.bilgi aciklama=kaynak.aciklama baglantilar=kaynak.baglantilar pdf=kaynak.pdf pdf_adi=kaynak.pdf_adi bibtex=kaynak.bibtex %}
 
 {% if kaynak.baglantilar or kaynak.pdf %}
 <section class="bolum" aria-labelledby="baglanti-adresleri">

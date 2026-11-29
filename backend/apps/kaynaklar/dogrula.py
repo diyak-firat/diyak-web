@@ -11,6 +11,7 @@ EN_FAZLA_BAGLANTI = 6
 BAGLANTI_ADI_EN_FAZLA = 40
 URL_EN_FAZLA = 500
 BIBTEX_EN_FAZLA = 5000
+ACIKLAMA_EN_FAZLA = 1500
 
 _https = URLValidator(schemes=["https"])
 
@@ -38,6 +39,16 @@ def baglantilari_dogrula(baglantilar) -> list[dict]:
             raise ValidationError(f"“{ad}” bağlantısı geçerli bir https:// adresi olmalı.") from hata
         temiz.append({"ad": ad, "url": url})
     return temiz
+
+
+def aciklama_dogrula(metin: str) -> str:
+    """Düz metin; paragraflar boş satırla ayrılır. Satır sonları sadeleştirilir, en çok iki ardışık."""
+    metin = (metin or "").replace("\r\n", "\n").strip()
+    paragraflar = [" ".join(p.split()) for p in metin.split("\n\n")]
+    metin = "\n\n".join(p for p in paragraflar if p)
+    if len(metin) > ACIKLAMA_EN_FAZLA:
+        raise ValidationError(f"Açıklama en fazla {ACIKLAMA_EN_FAZLA} karakter olabilir.")
+    return metin
 
 
 def bibtex_dogrula(metin: str) -> str:

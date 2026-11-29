@@ -80,7 +80,7 @@ def liste(request):
 def _baslangic(kaynak: Kaynak | None) -> dict:
     if kaynak is None:
         return {"tur": Tur.YAYIN, "pdf_adi": "PDF"}
-    veri = {"tur": kaynak.tur, "baslik": kaynak.baslik, "bilgi": kaynak.bilgi, "bibtex": kaynak.bibtex, "pdf_adi": kaynak.pdf_adi}
+    veri = {"tur": kaynak.tur, "baslik": kaynak.baslik, "bilgi": kaynak.bilgi, "aciklama": kaynak.aciklama, "bibtex": kaynak.bibtex, "pdf_adi": kaynak.pdf_adi}
     for i, b in enumerate(kaynak.baglantilar):
         veri[f"bag_ad_{i}"], veri[f"bag_url_{i}"] = b["ad"], b["url"]
     return veri

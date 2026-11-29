@@ -45,6 +45,12 @@
     alan('bilgi').placeholder = ornekler[tur.value] || '';
     metin('baslik', '[Başlık]');
     metin('bilgi', '[Bilgi satırı]');
+    const aciklama = hedef('aciklama');
+    aciklama.replaceChildren(
+      ...alan('aciklama').value.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+        .map((p) => Object.assign(document.createElement('p'), { textContent: p })),
+    );
+    aciklama.hidden = !aciklama.childElementCount;
     baglantilar();
     const bibtex = alan('bibtex').value.trim();
     hedef('bibtex').textContent = bibtex;

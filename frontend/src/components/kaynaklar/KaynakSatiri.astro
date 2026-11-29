@@ -7,9 +7,17 @@ interface Props {
   kaynak: CollectionEntry<'kaynaklar'>;
   /** Türler ayrı başlıklar altında listeleniyorsa soldaki tür sütunu gizlenir. */
   turGoster?: boolean;
+  /** Açıklama yalnızca /kaynaklar sayfasında gösterilir; ana sayfada satırlar kısa kalır. */
+  aciklamaGoster?: boolean;
 }
-const { kaynak, turGoster = true } = Astro.props;
+const { kaynak, turGoster = true, aciklamaGoster = false } = Astro.props;
 const { data } = kaynak;
+const paragraflar = aciklamaGoster
+  ? (data.aciklama ?? '')
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+  : [];
 ---
 
 <div class="row">
@@ -17,6 +25,13 @@ const { data } = kaynak;
   <div class="row-body">
     <p class="res-title">{data.baslik}</p>
     <p class="res-sub">{data.alt}</p>
+    {paragraflar.length > 0 && (
+      <div class="res-desc">
+        {paragraflar.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    )}
     {data.baglantilar.length > 0 && (
       <p class="res-links">
         {data.baglantilar.map((b) => (
@@ -93,6 +108,16 @@ const { data } = kaynak;
     font-size: 14px;
     color: var(--muted);
     margin-bottom: 8px;
+  }
+  .res-desc {
+    max-width: 68ch;
+    margin-bottom: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .res-desc p + p {
+    margin-top: 0.6em;
   }
   .res-links {
     font-family: var(--mono);

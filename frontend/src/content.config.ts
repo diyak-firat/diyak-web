@@ -36,6 +36,8 @@ const kaynaklar = defineCollection({
     tur: z.enum(TURLER),
     baslik: z.string(),
     alt: z.string(),
+    /** Birkaç cümlelik özet; paragraflar boş satırla ayrılır. Yalnızca /kaynaklar sayfasında görünür. */
+    aciklama: z.string().optional(),
     baglantilar: z.array(z.object({ ad: z.string(), url: z.string() })),
     /** Ham BibTeX kaydı. Verilirse satırda açılır kutu ve kopyalama düğmesi çıkar. */
     bibtex: z.string().optional(),

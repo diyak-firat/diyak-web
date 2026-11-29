@@ -24,6 +24,7 @@
     {% with a=form.tur %}{% include "panel/_alan.html" %}{% endwith %}
     {% with a=form.baslik %}{% include "panel/_alan.html" %}{% endwith %}
     {% with a=form.bilgi %}{% include "panel/_alan.html" %}{% endwith %}
+    {% with a=form.aciklama %}{% include "panel/_alan.html" %}{% endwith %}
 
     <fieldset class="alan-grubu kaynak-grubu">
       <legend>Bağlantılar <span class="ikincil">(isteğe bağlı, en fazla {{ form.satir_sayisi }}; yalnızca https://)</span></legend>
@@ -59,8 +60,8 @@
 
   <section class="onizleme-kutu" aria-labelledby="onizleme-baslik">
     <h2 id="onizleme-baslik" class="ust-baslik">Önizleme</h2>
-    {% include "panel/kaynaklar/_onizleme.html" with tur_adi=kaynak.get_tur_display|default:"Yayın" baslik=form.baslik.value bilgi=form.bilgi.value baglantilar=kaynak.baglantilar pdf=kaynak.pdf pdf_adi=kaynak.pdf_adi bibtex=kaynak.bibtex %}
-    <p class="ikincil ust-bosluk">Ana sayfada tür etiketiyle, /kaynaklar sayfasında tür başlığı altında görünür.</p>
+    {% include "panel/kaynaklar/_onizleme.html" with tur_adi=kaynak.get_tur_display|default:"Yayın" baslik=form.baslik.value bilgi=form.bilgi.value aciklama=form.aciklama.value baglantilar=kaynak.baglantilar pdf=kaynak.pdf pdf_adi=kaynak.pdf_adi bibtex=kaynak.bibtex %}
+    <p class="ikincil ust-bosluk">/kaynaklar sayfasındaki görünüm. Ana sayfada tür etiketiyle ve açıklama olmadan görünür.</p>
   </section>
 </div>
 

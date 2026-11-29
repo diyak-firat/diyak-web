@@ -8,6 +8,8 @@ Bağlantılar önizlemede tıklanmaz; adresleri düzenleme alanında görünür.
   <p class="kaynak-tur" data-onizleme-tur>{{ tur_adi }}</p>
   <p class="kaynak-baslik" data-onizleme-baslik>{{ baslik|default:"[Başlık]" }}</p>
   <p class="kaynak-bilgi" data-onizleme-bilgi>{{ bilgi|default:"[Bilgi satırı]" }}</p>
+  {# linebreaks önce kaçışlar, sonra paragraflara böler; düz metin HTML olarak yorumlanmaz. #}
+  <div class="kaynak-aciklama" data-onizleme-aciklama{% if not aciklama %} hidden{% endif %}>{{ aciklama|linebreaks }}</div>
   <p class="kaynak-baglantilar" data-onizleme-baglantilar{% if not pdf and not baglantilar %} hidden{% endif %}>{% if pdf %}<span>{{ pdf_adi|default:"PDF" }}</span>{% endif %}{% for b in baglantilar %}<span>{{ b.ad }}</span>{% endfor %}</p>
   <details data-onizleme-bibtex-kutu{% if not bibtex %} hidden{% endif %}>
     <summary>BibTeX</summary>
