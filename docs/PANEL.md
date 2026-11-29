@@ -142,6 +142,7 @@ Tüm ekranlar Türkçe.
 | **Kaynaklar** | Türe göre gruplu liste (Yayınlar, Veri kümeleri, Araçlar): başlık, durum, son değişiklik; durum süzgeci. **Sırayı düzenle** (tür başına, yalnızca yayındakiler). Kaynak düzenle: tür, başlık, bilgi satırı, bağlantılar, PDF, BibTeX ve sitedeki satırın **canlı önizlemesi** | Editör, Yönetim Kurulu, Danışman (görür) |
 | **Kullanıcılar** | Davet et, rol ata (bitiş tarihiyle), rolü kaldır, hesabı kapat; rolü yakında bitecekler listesi | Başkan, Başkan Yrd., Teknik (kısıtlı) |
 | **İşlem kaydı** | Tarih, kişi, işlem, nesne. Filtrelenebilir | Yönetim Kurulu, Danışman, Teknik |
+| **Yardım** | Kısa bilgi ve rolüne göre süzülmüş adım adım anlatımlar (`/yardim/<konu>/`), sahte veriyle alınmış ekran görüntüleri. Ekranların başlığında “Bu ekran nasıl kullanılır?” bağlantısı | Herkes |
 | **Sorun bildir** | Sol menünün altında, her sayfada. Tek metin kutusu; sayfanın yolu (sorgusuz), kişi, saat ve tarayıcı eklenir. E-postayla etkin Teknik sorumlulara (ve ayarlıysa `SORUN_BILDIRIM_EPOSTASI`); metin veritabanında saklanmaz, işlem kaydına yalnızca olay yazılır; kişi başına saatte 5 | Herkes |
 | **Hesabım** | Şifre değiştir, 2FA cihazları, son girişler | Herkes |
 

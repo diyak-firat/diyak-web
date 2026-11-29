@@ -1,0 +1,11 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Sitedeki Ekip sayfası panelin <strong>Ekip</strong> ekranından yönetilir. Değişiklikler siz onaya gönderip Yönetim Kurulu onaylayınca sitede görünür.</p>
+{% include "panel/yardim/_gorsel.html" with dosya="ekip" alt="Ekip ekranı: dönem, gruplar, kişiler ve onaya gönderme bölümü" yazi="Görüntüdeki kişiler uydurmadır." %}
+<ol class="yardim-adimlar">
+  <li><strong>Yazılı yayın onayı olmadan kimse sitede görünmez</strong> (KVKK). Kişinin fotoğrafının, e-postasının ve bağlantılarının yayımlanmasına yazılı izin verdiği günü <em>yazılı yayın onayı tarihi</em>ne girin; boşsa kişi sitede çıkmaz.</li>
+  <li>Kişi eklemek için ilgili grubun altında <strong>Kişi ekle</strong>; sırayı <em>Yukarı</em> / <em>Aşağı</em> ile değiştirin. Fotoğrafın konum gibi gizli bilgileri silinir.</li>
+  <li>Bitince en alttaki <strong>Onaya gönder</strong>e değişikliği bir cümleyle özetleyerek basın. Yönetim Kurulu sitedeki halden farkı görür.</li>
+  <li><strong>Yeni dönem</strong> (Olağan Genel Kurul sonrası): yeni dönemi açarken önceki dönemi kopyalayın, değişenleri düzeltin, onaya gönderin.</li>
+</ol>
+{% endblock %}

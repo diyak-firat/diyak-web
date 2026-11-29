@@ -1,0 +1,14 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Yanıtları formun sahipleri ve Yönetim Kurulu görür ve değerlendirir; Danışman yalnızca görür. Tabloyu her açışınız işlem kaydına yazılır. Ana ekrandaki <em>Açık formlar</em>da veya Formlar listesinde yanıt sayısına basınca tablo açılır.</p>
+{% include "panel/yardim/_gorsel.html" with dosya="yanit-tablosu" alt="Yanıt tablosu: silinme tarihi uyarısı, sayılar, arama ve durum süzgeci, numaralı yanıt satırları, durum ve katılım seçimleri" yazi="Görüntüdeki kişiler uydurmadır." %}
+<ol class="yardim-adimlar">
+  <li><strong>Durum:</strong> Kayıt formunda kişi kontenjan dolana kadar <em>kabul</em>, sonra <em>yedek</em> olur; yedekten kabule alabilir ya da reddedebilirsiniz. Başvuru formunda kapanıştan sonra her başvuruyu kabul, yedek veya ret yapın.</li>
+  <li><strong>Katılım</strong> (etkinliğe bağlı formlarda): etkinlikten sonra katıldı / katılmadı seçin. Katılmayan kişi sonraki bir formda aynı e-postayla kayıt olursa tabloda yanında “Daha önce N etkinliğe kayıt olup katılmadı” notu çıkar. Not yalnızca tabloyu görenlere görünür; kimse otomatik reddedilmez.</li>
+  <li>Seçimlerden sonra <strong>Değişiklikleri kaydet</strong>.</li>
+  <li>Uzun bir cevabı okumak için hücreye tıklayın; soru ve cevabın tamamı tablonun üstünde açılır.</li>
+  <li><strong>CSV indir</strong> Excel'de Türkçe karakterlerle açılır. Dosyayı işiniz bitince silin.</li>
+  <li><strong>Sil</strong> (yalnızca Yönetim Kurulu): kişi verilerinin silinmesini isterse o yanıtı silin.</li>
+</ol>
+<p class="ikincil">Yanıtlar saklama süresi dolunca kendiliğinden silinir; tarih tablonun üstünde yazar.</p>
+{% endblock %}

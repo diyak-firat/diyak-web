@@ -5,7 +5,7 @@
 <header class="sayfa-basi">
   <div>
     <p class="ust-baslik"><a href="{% url 'panel:duyurular' %}">Duyurular</a></p>
-    <h1>{% if duyuru %}Duyuruyu düzenle{% else %}Yeni duyuru{% endif %}</h1>
+    <h1>{% if duyuru %}Duyuruyu düzenle{% else %}Yeni duyuru{% endif %}</h1>{% include "panel/yardim/_baglanti.html" with konu="etkinlik-duyurusu" %}
   </div>
   {% if duyuru %}<div class="etiketler">{% include "panel/duyurular/_durum.html" with d=duyuru %}</div>{% endif %}
 </header>

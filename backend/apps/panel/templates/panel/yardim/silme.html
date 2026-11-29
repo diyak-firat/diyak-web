@@ -1,0 +1,12 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Yanlışlıkla tek tıkla hiçbir şey silinmesin diye:</p>
+<ul class="yardim-adimlar">
+  <li>Hiç yayımlanmamış ve formu olmayan <strong>kendi taslağınızı</strong> <em>Sil</em> ile silersiniz (Yönetim Kurulu her taslağı).</li>
+  <li>Yayımlanmış duyuru veya kaynak, formu olan etkinlik için <strong>Silme isteği gönder</strong>: neden silinmesi gerektiğini yazın. Başkan veya Başkan Yardımcısı onaylar ya da reddeder; size e-posta gelir.</li>
+  <li>Yalnızca siteden kalkması yetiyorsa Yönetim Kurulu'ndan <strong>Yayından kaldır</strong>ı isteyin; içerik silinmez, sonra yeniden yayımlanabilir.</li>
+  <li><strong>Kayıt yanıtı alınmış etkinlik silinmez, iptal edilir:</strong> sitede görünmez, formları kapanır, yanıtlar saklama süresince kalır.</li>
+</ul>
+<p>Başkan ve Başkan Yardımcısı bekleyen isteği ana ekranda görür; içeriği açıp gerekçeyi okur, <strong>Onayla ve sil</strong> (onay penceresi açılır) ya da not yazıp <strong>İsteği reddet</strong>.</p>
+{% include "panel/yardim/_gorsel.html" with dosya="silme-istegi-karar" alt="Bekleyen silme isteği kutusu: isteyen, gerekçe, Onayla ve sil düğmesi ve reddetme notu" %}
+{% endblock %}

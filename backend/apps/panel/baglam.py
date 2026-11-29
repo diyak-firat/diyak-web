@@ -25,4 +25,5 @@ def menu(request):
     if islem_kaydini_gorebilir_mi(k):
         ogeler.append(("İşlem kaydı", "panel:islem_kaydi", ad == "islem_kaydi"))
     ogeler.append(("Hesabım", "panel:hesabim", ad.startswith("hesabim")))
+    ogeler.append(("Yardım", "panel:yardim", ad.startswith("yardim") or ad == "sorun_bildir"))
     return {"panel_menu": [{"ad": a, "adres": u, "aktif": aktif} for a, u, aktif in ogeler]}

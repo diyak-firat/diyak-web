@@ -493,4 +493,10 @@ Bu dosya herkese açık bir depodadır. Rehbere yazılabilecekler: panele giriş
 
 Git geçmişine bir kez giren bilgi, dosyadan silinse bile geçmişte kalır. Gizli kalması gereken operasyon bilgileri ayrı bir private depoda (ör. `diyak-ops`) veya parola yöneticisinde, yalnızca teknik sorumluların ve Başkan'ın erişebileceği yerde tutulur.
 
-Rehber, panel tamamlanınca (PANEL.md §12, A6) panelin içinde bir **Yardım** sayfası olarak da gösterilecek.
+Kullanıcıya yönelik kısa anlatımlar panelin içindeki **Yardım** sayfasındadır (`backend/apps/panel/templates/panel/yardim/`). Ekran değişince Yardım'daki görüntüler sahte veriyle yeniden üretilir:
+
+```bash
+python3 araclar/yardim_goruntuleri.py            # tümü; yalnızca biri için adını yazın, ör. form-adim1
+```
+
+Betik aynı PostgreSQL'de ayrı bir `diyak_yardim` veritabanı açar, panelin bir kopyasını 8001 portunda sahte kişilerle (`yardim_ornek_verisi` komutu) çalıştırır ve görüntüleri `backend/apps/panel/static/panel/yardim/` altına yazar. Yerel geliştirme verisine dokunmaz. Firefox gerekir.

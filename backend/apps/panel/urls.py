@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import aydinlatma, duyurular, sorun, ekip, formlar, hesabim, kaynaklar, yanitlar, islem_kaydi, kullanicilar, views
+from . import aydinlatma, duyurular, sorun, yardim, ekip, formlar, hesabim, kaynaklar, yanitlar, islem_kaydi, kullanicilar, views
 
 app_name = "panel"
 
@@ -98,6 +98,8 @@ urlpatterns = [
     path("kaynaklar/sira-istegi/<int:pk>/reddet/", kaynaklar.sira_istegini_reddet, name="kaynak_sira_reddet"),
     path("islem-kaydi/", islem_kaydi.liste, name="islem_kaydi"),
     path("sorun-bildir/", sorun.sorun_bildir, name="sorun_bildir"),
+    path("yardim/", yardim.ana, name="yardim"),
+    path("yardim/<slug:adres>/", yardim.anlatim, name="yardim_anlatim"),
     path("hesabim/", hesabim.hesabim, name="hesabim"),
     path("hesabim/sifre/", hesabim.sifre_degistir, name="hesabim_sifre"),
     path("kullanicilar/", kullanicilar.liste, name="kullanicilar"),

@@ -1049,6 +1049,86 @@ fieldset.etkinlik-alanlari legend {
   color: var(--text);
 }
 
+/* ---------- Yardım ---------- */
+.yardim-baglanti {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+.yardim-kisa ul {
+  max-width: 760px;
+  padding-left: 1.2em;
+}
+.yardim-kisa li + li {
+  margin-top: 10px;
+}
+.yardim-kartlar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yardim-kartlar a {
+  display: grid;
+  gap: 6px;
+  height: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+.yardim-kartlar a:hover {
+  border-color: var(--navy);
+}
+.yardim-kartlar strong {
+  color: var(--navy);
+  font-weight: 600;
+}
+.yardim-kartlar span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.yardim-metin {
+  max-width: 760px;
+  line-height: 1.65;
+}
+.yardim-metin > p,
+.yardim-metin > h2 {
+  margin-top: 20px;
+}
+.yardim-metin h2 {
+  font-size: 22px;
+}
+.yardim-adimlar {
+  margin-top: 16px;
+  padding-left: 1.4em;
+}
+.yardim-adimlar > li + li {
+  margin-top: 16px;
+}
+.yardim-gorsel {
+  margin: 14px 0 0;
+}
+.yardim-gorsel img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.yardim-gorsel figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.yardim-son {
+  margin-top: 40px;
+}
+
 /* ---------- Ekip ---------- */
 
 .grup-basi {
@@ -1072,7 +1152,10 @@ fieldset.etkinlik-alanlari legend {
 .satir-islem .metin-dugme {
   min-height: 0;
 }
-.metin-dugme:disabled {
+.metin-dugme:disabled,
+.metin-dugme:disabled:hover {
+  background: transparent;
+  border-color: transparent;
   color: var(--placeholder);
   text-decoration: none;
   cursor: default;

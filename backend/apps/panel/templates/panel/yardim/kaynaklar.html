@@ -1,0 +1,11 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Sitedeki <em>Yayınlar ve açık kaynaklar</em> sayfası <strong>Kaynaklar</strong> ekranından yönetilir: yayınlar, veri kümeleri ve araçlar.</p>
+<ol class="yardim-adimlar">
+  <li><strong>Yeni kaynak</strong>: tür, başlık, <em>bilgi satırı</em> (sitede başlığın altındaki gri satır, ör. “Yazarlar · Konferans, 2026”), isteğe bağlı açıklama (yalnızca Kaynaklar sayfasında görünür), en fazla 6 bağlantı (yalnızca https://), isteğe bağlı PDF ve BibTeX. Sağdaki önizleme sitedeki satırı gösterir. Sonra <strong>Onaya gönder</strong>.</li>
+  <li>Yayımlanan kaynak türünün sonuna eklenir. Yayındaki kaynağı yalnızca Yönetim Kurulu değiştirir.
+    {% include "panel/yardim/_gorsel.html" with dosya="kaynak-liste" alt="Kaynaklar ekranında Yayınlar tablosu ve Sırayı düzenle düğmesi" %}</li>
+  <li><strong>Sırayı düzenle</strong>: satırı soldaki tutamaktan tutup sürükleyin (klavyede tutamağa gelip ↑ ↓). Yönetim Kurulu kaydeder; Editör <em>Onaya gönder</em>e basar, bu bir sıralama isteğidir. İstek beklerken liste değişirse istek geçersiz olur, yeniden hazırlanır.
+    {% include "panel/yardim/_gorsel.html" with dosya="kaynak-sira" alt="Sıralama ekranı: tutamaklı ve numaralı kaynak satırları" %}</li>
+</ol>
+{% endblock %}

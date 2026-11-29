@@ -4,7 +4,7 @@
 <header class="sayfa-basi">
   <div>
     <p class="ust-baslik">Kullanıcılar</p>
-    <h1>Kullanıcılar ve roller</h1>
+    <h1>Kullanıcılar ve roller</h1>{% include "panel/yardim/_baglanti.html" with konu="davet-ve-roller" %}
   </div>
   {% if davet_edebilir %}<a class="dugme" href="{% url 'panel:kullanici_davet' %}">Kişi davet et</a>{% endif %}
 </header>

@@ -1,0 +1,1 @@
+{% load static %}{% with yol="panel/yardim/"|add:dosya|add:".png" %}<figure class="yardim-gorsel"><img src="{% static yol %}" alt="{{ alt }}" loading="lazy">{% if yazi %}<figcaption>{{ yazi }}</figcaption>{% endif %}</figure>{% endwith %}

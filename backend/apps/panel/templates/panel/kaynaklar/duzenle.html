@@ -5,7 +5,7 @@
 <header class="sayfa-basi">
   <div>
     <p class="ust-baslik"><a href="{% url 'panel:kaynaklar' %}">Kaynaklar</a></p>
-    <h1>{% if kaynak %}Kaynağı düzenle{% else %}Yeni kaynak{% endif %}</h1>
+    <h1>{% if kaynak %}Kaynağı düzenle{% else %}Yeni kaynak{% endif %}</h1>{% include "panel/yardim/_baglanti.html" with konu="kaynaklar" %}
   </div>
   {% if kaynak %}<div class="etiketler">{% include "panel/duyurular/_durum.html" with d=kaynak %}</div>{% endif %}
 </header>

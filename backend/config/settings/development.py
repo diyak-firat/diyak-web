@@ -12,3 +12,7 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 
 # Yerelde e-postalar gönderilmez, konsola yazılır.
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Yardım ekran görüntüleri için ayrı ortam (araclar/yardim_goruntuleri.py) yüklenen dosyaları
+# geçici bir klasöre yazar; yerel geliştirmenin backend/media/ klasörü karışmaz.
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or MEDIA_ROOT  # noqa: F405

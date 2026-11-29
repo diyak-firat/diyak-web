@@ -6,7 +6,7 @@
 <header class="sayfa-basi">
   <div>
     <p class="ust-baslik"><a href="{% url 'panel:formlar' %}">Formlar</a> · <a href="{% url 'panel:form' form.pk %}">{{ form.baslik }}</a></p>
-    <h1>Yanıtlar</h1>
+    <h1>Yanıtlar</h1>{% include "panel/yardim/_baglanti.html" with konu="yanitlar" %}
   </div>
   {% if yonetebilir %}<a class="dugme dugme-ikincil" href="{% url 'panel:form_yanitlar_csv' form.pk %}">CSV indir</a>{% endif %}
 </header>

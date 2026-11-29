@@ -4,7 +4,7 @@
 <header class="sayfa-basi">
   <div>
     <p class="ust-baslik">Ekip sayfası</p>
-    <h1>Ekip{% if donem %} · {{ donem.ad }}{% endif %}</h1>
+    <h1>Ekip{% if donem %} · {{ donem.ad }}{% endif %}</h1>{% include "panel/yardim/_baglanti.html" with konu="ekip-sayfasi" %}
   </div>
   <div class="dugmeler dugmeler-sik">
     {% if donem %}<a class="dugme dugme-ikincil" href="{% url 'panel:ekip_onizleme' %}">Önizleme</a>{% endif %}

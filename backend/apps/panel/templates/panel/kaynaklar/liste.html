@@ -4,7 +4,7 @@
 <header class="sayfa-basi">
   <div>
     <p class="ust-baslik">Kaynaklar</p>
-    <h1>Yayınlar ve açık kaynaklar</h1>
+    <h1>Yayınlar ve açık kaynaklar</h1>{% include "panel/yardim/_baglanti.html" with konu="kaynaklar" %}
   </div>
   {% if yeni_yazabilir %}<a class="dugme" href="{% url 'panel:kaynak_yeni' %}">Yeni kaynak</a>{% endif %}
 </header>
