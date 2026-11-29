@@ -67,7 +67,8 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Sentry ve uptime/disk izleme
 
 **Yönetim paneli** (PANEL.md §12)
-- [ ] **Astro'nun gündemi `/api/duyurular/`'dan, ekip sayfasını `/api/ekip/`'ten, kaynakları `/api/kaynaklar/`'dan çekmesi** (K-26, K-36). Kullanıcı kararı (2026-11-29): hosting kararını beklemeden yapılır; API'ye ulaşılamazsa site mevcut dosyalarla derlenir. Kaynak PDF'leri, duyuru kapakları, metin içi görseller ve PDF'ler derlemede indirilip sitenin dosyası olarak sunulur; gündem sayfası kapağı panel önizlemesindeki gibi gösterir; ana sayfadaki ilk 3 kaynak artık API'deki sıraya göre (önce yayınlar) gelir. Aynı işte: yayımla ve yayından kaldırda Cloudflare Pages deploy hook'u (1 dakikalık pencerede birleştirme, Redis veya zamanlayıcı gerekir); geçişte gündemde gerçek Markdown gönderisi varsa `faz1_aktar` ile panele aktarma (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
+- [ ] **Deploy hook:** panelde yayımlama, yayından kaldırma, yayındaki içeriği düzenleme, kaynak sırası ve ekip onayı Cloudflare Pages deploy hook'unu tetiklesin (1 dakikalık pencerede birleştirme; Valkey var). Hook adresi gizlidir, ortam değişkeninde tutulur. Cloudflare Pages'te `DIYAK_API` ve `DIYAK_API_ZORUNLU=1` tanımlanmalı
+- [ ] `faz1_aktar`: yalnızca gündemde gerçek Markdown gönderisi olursa gerekir (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
 - [ ] A3 · Ekip sayfası: panelden yönetim, yayın onayı, fotoğraflar, `ekip.json`'dan aktarım. Akademik danışman ve ekip üyelerinin gerçek bilgileri ilk kez bu arayüzden girilecek; panelin ilk gerçek testi olur (o zamana kadar `ekip.json` yer tutucu kalır)
 
 ### Operasyon kayıtları
@@ -82,6 +83,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Site panel içeriğini gösteriyor** (K-38): `DIYAK_API` tanımlıysa gündem, ekip ve kaynaklar derlemede API'den okunur; görseller ve PDF'ler `dist/medya/`'ya kopyalanır; API'ye ulaşılamazsa dosyalara dönülür (`DIYAK_API_ZORUNLU=1` ile durur). Gündem sayfasında kapak ve alt yazısı, bitiş saati, harita bağlantısı ve kayıt düğmesi
 - [x] Dosya kutuları yüklü dosya varken "Dosya seçilmedi" demez (duyuru kapağı, kaynak PDF'i, ekip fotoğrafı); tam sayfa önizleme yeni sekmede açılır, indirme bağlantıları kaydedilmemiş değişiklik uyarısı çıkarmaz
 - [x] Duyurularda kapak görseli, metin içi görsel ve metin içi PDF (yalnızca kendi yüklediğimiz adresler; isteğe bağlı, görünen alt yazı); API'de `kapak` ve tam görsel/PDF adresleri (K-37). Statik dosyalara sürüm eki (tarayıcı eski betiği kullanmasın)
 - [x] Kaynaklara isteğe bağlı açıklama (birkaç cümlelik özet): panelde, API'de ve sitede yalnızca `/kaynaklar` sayfasında

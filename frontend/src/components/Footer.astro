@@ -32,11 +32,13 @@ const yil = new Date().getFullYear();
         <div class="footer-col">
           <span class="head">İletişim</span>
           <a href={`mailto:${site.eposta}`}>{site.eposta}</a>
-          <span>
-            Akademik Danışman:
-            <br />
-            {ekip.danisman.ad}
-          </span>
+          {ekip.danisman && (
+            <span>
+              Akademik Danışman:
+              <br />
+              {ekip.danisman.ad}
+            </span>
+          )}
         </div>
       </div>
     </div>

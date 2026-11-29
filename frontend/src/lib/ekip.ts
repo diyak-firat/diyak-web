@@ -1,7 +1,9 @@
-// ekip.json dosyasını derleme sırasında doğrular. Hatalı alan varsa site derlenmez
-// ve hata mesajı hangi alanın yanlış olduğunu gösterir.
+// Ekip verisi. DIYAK_API tanımlıysa panelde en son onaylanan ekip sayfası /api/ekip/'ten okunur
+// (yalnızca yazılı yayın onayı olan kişiler); yoksa veya panelde yayımlanmış ekip yoksa ekip.json.
+// Veri her iki durumda da derleme sırasında doğrulanır; hatalı alan varsa site derlenmez.
 import { z } from 'astro/zod';
 import veri from '../data/ekip.json';
+import { apiAl, siteAdresi } from './api.mjs';
 
 /** Bağlantı anahtarlarının ekranda görünen adları. Listede olmayan anahtar olduğu gibi gösterilir. */
 export const BAGLANTI_ADLARI: Record<string, string> = {
@@ -31,7 +33,8 @@ const danisman = z.object({
 
 const ekipSemasi = z.object({
   donem: z.string(),
-  danisman,
+  /** Panelde danışman grubu boşsa yoktur; sayfa ve alt bilgi bu durumu atlar. */
+  danisman: danisman.optional(),
   yonetim: z.array(kisi),
   birimler: z.array(z.object({ ad: z.string(), uyeler: z.array(kisi) })),
 });
@@ -39,4 +42,47 @@ const ekipSemasi = z.object({
 export type Kisi = z.infer<typeof kisi>;
 export type Danisman = z.infer<typeof danisman>;
 
-export const ekip = ekipSemasi.parse(veri);
+interface ApiKisi {
+  ad: string;
+  gorev: string;
+  birim: string;
+  eposta: string;
+  foto: string | null;
+  baglantilar: { ad: string; url: string }[];
+}
+interface ApiGrup {
+  ad: string;
+  tur: 'danisman' | 'yonetim' | 'birim';
+  kisiler: ApiKisi[];
+}
+
+/** /api/ekip/ → sitenin ekip.json biçimi. Bağlantılar görünen adlarıyla gelir (ör. "LinkedIn"). */
+function apidenEkip(api: { donem: string; gruplar: ApiGrup[] }) {
+  const yerel = !import.meta.env.DEV;
+  const foto = (k: ApiKisi) => (k.foto ? siteAdresi(k.foto, yerel) : undefined);
+  const kisi = (k: ApiKisi) => ({
+    rol: k.gorev,
+    ad: k.ad,
+    eposta: k.eposta || undefined,
+    foto: foto(k),
+    baglantilar: Object.fromEntries(k.baglantilar.map((b) => [b.ad, b.url])),
+  });
+  const danismanKisi = api.gruplar.find((g) => g.tur === 'danisman')?.kisiler[0];
+  return {
+    donem: api.donem,
+    danisman: danismanKisi && {
+      ad: danismanKisi.ad,
+      birim: danismanKisi.birim,
+      eposta: danismanKisi.eposta,
+      foto: foto(danismanKisi),
+      profiller: danismanKisi.baglantilar,
+    },
+    yonetim: api.gruplar.filter((g) => g.tur === 'yonetim').flatMap((g) => g.kisiler.map(kisi)),
+    birimler: api.gruplar
+      .filter((g) => g.tur === 'birim' && g.kisiler.length > 0)
+      .map((g) => ({ ad: g.ad, uyeler: g.kisiler.map(kisi) })),
+  };
+}
+
+const api = await apiAl('/api/ekip/');
+export const ekip = ekipSemasi.parse(api?.donem ? apidenEkip(api) : veri);

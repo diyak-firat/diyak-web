@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { gonderiler, type Gonderi } from '../../lib/gundem';
-import { etkinlikZamani, isoTarih, kisaTarih } from '../../lib/tarih';
+import { etkinlikAraligi, isoTarih, kisaTarih } from '../../lib/tarih';
 
 export async function getStaticPaths() {
   const hepsi = await gonderiler();
@@ -30,19 +30,45 @@ const etkinlik = data.etiket === 'Etkinlik' ? data.etkinlik : undefined;
     <h1>{data.baslik}</h1>
     <p class="summary">{data.ozet}</p>
 
+    {data.kapak && (
+      <figure class="cover">
+        {/* Alt yazı görselin altında görünür; ekran okuyucu iki kez okumasın diye alt boştur. */}
+        <img src={data.kapak.adres} alt="" />
+        {data.kapak.altYazi && <figcaption>{data.kapak.altYazi}</figcaption>}
+      </figure>
+    )}
+
     {etkinlik && (
       <dl class="event">
         <div>
           <dt>Tarih ve saat</dt>
           <dd>
-            <time datetime={isoTarih(etkinlik.zaman)}>{etkinlikZamani(etkinlik.zaman)}</time>
+            <time datetime={isoTarih(etkinlik.zaman)}>
+              {etkinlikAraligi(etkinlik.zaman, etkinlik.bitis)}
+            </time>
           </dd>
         </div>
         <div>
           <dt>Yer</dt>
-          <dd>{etkinlik.yer}</dd>
+          <dd>
+            {etkinlik.harita ? (
+              <a href={etkinlik.harita} target="_blank" rel="noopener noreferrer">
+                {etkinlik.yer}
+              </a>
+            ) : (
+              etkinlik.yer
+            )}
+          </dd>
         </div>
       </dl>
+    )}
+
+    {etkinlik?.kayit && (
+      <p class="register">
+        <a class="btn btn-primary" href={etkinlik.kayit.adres}>
+          {etkinlik.kayit.dugme}
+        </a>
+      </p>
     )}
 
     <div class="body">
@@ -107,6 +133,29 @@ const etkinlik = data.etiket === 'Etkinlik' ? data.etkinlik : undefined;
     margin: 4px 0 0;
     font-size: 16px;
     color: var(--navy);
+  }
+  .cover {
+    margin: 28px 0 0;
+  }
+  .cover img,
+  .body :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+  .cover figcaption,
+  .body :global(figcaption) {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .body :global(figure) {
+    margin: 1.4em 0;
+  }
+  .register {
+    margin-top: 20px;
   }
   .body {
     margin-top: 36px;

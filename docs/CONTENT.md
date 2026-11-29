@@ -4,6 +4,18 @@ Bu rehber kod bilmeyen ekip üyeleri içindir ve Faz 1 için geçerlidir. Faz 2'
 
 Bu aşamada tüm içerik GitHub üzerinden, tarayıcıdan düzenlenebilir. Yaptığınız değişiklik bir PR olarak açılır, biri baktıktan sonra yayına çıkar.
 
+## Panelden gelen içerik (K-38)
+
+Gündem, ekip ve kaynaklar panelden yönetilir. Site derlenirken `DIYAK_API` ortam değişkeni tanımlıysa bu üç bölüm panelin API'sinden okunur ve aşağıdaki dosyalar kullanılmaz. Tanımlı değilse (ör. yerel geliştirme, GitHub Actions) site dosyalardan derlenir.
+
+```bash
+cd frontend
+DIYAK_API=http://localhost:8000 npm run build                       # yerel panelden
+DIYAK_API=https://panel.<alan-adi> DIYAK_API_ZORUNLU=1 npm run build  # canlı: API'ye ulaşılamazsa derleme durur
+```
+
+`npm run dev` ile çalışırken görseller ve PDF'ler panelin adresinden gösterilir; `npm run build` onları `dist/medya/` altına kopyalar.
+
 ## GitHub'da tarayıcıdan düzenleme
 
 1. Repoda ilgili dosyayı açın.
