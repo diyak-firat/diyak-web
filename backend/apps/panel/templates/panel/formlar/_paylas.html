@@ -11,8 +11,8 @@
       </div>
       <p class="form-yardim">Sosyal medyada, e-postada veya WhatsApp'ta paylaşabilirsiniz.{% if form.etkinlik %} Sitede etkinlik duyurusunun altında da düğme olarak görünür.{% endif %}</p>
       <p class="dugmeler ust-bosluk">
-        <a class="dugme dugme-ikincil" href="{% url 'panel:form_karekod' form.pk 'png' %}">Karekod (PNG)</a>
-        <a class="dugme dugme-ikincil" href="{% url 'panel:form_karekod' form.pk 'svg' %}">Karekod (SVG, baskı için)</a>
+        <a class="dugme dugme-ikincil" href="{% url 'panel:form_karekod' form.pk 'png' %}" download>Karekod (PNG)</a>
+        <a class="dugme dugme-ikincil" href="{% url 'panel:form_karekod' form.pk 'svg' %}" download>Karekod (SVG, baskı için)</a>
       </p>
     </div>
     <img class="karekod" src="{% url 'panel:form_karekod' form.pk 'svg' %}" width="160" height="160" alt="Formun bağlantısına giden karekod">

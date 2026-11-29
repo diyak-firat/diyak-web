@@ -44,12 +44,17 @@
       <img class="kapak-kucuk" src="{{ duyuru.kapak_gorseli.url }}" alt="">
       <div class="form-alan">
         <label for="{{ form.kapak.id_for_label }}">Kapak görselini değiştir</label>
-        {{ form.kapak }}
-        <p class="form-yardim">Yalnızca değiştirmek istiyorsanız yeni bir dosya seçin; boş bırakırsanız yüklü görsel kalır.</p>
+        <input type="file" name="kapak" id="{{ form.kapak.id_for_label }}" accept="image/jpeg,image/png,image/webp" data-dosya-secici data-dugme="Başka görsel seç" data-yuklu="Yüklü görsel kalacak">
+        <p class="form-yardim">Yalnızca değiştirmek istiyorsanız yeni bir görsel seçin.</p>
         {% for h in form.kapak.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
       </div>
       {% else %}
-      {% with a=form.kapak %}{% include "panel/_alan.html" %}{% endwith %}
+      <div class="form-alan">
+        <label for="{{ form.kapak.id_for_label }}">{{ form.kapak.label }}</label>
+        <input type="file" name="kapak" id="{{ form.kapak.id_for_label }}" accept="image/jpeg,image/png,image/webp" data-dosya-secici data-dugme="Görsel seç" data-yuklu="Görsel seçilmedi">
+        <p class="form-yardim">{{ form.kapak.help_text }}</p>
+        {% for h in form.kapak.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+      </div>
       {% endif %}
       {% with a=form.kapak_alt %}{% include "panel/_alan.html" %}{% endwith %}
       {% if duyuru.kapak_gorseli %}{% with a=form.kapak_kaldir %}{% include "panel/_onay_alani.html" %}{% endwith %}{% endif %}
@@ -66,7 +71,7 @@
       <button type="submit" name="islem" value="onaya_gonder">Onaya gönder</button>
       {% if yk %}<button type="submit" name="islem" value="yayimla">Onayla ve yayımla</button>{% endif %}
       {% endif %}
-      {% if duyuru %}<a href="{% url 'panel:duyuru_onizleme' duyuru.pk %}">Tam sayfa önizleme</a>{% endif %}
+      {% if duyuru %}<a href="{% url 'panel:duyuru_onizleme' duyuru.pk %}" target="_blank" rel="noopener">Tam sayfa önizleme<span class="ikincil"> (son kaydedilen hal, yeni sekmede)</span></a>{% endif %}
     </div>
     {% if yk and not duyuru or yk and duyuru.durum != 'yayinda' %}<p class="ikincil ust-bosluk">“Onayla ve yayımla”: kendi hazırladığınız içeriği onaylarsınız; işlem kaydında öyle görünür.</p>{% endif %}
   </form>

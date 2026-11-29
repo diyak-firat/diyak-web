@@ -17,7 +17,7 @@
     {% if kisi.foto %}<img class="orta-foto" src="{{ kisi.foto.url }}" alt="Şu anki fotoğraf" width="120" height="120">{% endif %}
     <div class="form-alan">
       <label for="{{ form.foto.id_for_label }}">{% if kisi.foto %}Yeni fotoğraf yükle{% else %}Fotoğraf yükle{% endif %}</label>
-      <input type="file" name="foto" id="{{ form.foto.id_for_label }}" accept="image/jpeg,image/png,image/webp">
+      <input type="file" name="foto" id="{{ form.foto.id_for_label }}" accept="image/jpeg,image/png,image/webp" data-dosya-secici data-dugme="{% if kisi.foto %}Başka fotoğraf seç{% else %}Fotoğraf seç{% endif %}" data-yuklu="{% if kisi.foto %}Şu anki fotoğraf kalacak{% else %}Fotoğraf seçilmedi{% endif %}">
       <p class="form-yardim">{{ form.foto.help_text }}</p>
       {% for h in form.foto.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
     </div>
