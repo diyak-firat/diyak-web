@@ -1362,6 +1362,18 @@ fieldset.kume legend {
   padding: 12px;
   background: var(--tint);
 }
+.aydinlatma-tam {
+  max-width: 720px;
+  max-height: none;
+  padding: 16px 20px;
+  line-height: 1.6;
+}
+.aydinlatma-tam p + p {
+  margin-top: 0.8em;
+}
+.genis-form .form-alan {
+  max-width: 720px;
+}
 .kontrol-listesi .secim-satiri-ic {
   align-items: flex-start;
 }

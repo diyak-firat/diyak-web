@@ -332,6 +332,14 @@ Paylaşım bağlantısı, karekod veya sitedeki "Kayıt ol" düğmesi formun dol
 - **Erken kapatmak:** form sahibi veya Yönetim Kurulu **Formu şimdi kapat**a basar; pencerede onaylar.
 - **Silmek:** yalnızca hiç onaylanmamış taslak silinir. Açılmış form kapatılır, silinmez.
 
+### Aydınlatma metinleri
+
+**Formlar** ekranındaki **Aydınlatma metinleri** düğmesi sürümleri listeler. Ziyaretçi formu gönderirken formun kullandığı sürümü onaylar ve yanıt o sürümle birlikte saklanır.
+
+- **Yeni sürüm** (Yönetim Kurulu): yürürlükteki metnin kopyasıyla açılır; değişen yerleri düzeltip yürürlük tarihini ve saklama süresini girin. Yeni formlarda bugün yürürlükte olan en yeni sürüm seçili gelir; var olan formlar kendi sürümünde kalır.
+- Yanıt almış bir sürüm değiştirilemez, yeni sürüm açılır. Saklama süresi, o sürümü kullanan formların saklama süresinden kısa olamaz.
+- Hiçbir formun kullanmadığı sürüm silinebilir.
+
 ### Ana ekranda açık formlar
 
 Ana ekrandaki **Açık formlar** tablosu yanıt alan her formu gösterir: **Kişi** (yanıt veren kişi sayısı; reddedilenler hariç, aynı kişinin birden çok yanıtı tek sayılır), **Kontenjan** (kabul edilenler / kontenjan ve yüzdesi), **Son 7 gün** (gelen yanıt sayısı) ve kapanış. Kişi sayısına tıklayınca, yanıtları görme yetkiniz varsa yanıt tablosu açılır.

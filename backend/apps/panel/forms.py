@@ -545,3 +545,26 @@ class SiraIstegiReddiFormu(forms.Form):
         help_text="Not isteği gönderen kişiye panelde gösterilir.",
     )
 
+
+
+class AydinlatmaFormu(forms.Form):
+    baslik = forms.CharField(label="Başlık", max_length=200)
+    metin = forms.CharField(
+        label="Metin",
+        widget=forms.Textarea(attrs={"rows": 16}),
+        help_text="Düz metin; boş satırlar paragraf olur. Formun sonunda ziyaretçiye olduğu gibi gösterilir.",
+    )
+    yururluk_tarihi = forms.DateField(
+        label="Yürürlük tarihi",
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        input_formats=["%Y-%m-%d"],
+        help_text="Yeni formlarda varsayılan olarak bugün yürürlükte olan en yeni sürüm seçilir.",
+    )
+    kaynak_adresi = forms.URLField(
+        label="Resmî metnin adresi", required=False, max_length=500, assume_scheme="https",
+        help_text="İsteğe bağlı. Ör. üniversitenin açık rıza sistemindeki metin. Formda “Metnin resmî kaynağı” bağlantısı olur.",
+    )
+    saklama_gun = forms.IntegerField(
+        label="Saklama süresi (gün)", min_value=1, max_value=36500,
+        help_text="Bu metinle toplanan yanıtlar en fazla bu kadar saklanır; formun saklama süresi bunu aşamaz. 3650 gün = 10 yıl.",
+    )

@@ -1,0 +1,29 @@
+{% extends "panel/base.html" %}
+{% block baslik %}Aydınlatma metinleri · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div><p class="ust-baslik"><a href="{% url 'panel:formlar' %}">Formlar</a></p><h1>Aydınlatma metinleri</h1></div>
+  {% if yonetebilir %}<a class="dugme" href="{% url 'panel:form_aydinlatma_yeni' %}">Yeni sürüm</a>{% endif %}
+</header>
+<p class="aciklama">Her form bir aydınlatma metni sürümünü kullanır ve ziyaretçi formu gönderirken o metni onaylar; yanıt, onaylanan sürümle birlikte saklanır. Yanıt almış bir sürüm değiştirilemez: metin değişecekse yeni sürüm açılır. Yeni formlarda bugün yürürlükte olan en yeni sürüm seçili gelir.{% if not yonetebilir %} Sürüm açmak ve düzenlemek Yönetim Kurulu'nun işidir.{% endif %}</p>
+
+<div class="tablo-kutu ust-bosluk">
+  <table>
+    <thead><tr><th scope="col">Sürüm</th><th scope="col">Başlık</th><th scope="col">Yürürlük</th><th scope="col">Saklama</th><th scope="col">Form</th><th scope="col">Yanıt</th></tr></thead>
+    <tbody>
+      {% for m in metinler %}
+      <tr>
+        <td class="tarih">{{ m.surum }}{% if guncel and m.pk == guncel.pk %} <span class="etiket etiket-koyu">Yürürlükte</span>{% endif %}</td>
+        <td><a href="{% url 'panel:form_aydinlatma_metni' m.pk %}">{{ m.baslik }}</a></td>
+        <td class="tarih">{{ m.yururluk_tarihi|date:"d.m.Y" }}</td>
+        <td class="tarih">{{ m.saklama_gun }} gün</td>
+        <td class="tarih">{{ m.form_sayisi }}</td>
+        <td class="tarih">{{ m.yanit_sayisi }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="bos-durum">Henüz aydınlatma metni yok.{% if yonetebilir %} Form açılabilmesi için “Yeni sürüm”le ilk metni ekleyin.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
