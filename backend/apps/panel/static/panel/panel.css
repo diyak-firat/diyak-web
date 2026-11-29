@@ -849,6 +849,26 @@ fieldset.etkinlik-alanlari legend {
 .ana-tablo .sutun-tarih {
   width: 170px;
 }
+.ana-tablo .sutun-sayi {
+  width: 110px;
+}
+.ana-tablo .sutun-doluluk {
+  width: 220px;
+}
+/* Kontenjan doluluğu: ince çubuk; sayı ve yüzde yanında yazılıdır (çubuk yalnızca görsel) */
+.doluluk {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.doluluk-zemin {
+  fill: var(--chip);
+}
+.doluluk-dolu {
+  fill: var(--navy);
+}
 .kaynak-tablosu {
   table-layout: fixed;
 }

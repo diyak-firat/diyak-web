@@ -395,3 +395,42 @@ def test_api_kayit_dugmesi(client, editor, yk, metin):
     assert kayit() is None  # anket sitede "Kayıt ol" düğmesi çıkarmaz
     Form.objects.filter(pk=form.pk).update(durum=FormDurumu.KAPALI)
     assert kayit() is None
+
+
+def test_ana_ekranda_acik_formlar_doluluk_ve_son_yedi_gun(client, kullanici_yap, tam_giris):
+    """PANEL.md §5: açık formlar, kontenjan doluluğu ve son 7 günün yanıt sayısı; yalnızca sayılar."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.formlar.models import AydinlatmaMetni, Form, FormDurumu, Yanit
+
+    yk = kullanici_yap(Rol.YONETIM_KURULU, "Sayman", email="yk-ana@ornek.org")
+    metin = AydinlatmaMetni.objects.create(baslik="A", metin="m", surum=99, yururluk_tarihi=timezone.localdate(), saklama_gun=30)
+    acik = Form.objects.create(baslik="Atölye kaydı", durum=FormDurumu.ACIK, kontenjan=4, aydinlatma_metni=metin, saklama_gun=30)
+    Form.objects.create(baslik="Taslak form", aydinlatma_metni=metin, saklama_gun=30)
+    simdi = timezone.now()
+    for i, (durum, gun) in enumerate([("kabul", 1), ("kabul", 2), ("yedek", 3), ("ret", 1), ("kabul", 10)]):
+        Yanit.objects.create(form=acik, cevaplar={"ad": f"Kişi {i}"}, aydinlatma_surumu=metin, durum=durum,
+                             gonderim=simdi - timedelta(days=gun))
+    tam_giris(yk)
+    satirlar = client.get(reverse("panel:ana")).context["acik_formlar"]
+    assert [r["form"].baslik for r in satirlar] == ["Atölye kaydı"]
+    r = satirlar[0]
+    assert (r["kisi"], r["dolu"], r["yuzde"], r["son_yedi_gun"], r["yanit_gorebilir"]) == (4, 3, 75, 4, True)
+    sayfa = client.get(reverse("panel:ana")).content.decode()
+    assert "Kişi 0" not in sayfa  # kişisel veri yok
+
+
+def test_ana_ekranda_acik_formlar_yetkiye_gore(client, kullanici_yap, tam_giris):
+    from django.utils import timezone
+
+    from apps.formlar.models import AydinlatmaMetni, Form, FormDurumu
+
+    metin = AydinlatmaMetni.objects.create(baslik="A", metin="m", surum=98, yururluk_tarihi=timezone.localdate(), saklama_gun=30)
+    Form.objects.create(baslik="Anket", durum=FormDurumu.ACIK, aydinlatma_metni=metin, saklama_gun=30)
+    tam_giris(kullanici_yap(Rol.EDITOR, email="ed-ana@ornek.org"))
+    r = client.get(reverse("panel:ana")).context["acik_formlar"][0]
+    assert r["yanit_gorebilir"] is False and r["dolu"] is None  # sahibi değil; kontenjansız
+    tam_giris(kullanici_yap(Rol.TEKNIK, email="tek-ana@ornek.org"))
+    assert client.get(reverse("panel:ana")).context["acik_formlar"] is None
