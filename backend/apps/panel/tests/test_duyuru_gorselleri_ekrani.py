@@ -1,4 +1,4 @@
-"""Duyuru görseli yükleme, kapak ve PDF eki ekranları: yetkisiz erişim ve akış."""
+"""Duyuru görseli ve PDF yükleme, kapak: yetkisiz erişim ve akış."""
 
 from datetime import timedelta
 
@@ -7,12 +7,12 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Rol
-from apps.duyurular import servisler
-from apps.duyurular.models import Duyuru, DuyuruEki, Etiket
-from apps.duyurular.tests.test_gorseller import VERI, jpeg, pdf
-from apps.onay import akis
+from apps.duyurular.models import Duyuru, Etiket
+from apps.duyurular.tests.test_gorseller import jpeg, pdf
 
 pytestmark = pytest.mark.django_db
+GORSEL = reverse("panel:duyuru_gorsel")
+BELGE = reverse("panel:duyuru_belge")
 
 
 @pytest.fixture(autouse=True)
@@ -25,83 +25,35 @@ def editor(kullanici_yap):
     return kullanici_yap(Rol.EDITOR, email="editor@ornek.org")
 
 
-@pytest.fixture
-def yk(kullanici_yap):
-    return kullanici_yap(Rol.YONETIM_KURULU, "Sayman", email="yk@ornek.org")
+def test_giris_yapmamis_yonlendirilir(client):
+    for adres in (GORSEL, BELGE):
+        assert client.post(adres)["Location"].startswith(reverse("panel:giris")), adres
 
 
-@pytest.fixture
-def taslak(editor):
-    d = servisler.kaydet_duyuru(editor, VERI)
-    servisler.ek_ekle(editor, d, pdf(), "Program")
-    return d
-
-
-def adresler(d):
-    ek = d.ekler.get()
-    return {
-        "gorsel": ("post", reverse("panel:duyuru_gorsel")),
-        "ek_ekle": ("post", reverse("panel:duyuru_ek_ekle", args=[d.pk])),
-        "ek_sil": ("post", reverse("panel:duyuru_ek_sil", args=[d.pk, ek.pk])),
-        "ek_indir": ("get", reverse("panel:duyuru_ek_indir", args=[d.pk, ek.pk])),
-    }
-
-
-def test_giris_yapmamis_yonlendirilir(client, taslak):
-    for ad, (yontem, adres) in adresler(taslak).items():
-        assert getattr(client, yontem)(adres)["Location"].startswith(reverse("panel:giris")), ad
-    assert DuyuruEki.objects.count() == 1
-
-
-@pytest.mark.parametrize("rol", [None, Rol.TEKNIK])
-def test_yetkisiz_roller(client, kullanici_yap, tam_giris, taslak, rol):
+@pytest.mark.parametrize("rol", [None, Rol.TEKNIK, Rol.DANISMAN])
+def test_yetkisiz_roller_yukleyemez(client, kullanici_yap, tam_giris, rol):
     tam_giris(kullanici_yap(rol))
-    for ad, (yontem, adres) in adresler(taslak).items():
-        assert getattr(client, yontem)(adres, {"dosya": jpeg()} if ad == "gorsel" else {}).status_code == 403, ad
-    assert DuyuruEki.objects.count() == 1
+    assert client.post(GORSEL, {"dosya": jpeg()}).status_code == 403
+    assert client.post(BELGE, {"dosya": pdf()}).status_code == 403
 
 
-def test_danisman_eki_indirir_ama_degistiremez(client, kullanici_yap, tam_giris, taslak):
-    tam_giris(kullanici_yap(Rol.DANISMAN))
-    a = adresler(taslak)
-    assert client.get(a["ek_indir"][1]).status_code == 200
-    assert client.post(a["gorsel"][1], {"dosya": jpeg()}).status_code == 403
-    assert client.post(a["ek_ekle"][1], {"ad": "X", "dosya": pdf()}).status_code == 403
-    assert client.post(a["ek_sil"][1]).status_code == 403
-    assert DuyuruEki.objects.count() == 1
-
-
-def test_suresi_dolmus_rol(client, kullanici_yap, tam_giris, taslak):
+def test_suresi_dolmus_rol(client, kullanici_yap, tam_giris):
     gecmis = timezone.localdate() - timedelta(days=1)
     tam_giris(kullanici_yap(Rol.EDITOR, bitis=gecmis, baslangic=gecmis - timedelta(days=30)))
-    for ad, (yontem, adres) in adresler(taslak).items():
-        assert getattr(client, yontem)(adres).status_code == 403, ad
+    assert client.post(GORSEL, {"dosya": jpeg()}).status_code == 403
+    assert client.post(BELGE, {"dosya": pdf()}).status_code == 403
 
 
-def test_editor_yayindaki_duyurunun_ekini_degistiremez(client, tam_giris, editor, yk, taslak):
-    akis.onayla(yk, akis.onaya_gonder(editor, taslak))
+def test_yukleme_json_doner(client, tam_giris, editor):
     tam_giris(editor)
-    a = adresler(taslak)
-    assert client.post(a["ek_ekle"][1], {"ad": "Yeni", "dosya": pdf()}).status_code == 403
-    assert client.post(a["ek_sil"][1]).status_code == 403
-    assert DuyuruEki.objects.count() == 1
-
-
-def test_baska_duyurunun_eki_adresle_kullanilamaz(client, tam_giris, editor, taslak):
-    baska = servisler.kaydet_duyuru(editor, {**VERI, "baslik": "Başka"})
-    ek = taslak.ekler.get()
-    tam_giris(editor)
-    assert client.post(reverse("panel:duyuru_ek_sil", args=[baska.pk, ek.pk])).status_code == 404
-    assert client.get(reverse("panel:duyuru_ek_indir", args=[baska.pk, ek.pk])).status_code == 404
-
-
-def test_gorsel_yukleme_json_doner(client, tam_giris, editor):
-    tam_giris(editor)
-    yanit = client.post(reverse("panel:duyuru_gorsel"), {"dosya": jpeg()})
+    yanit = client.post(GORSEL, {"dosya": jpeg()})
     assert yanit.status_code == 200 and yanit.json()["adres"].startswith("/medya/duyurular/gorseller/")
-    hata = client.post(reverse("panel:duyuru_gorsel"), {"dosya": pdf()})
-    assert hata.status_code == 400 and "hata" in hata.json()
-    assert client.get(reverse("panel:duyuru_gorsel")).status_code == 405
+    yanit = client.post(BELGE, {"dosya": pdf()})
+    assert yanit.status_code == 200 and yanit.json()["adres"].startswith("/medya/duyurular/belgeler/")
+    for adres, yanlis in ((GORSEL, pdf()), (BELGE, jpeg())):
+        hata = client.post(adres, {"dosya": yanlis})
+        assert hata.status_code == 400 and "hata" in hata.json()
+        assert client.get(adres).status_code == 405
 
 
 def test_kapak_formdan_yuklenir_ve_onizlemede_gorunur(client, tam_giris, editor):
@@ -118,11 +70,9 @@ def test_kapak_formdan_yuklenir_ve_onizlemede_gorunur(client, tam_giris, editor)
     assert Duyuru.objects.count() == 1
 
 
-def test_ek_ekranindan_eklenir_ve_kaldirilir(client, tam_giris, editor):
-    d = servisler.kaydet_duyuru(editor, VERI)
+def test_yeni_duyuru_ekraninda_editor_yukleme_adresleri(client, tam_giris, editor):
+    """Görsel ve PDF düğmeleri kaydedilmemiş yeni duyuruda da çalışır."""
     tam_giris(editor)
-    client.post(reverse("panel:duyuru_ek_ekle", args=[d.pk]), {"ad": "Program", "dosya": pdf()})
-    ek = d.ekler.get()
-    assert "Program" in client.get(reverse("panel:duyuru", args=[d.pk])).content.decode()
-    client.post(reverse("panel:duyuru_ek_sil", args=[d.pk, ek.pk]))
-    assert not d.ekler.exists()
+    sayfa = client.get(reverse("panel:duyuru_yeni")).content.decode()
+    assert f'data-gorsel-adresi="{GORSEL}"' in sayfa and f'data-belge-adresi="{BELGE}"' in sayfa
+    assert "panel/editor.js?v=" in sayfa  # sürüm eki: eski betik önbellekten gelmez

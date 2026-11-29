@@ -17,13 +17,12 @@ from apps.denetim.kayit import kaydet
 from apps.denetim.models import Eylem
 from apps.etkinlikler.models import Etkinlik
 
-from .models import Durum, Duyuru, DuyuruEki, Etiket, SilmeIstegi, SilmeIstegiDurumu
-from .temizle import GORSEL_KLASORU
+from .models import Durum, Duyuru, Etiket, SilmeIstegi, SilmeIstegiDurumu
+from .temizle import BELGE_KLASORU, GORSEL_KLASORU
 
 ALANLAR = ("baslik", "etiket", "ozet", "govde", "kapak_alt")
 KAPAK_KLASORU = "duyurular/kapak"
 METIN_GORSELI_GENISLIGI = 1200
-EN_FAZLA_EK = 10
 
 
 def duzenleyebilir_mi(kullanici, duyuru: Duyuru | None = None) -> bool:
@@ -113,43 +112,20 @@ def metin_gorseli_kaydet(kullanici, dosya) -> str:
     return default_storage.url(default_storage.save(f"{GORSEL_KLASORU}/{icerik.name}", icerik))
 
 
-def _degisti(duyuru: Duyuru) -> None:
-    """Ek eklenince veya silinince duyurunun sürümü değişir; okunmamış hal onaylanmaz (akis.surum)."""
-    duyuru.save(update_fields=["guncelleme"])
+def metin_belgesi_kaydet(kullanici, dosya) -> str:
+    """Editördeki "PDF": PDF doğrulanıp kaydedilir, metne bağlantı olarak konacak adres döner.
 
+    Formlardaki PDF kuralları geçerlidir (türü içerikten doğrulanır, betikli PDF reddedilir). Canlıda
+    bu klasör yalnızca indirme olarak sunulur (STATUS, Caddy maddesi).
+    """
+    from django.core.files.storage import default_storage
 
-def ek_ekle(kullanici, duyuru: Duyuru, dosya, ad: str) -> DuyuruEki:
     from apps.formlar.dosyalar import pdf_dogrula
 
-    ad = " ".join((ad or "").split())[:150]
-    if not ad:
-        raise ValidationError("Ekin görünen adını yazın.")
+    if not icerik_hazirlayabilir_mi(kullanici):
+        raise PermissionDenied("PDF yükleme yetkiniz yok.")
     icerik = pdf_dogrula(dosya)
-    with transaction.atomic():
-        duyuru = Duyuru.objects.select_for_update().get(pk=duyuru.pk)
-        if not duzenleyebilir_mi(kullanici, duyuru):
-            raise PermissionDenied("Bu duyuruyu düzenleme yetkiniz yok.")
-        if duyuru.ekler.count() >= EN_FAZLA_EK:
-            raise ValidationError(f"Bir duyuruya en fazla {EN_FAZLA_EK} PDF eklenebilir.")
-        ek = DuyuruEki(duyuru=duyuru, ad=ad, sira=duyuru.ekler.count())
-        ek.dosya.save(icerik.name, icerik, save=False)
-        ek.save()
-        _degisti(duyuru)
-        if duyuru.durum == Durum.YAYINDA:
-            kaydet(Eylem.YAYIMLAMA, kullanici=kullanici, nesne=duyuru, ayrinti={"yayindaki_duzenleme": True, "ek_eklendi": ek.pk})
-    return ek
-
-
-def ek_sil(kullanici, ek: DuyuruEki) -> None:
-    with transaction.atomic():
-        duyuru = Duyuru.objects.select_for_update().get(pk=ek.duyuru_id)
-        if not duzenleyebilir_mi(kullanici, duyuru):
-            raise PermissionDenied("Bu duyuruyu düzenleme yetkiniz yok.")
-        _dosyayi_sonra_sil(ek.dosya)
-        ek.delete()
-        _degisti(duyuru)
-        if duyuru.durum == Durum.YAYINDA:
-            kaydet(Eylem.YAYIMLAMA, kullanici=kullanici, nesne=duyuru, ayrinti={"yayindaki_duzenleme": True, "ek_silindi": ek.pk})
+    return default_storage.url(default_storage.save(f"{BELGE_KLASORU}/{icerik.name}", icerik))
 
 
 def yayindan_kaldir(kullanici, duyuru: Duyuru) -> Duyuru:
@@ -247,8 +223,6 @@ def _sil_veya_iptal_et(kullanici, duyuru: Duyuru, ayrinti: dict) -> str:
         return "iptal"
     kaydet(Eylem.SILME, kullanici=kullanici, nesne=duyuru, ayrinti={**ayrinti, "form_sayisi": len(formlar)})
     _dosyayi_sonra_sil(duyuru.kapak_gorseli)
-    for ek in duyuru.ekler.all():
-        _dosyayi_sonra_sil(ek.dosya)
     for f in formlar:
         f.delete()
     duyuru.delete()

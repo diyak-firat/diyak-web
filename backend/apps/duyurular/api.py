@@ -6,16 +6,13 @@ gibi panel içi bilgiler API'de yoktur. Salt okunurdur, giriş gerektirmez.
 
 from django.conf import settings
 from django.db.models import F, Q
-from django.http import Http404
-from django.shortcuts import get_object_or_404
-from django.urls import reverse
 from django.utils import timezone
 from rest_framework import generics, serializers
 from rest_framework.permissions import AllowAny
 
 from apps.etkinlikler.models import Etkinlik
 
-from .models import Durum, Duyuru, DuyuruEki
+from .models import Durum, Duyuru
 
 
 class EtkinlikSerializer(serializers.ModelSerializer):
@@ -54,37 +51,30 @@ class DuyuruSerializer(serializers.ModelSerializer):
     etkinlik = EtkinlikSerializer(allow_null=True)
     govde = serializers.SerializerMethodField()
     kapak = serializers.SerializerMethodField()
-    ekler = serializers.SerializerMethodField()
 
     class Meta:
         model = Duyuru
-        fields = ["slug", "baslik", "etiket", "ozet", "govde", "kapak", "ekler", "yayin_tarihi", "etkinlik"]
+        fields = ["slug", "baslik", "etiket", "ozet", "govde", "kapak", "yayin_tarihi", "etkinlik"]
 
     def _tam_adres(self, adres: str) -> str:
         return self.context["request"].build_absolute_uri(adres)
 
     def get_govde(self, duyuru) -> str:
-        """Metindeki görseller göreli adresle saklanır; site derlenirken bulabilsin diye tam adres verilir."""
-        onek = f'src="{settings.MEDIA_URL}'
-        return duyuru.govde.replace(onek, f'src="{self._tam_adres(settings.MEDIA_URL)}')
+        """Metindeki görseller ve PDF'ler göreli adresle saklanır; site derlenirken bulabilsin diye tam adres verilir."""
+        tam = self._tam_adres(settings.MEDIA_URL)
+        govde = duyuru.govde.replace(f'src="{settings.MEDIA_URL}', f'src="{tam}')
+        return govde.replace(f'href="{settings.MEDIA_URL}', f'href="{tam}')
 
     def get_kapak(self, duyuru) -> dict | None:
         if not duyuru.kapak_gorseli:
             return None
         return {"adres": self._tam_adres(duyuru.kapak_gorseli.url), "alt": duyuru.kapak_alt}
 
-    def get_ekler(self, duyuru) -> list[dict]:
-        return [
-            {"ad": ek.ad, "adres": self._tam_adres(reverse("api_duyuru_eki", args=[duyuru.slug, ek.pk]))}
-            for ek in duyuru.ekler.all()
-        ]
-
 
 def _yayimlananlar():
     return (
         Duyuru.objects.filter(durum=Durum.YAYINDA)
         .select_related("etkinlik")
-        .prefetch_related("ekler")
         .order_by("-yayin_tarihi", "-pk")
     )
 
@@ -106,12 +96,3 @@ class DuyuruAyrintisi(generics.RetrieveAPIView):
     def get_queryset(self):
         return _yayimlananlar()
 
-
-def ek(request, slug: str, pk: int):
-    """Yayındaki duyurunun PDF eki, her zaman indirme olarak."""
-    from apps.formlar.dosyalar import ek_yaniti
-
-    ek = get_object_or_404(DuyuruEki, pk=pk, duyuru__slug=slug, duyuru__durum=Durum.YAYINDA)
-    if not ek.dosya:
-        raise Http404
-    return ek_yaniti(ek)

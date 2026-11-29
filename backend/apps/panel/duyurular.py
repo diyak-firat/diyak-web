@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts import yetki
 from apps.duyurular import servisler
-from apps.duyurular.models import Durum, Duyuru, DuyuruEki, Etiket, SilmeIstegi
+from apps.duyurular.models import Durum, Duyuru, Etiket, SilmeIstegi
 from apps.onay import akis
 
 from .erisim import panel_gerekli
@@ -21,7 +21,7 @@ from .eposta import (
     silme_istegi_epostasi_gonder,
     silme_karari_epostasi_gonder,
 )
-from .forms import DuyuruEkiFormu, DuyuruFormu, DuzeltmeFormu, SilmeIstegiFormu
+from .forms import DuyuruFormu, DuzeltmeFormu, SilmeIstegiFormu
 
 goruntuleyen = panel_gerekli(yetki.icerigi_gorebilir_mi)
 hazirlayan = panel_gerekli(yetki.icerik_hazirlayabilir_mi)
@@ -133,7 +133,7 @@ def yeni(request):
 def _duzenleme_baglami(request, form, duyuru):
     from django.conf import settings
 
-    from apps.duyurular.temizle import GORSEL_KLASORU
+    from apps.duyurular.temizle import BELGE_KLASORU, GORSEL_KLASORU
 
     return {
         "form": form,
@@ -141,7 +141,7 @@ def _duzenleme_baglami(request, form, duyuru):
         "yk": yetki.onaylayabilir_mi(request.user),
         "simdi": timezone.now(),
         "gorsel_oneki": f"{settings.MEDIA_URL}{GORSEL_KLASORU}/",
-        "ek_formu": DuyuruEkiFormu(),
+        "belge_oneki": f"{settings.MEDIA_URL}{BELGE_KLASORU}/",
         **(_silme_baglami(request, duyuru) if duyuru else {}),
         **(_kayit_baglami(request, duyuru) if duyuru else {}),
     }
@@ -376,37 +376,17 @@ def gorsel_yukle(request):
     return JsonResponse({"adres": adres})
 
 
-def _ekler_adresi(pk: int) -> str:
-    return reverse("panel:duyuru", args=[pk]) + "#ekler"
-
-
 @require_POST
 @hazirlayan
-def ek_ekle(request, pk: int):
-    duyuru = get_object_or_404(Duyuru, pk=pk)
-    form = DuyuruEkiFormu(request.POST, request.FILES)
-    if not form.is_valid():
-        messages.error(request, "Ek için ad ve PDF dosyası seçin.")
-        return redirect(_ekler_adresi(pk))
+def belge_yukle(request):
+    """Editördeki "PDF" (editor.js): PDF doğrulanıp kaydedilir, metne bağlantı olarak konacak adres döner."""
+    from django.http import JsonResponse
+
+    dosya = request.FILES.get("dosya")
+    if dosya is None:
+        return JsonResponse({"hata": "PDF dosyası seçin."}, status=400)
     try:
-        servisler.ek_ekle(request.user, duyuru, form.cleaned_data["dosya"], form.cleaned_data["ad"])
-        messages.success(request, "PDF eklendi.")
+        adres = servisler.metin_belgesi_kaydet(request.user, dosya)
     except ValidationError as hata:
-        _hata_mesaji(request, hata)
-    return redirect(_ekler_adresi(pk))
-
-
-@require_POST
-@hazirlayan
-def ek_sil(request, pk: int, ek_pk: int):
-    ek = get_object_or_404(DuyuruEki, pk=ek_pk, duyuru_id=pk)
-    servisler.ek_sil(request.user, ek)
-    messages.success(request, "Ek kaldırıldı.")
-    return redirect(_ekler_adresi(pk))
-
-
-@goruntuleyen
-def ek_indir(request, pk: int, ek_pk: int):
-    from apps.formlar.dosyalar import ek_yaniti
-
-    return ek_yaniti(get_object_or_404(DuyuruEki, pk=ek_pk, duyuru_id=pk))
+        return JsonResponse({"hata": hata.messages[0]}, status=400)
+    return JsonResponse({"adres": adres})
