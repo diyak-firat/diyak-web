@@ -60,6 +60,18 @@ def _hatirlanan_yanit(request, form: Form) -> Yanit | None:
     return Yanit.objects.filter(pk=pk, form=form).first()
 
 
+def istemci_ip(request) -> str:
+    """Ziyaretçinin IP'si: canlıda Caddy'nin yazdığı başlıktan, yerelde bağlantının adresinden.
+
+    Başlık tanımlı ama boşsa (Caddy dışından gelen istek) REMOTE_ADDR'ye dönülür.
+    """
+    if settings.ISTEMCI_IP_BASLIGI:
+        deger = request.META.get(settings.ISTEMCI_IP_BASLIGI, "").strip()
+        if deger:
+            return deger
+    return request.META.get("REMOTE_ADDR", "")
+
+
 def _ip_sinirini_as(request, form: Form) -> bool:
     """IP ve form başına kısa pencerede sayaç (K-28). Valkey erişilemezse gönderim engellenmez.
 
@@ -67,7 +79,7 @@ def _ip_sinirini_as(request, form: Form) -> bool:
     birkaç dakika içinde gönderebilir. Bu yüzden sınır yüksektir ve yalnızca kaba saldırıyı durdurur;
     botları asıl tuzak alan ve açılış zamanı imzası ayıklar. Değerler ayardan değiştirilebilir.
     """
-    ip = request.META.get("REMOTE_ADDR", "")
+    ip = istemci_ip(request)
     ozet = hashlib.sha256(f"{settings.SECRET_KEY}:{ip}".encode()).hexdigest()[:32]
     anahtar = f"kayit:ip:{form.pk}:{ozet}"
     try:

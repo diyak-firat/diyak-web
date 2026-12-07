@@ -59,7 +59,7 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Aydınlatma metni ve açık rıza metni taslakları, üniversitenin hukuk birimiyle (formların ön şartı)
 - [ ] E-posta gönderim servisi (yalnızca panel: davet, onay bildirimi, silme isteği; ziyaretçiye e-posta gitmez): önce Bilgi İşlem'in SMTP sunucusu sorulur; yurt dışındaki bir servis KVKK açısından yurt dışına aktarım sayılır
 - [ ] Bütçe: giderlerin nereden karşılanacağı (SKS?) ve ödeme yapılan hesapların topluluk adına açılması
-- [ ] Yayın hazırlığı (Compose): Caddy (TLS, statik dosyalar ve `/medya/` altındaki yüklenen görseller), `collectstatic`, `manage.py gece_gorevleri` için her gece çalışan zamanlayıcı; sunucuda `secrets/` dosya izinleri (web konteyneri `uid 10001` ile çalışır, `chmod 600` + root sahipliği onun okumasını engeller; OPERASYON.md §3 buna göre güncellenmeli)
+- [ ] Yayın hazırlığı: `manage.py gece_gorevleri` için her gece çalışan zamanlayıcı (Caddy, `collectstatic` ve `secrets/` izinleri K-41 ile tamam)
 - [ ] Object storage ve dosya yükleme akışı
 - [ ] Yurt içi VPS seç: 4 GB RAM; paket yükseltmeyi yeniden kurulum gerektirmeden destekleyen bir sağlayıcı (K-19)
 - [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak (OPERASYON.md §12)
@@ -72,7 +72,8 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Yedeğe `media` volume'ünü (ekip fotoğrafları, K-27) ekle; OPERASYON.md §5 buna göre güncellenmeli (onay gerek)
 - [ ] Gece görevi: hiçbir kişi kaydında ve onaylı/bekleyen ekip değişikliğinde kullanılmayan fotoğraf dosyalarını sil; aynı işte hiçbir duyuru metninde geçmeyen `medya/duyurular/gorseller/` ve `medya/duyurular/belgeler/` dosyalarını (belli bir yaştan eski olanları) sil
 - [ ] Yayın betiği: elle yedek olmadan migrate çalıştırmasın (OPERASYON.md §6)
-- [ ] Kayıt sayfası canlıya çıkarken: `/kayit/` yalnızca sitenin alan adında, panel yolları yalnızca `panel.<alan-adi>`da sunulsun (Caddy); Caddy arkasında gerçek istemci IP'si için `X-Forwarded-For` güvenli şekilde okunsun (şu an `REMOTE_ADDR`); `/medya/formlar/ekler/` ve `/medya/kaynaklar/belgeler/` doğrudan erişime kapatılsın; `/medya/duyurular/belgeler/` yalnızca `attachment` ve `nosniff` başlıklarıyla sunulsun veya `attachment` başlığıyla sunulsun; `KAYIT_ADRESI` doldurulsun
+- [ ] Kayıt sayfası canlıya çıkarken: sunucudaki `.env`'de `PANEL_ALANI`, `KAYIT_ALANI`, `YONETIM_AGI` ve `COMPOSE_PROFILES=canli` doldurulsun (K-41)
+- [ ] Deneme ortamının canlının Caddy'si üzerinden açılması (OPERASYON.md §12: ortak `proxy` ağı ve `deneme-panel.` adresi); deneme ortamı kurulurken
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
 - [ ] Sentry ve uptime/disk izleme
 
@@ -89,10 +90,11 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Bekleyen kararlar
 
-- (şu an yok)
+- **Kayıt sayfalarının adresi** (K-41): site Cloudflare Pages'teyken sitenin alan adındaki `/kayit/*` ve `/static/*` istekleri sunucudaki Caddy'ye nasıl ulaşacak? Seçenekler alan adı belli olunca değerlendirilir: Cloudflare'in o yolları sunucuya yönlendirmesi (alan adının DNS'i Cloudflare'de olmalı), kayıt sayfaları için ayrı bir alt alan adı (ör. `kayit.<alan-adi>`; K-34 değişir) veya sitenin de Caddy'den sunulması (K-07 değişir)
 
 ## Tamamlananlar
 
+- [x] **Canlı ortamda Caddy** (K-41): TLS, panel ve kayıt adreslerinin ayrılması, Admin yalnızca VPN ağından, medya yol kuralları (form ekleri ve kaynak PDF'leri kapalı, duyuru belgeleri indirme olarak), ziyaretçi IP'si `X-Real-IP` ile, başlangıçta `collectstatic`, `.env` değerleri web servisine geçer; `secrets/` izinleri OPERASYON.md §3'te. Yerelde canlıya benzer ayrı bir Compose projesiyle denendi
 - [x] Yanıt tablosu ve CSV yanıt numarasına (geliş sırası) göre sıralanır; tanıtım verisinde gönderim saatleri numarayla aynı sırada; işlem kaydında silinen yanıt "Yanıt #3 · Form adı" olarak görünür
 - [x] Yerel tanıtım verisi (`manage.py tanitim_verisi --sil-ve-kur`): etkinlik, kayıt ve yedek liste, başvuru, anket, katılım notu, üyelik formu, kaynaklar, panelde bekleyen işler; gündem detayında etkinlik etiketinin okunmaması düzeltildi
 - [x] Sitede boş referanslar: üye kaydı PDF yerine paneldeki forma bağlantı; `#` ve köşeli parantezli bağlantılar (sosyal medya, e-posta, ekip, kaynak) gizlenir; menüde Gündem ve Kaynaklar kendi sayfalarına gider

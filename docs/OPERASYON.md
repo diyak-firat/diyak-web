@@ -53,8 +53,9 @@ KVKK nedeniyle **tüm kopyalar yurt içinde** durur.
 ## 2. Sunucudaki yerleşim
 
 ```
-/opt/diyak/                 Repo ve docker-compose.yml
-/opt/diyak/secrets/         db_password.txt (repoya girmez, yalnızca root okur)
+/opt/diyak/                 Repo, docker-compose.yml ve Caddyfile
+/opt/diyak/.env             Alan adları, COMPOSE_PROFILES=canli, SMTP vb. (repoya girmez; .env.example)
+/opt/diyak/secrets/         db_password.txt, django_secret_key.txt (repoya girmez; root ve web konteyneri okur)
 /opt/diyak/ops/
   ├── yedekle.sh            Yedek betiği (bölüm 5)
   ├── yayinla.sh            Yayın betiği (bölüm 6)
@@ -104,7 +105,12 @@ secrets:
 Kurallar:
 
 - `ports:` satırı eklenmez. Veritabanına elle bakmak gerekirse sunucuya SSH ile girilip `docker compose exec db psql -U diyak diyak` kullanılır.
-- Şifre en az 32 karakter rastgele üretilir: `openssl rand -base64 32 > secrets/db_password.txt && chmod 600 secrets/db_password.txt`
+- Şifre ve Django anahtarı en az 32 karakter rastgele üretilir. Web konteyneri `uid 10001` ile çalıştığı için dosyalar bu gruba okunur yapılır (`chmod 600` ile web konteyneri başlayamaz); başka kimse okuyamaz:
+  ```bash
+  openssl rand -base64 32 > secrets/db_password.txt
+  openssl rand -base64 48 > secrets/django_secret_key.txt
+  sudo chown root:10001 secrets/*.txt && sudo chmod 640 secrets/*.txt
+  ```
 - **`docker compose down -v` asla çalıştırılmaz.** `-v` veritabanı volume'ünü siler.
 - Sunucuya yalnızca SSH anahtarıyla girilir, parola ile giriş kapalıdır.
 

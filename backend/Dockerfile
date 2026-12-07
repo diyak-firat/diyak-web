@@ -21,7 +21,9 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
 FROM temel AS prod
 COPY . .
-RUN mkdir -p /app/media && useradd --system --uid 10001 --no-create-home diyak && chown -R diyak /app
+RUN mkdir -p /app/media /app/staticfiles && useradd --system --uid 10001 --no-create-home diyak && chown -R diyak /app
 USER diyak
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+# Statik dosyalar her başlangıçta `static` volume'üne toplanır; Caddy oradan sunar (Caddyfile).
+# Derleme sırasında yapılamaz: ayarlar şifreleri (secrets) okur.
+CMD ["sh", "-c", "python manage.py collectstatic --noinput -v 0 && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --access-logfile -"]

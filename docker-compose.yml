@@ -2,7 +2,9 @@
 # Yerelde .env içindeki COMPOSE_FILE, docker-compose.dev.yml'yi de ekler (bkz. .env.example).
 #
 # UYARI: `docker compose down -v` ASLA çalıştırılmaz; -v veritabanı volume'ünü siler.
-# TODO (yayın hazırlığı): Caddy (TLS), statik dosyalar. STATUS.md'de.
+#
+# Dışarıya yalnızca Caddy açılır (80, 443). Caddy TLS'i sonlandırır, panelin statik dosyalarını ve
+# yüklenen görselleri sunar, geri kalanını Django'ya iletir (Caddyfile). Alan adları .env'de.
 
 services:
   db:
@@ -41,24 +43,61 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.production
       DJANGO_SECRET_KEY_FILE: /run/secrets/django_secret_key
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-}
-      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+      DJANGO_ALLOWED_HOSTS: ${PANEL_ALANI:-},${KAYIT_ALANI:-}
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${PANEL_ALANI:-panel.invalid},https://${KAYIT_ALANI:-kayit.invalid}
+      PANEL_ADRESI: https://${PANEL_ALANI:-panel.invalid}
+      KAYIT_ADRESI: https://${KAYIT_ALANI:-kayit.invalid}
       DB_HOST: db
       DB_PASSWORD_FILE: /run/secrets/db_password
       REDIS_URL: redis://redis:6379/0
+    env_file:
+      # E-posta (SMTP), deploy hook, sorun bildirimi vb. Yalnızca sunucuda; repoya girmez.
+      - path: .env
+        required: false
     secrets: [db_password, django_secret_key]
     volumes:
-      # Yüklenen herkese açık görseller (ekip fotoğrafları; K-27). Yedeğe dahil edilmeli (STATUS.md).
+      # Yüklenen dosyalar (ekip fotoğrafları, kapaklar, PDF'ler). Yedeğe dahil edilmeli (STATUS.md).
       - media:/app/media
+      # collectstatic çıktısı; Caddy salt okunur bağlar.
+      - static:/app/staticfiles
+    # "ports" YOK: yalnızca Caddy erişir. X-Real-IP başlığına güvenilmesi buna dayanır.
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
 
+  # Yalnızca canlı sunucuda: oradaki .env'de COMPOSE_PROFILES=canli. Yerelde ve deneme ortamında
+  # başlamaz (deneme ortamı canlının Caddy'si üzerinden açılır; OPERASYON.md §12).
+  caddy:
+    profiles: ['canli']
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      PANEL_ALANI: ${PANEL_ALANI:-}
+      KAYIT_ALANI: ${KAYIT_ALANI:-}
+      YONETIM_AGI: ${YONETIM_AGI:-127.0.0.1/32}
+      GUVENILIR_VEKILLER: ${GUVENILIR_VEKILLER:-127.0.0.1/32}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - static:/srv/static:ro
+      - media:/srv/medya:ro
+      # Sertifikalar ve anahtarları. Silinirse yeniden alınır (Let's Encrypt sınırlarına dikkat).
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
 volumes:
   pgdata:
   media:
+  static:
+  caddy_data:
+  caddy_config:
 
 secrets:
   db_password:

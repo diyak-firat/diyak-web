@@ -344,3 +344,18 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Bedeli:**
 - Duyuru ve blog için iki ayrı model ve ekran takımı var; ortak akış `apps/onay` ve temizleme kodunda paylaşılır.
 - Panel önizlemesinde kod tek renktir; renklendirme yalnızca sitede görünür.
+
+### K-41 · Canlı ortamda Caddy: iki adres, yol kuralları, ziyaretçi IP'si
+**Tarih:** 2026-12-07
+**Karar:**
+- Dışarıya yalnızca Caddy açılır (80, 443). TLS sertifikası otomatik alınır. Caddy yalnızca canlı sunucuda başlar (`COMPOSE_PROFILES=canli`); yerelde ve deneme ortamında başlamaz.
+- İki adres vardır (`.env`): `PANEL_ALANI` panel, API ve panelin statik dosyaları; `KAYIT_ALANI` yalnızca `/kayit/`, statik dosyalar ve form kapakları. Panel adresinde `/kayit/` yoktur, kayıt adresinde panel, API ve Admin yoktur. Django'nun izinli adresleri, `PANEL_ADRESI` ve `KAYIT_ADRESI` bu iki değerden üretilir.
+- Django Admin yalnızca `YONETIM_AGI`'ndan (VPN) açılır; tanımsızsa kimseye açılmaz.
+- `/medya/formlar/ekler/` ve `/medya/kaynaklar/belgeler/` doğrudan açılmaz (Django'nun indirme adresleri kullanılır); `/medya/duyurular/belgeler/` her zaman indirme olarak, `nosniff` ile sunulur.
+- Ziyaretçinin IP'si (yalnızca kayıt formunun istek sınırı için; saklanmaz): Caddy bağlantının IP'sini `X-Real-IP` olarak yazar ve ziyaretçinin gönderdiğini ezer; Django canlıda yalnızca bu başlığı okur. Caddy'nin önünde bir CDN olursa aralıkları `GUVENILIR_VEKILLER`'e yazılır.
+- `collectstatic` web konteyneri her başladığında `static` volume'üne yapılır; Caddy salt okunur bağlar. Yeni paket (WhiteNoise vb.) eklenmedi.
+**Gerekçe:** STATUS'taki "kayıt sayfası canlıya çıkarken" maddesi; `REMOTE_ADDR` Caddy arkasında herkes için aynı olduğundan istek sınırı tüm ziyaretçileri tek kişi sayardı.
+**Bedeli:**
+- `KAYIT_ALANI` sitenin alan adıysa ve site Cloudflare Pages'teyse, o adresin `/kayit/*` ve `/static/*` istekleri Caddy'ye ulaşmalıdır. Bunun nasıl yapılacağı alan adı gelince kararlaştırılır (STATUS, Bekleyen kararlar).
+- Gizli dosyalar `root:10001`, `640` olmalı (OPERASYON.md §3).
+
