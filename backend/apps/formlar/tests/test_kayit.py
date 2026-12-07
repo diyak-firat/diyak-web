@@ -193,6 +193,32 @@ def test_ip_ve_form_basina_sinir(client, metin, settings):
     assert Yanit.objects.filter(form=diger).count() == 1
 
 
+def test_vekil_arkasinda_ziyaretci_ip_si_basliktan_okunur(client, metin, settings):
+    """Canlıda REMOTE_ADDR herkes için Caddy'dir; sınır Caddy'nin yazdığı X-Real-IP'ye göre uygulanır."""
+    settings.KAYIT_IP_SINIRI = 1
+    settings.ISTEMCI_IP_BASLIGI = "HTTP_X_REAL_IP"
+    form = form_yap(metin)
+    vekil = {"REMOTE_ADDR": "172.18.0.5"}
+    client.post(adres(form), gonderi(eposta="a@ornek.org"), HTTP_X_REAL_IP="198.51.100.1", **vekil)
+    client.post(adres(form), gonderi(eposta="b@ornek.org"), HTTP_X_REAL_IP="198.51.100.2", **vekil)
+    assert Yanit.objects.filter(form=form).count() == 2  # aynı vekil, farklı ziyaretçi: ikisi de geçer
+    yanit = client.post(adres(form), gonderi(eposta="c@ornek.org"), HTTP_X_REAL_IP="198.51.100.1", **vekil)
+    assert yanit.status_code == 400 and Yanit.objects.filter(form=form).count() == 2
+
+
+def test_ip_basligi_yerelde_kullanilmaz(rf, settings):
+    """Yerelde (başlık ayarı boş) istemcinin gönderdiği X-Real-IP sınırı atlatmaya yaramaz."""
+    settings.ISTEMCI_IP_BASLIGI = ""
+    istek = rf.get("/", REMOTE_ADDR="192.0.2.9", HTTP_X_REAL_IP="198.51.100.1")
+    assert kayit.istemci_ip(istek) == "192.0.2.9"
+
+
+def test_uretimde_ip_basligi_x_real_ip():
+    from config.settings import production
+
+    assert production.ISTEMCI_IP_BASLIGI == "HTTP_X_REAL_IP"
+
+
 def test_varsayilan_sinir_kampus_agina_yeter(settings):
     """Kampüste çok kişi aynı IP'yi paylaşır; sınır form açıldığındaki yoğunluğu kaldırmalı."""
     assert settings.KAYIT_IP_SINIRI >= 300 and settings.KAYIT_IP_PENCERESI <= 600

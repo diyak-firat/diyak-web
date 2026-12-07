@@ -9,6 +9,9 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 # Django, TLS'i sonlandıran ters vekilin (Caddy) arkasında çalışır.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Caddy her isteğe ziyaretçinin IP'sini X-Real-IP olarak yazar, ziyaretçinin gönderdiğini ezer (Caddyfile).
+# web servisi dışarı açık olmadığından bu başlık yalnızca Caddy'den gelebilir.
+ISTEMCI_IP_BASLIGI = env("DJANGO_ISTEMCI_IP_BASLIGI", "HTTP_X_REAL_IP")
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True

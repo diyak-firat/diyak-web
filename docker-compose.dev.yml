@@ -11,6 +11,8 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.development
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      PANEL_ADRESI: http://localhost:8000
+      KAYIT_ADRESI: http://localhost:8000
       HOME: /tmp
     volumes:
       - ./backend:/app

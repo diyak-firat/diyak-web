@@ -99,6 +99,10 @@ KAYIT_ADRESI = env("KAYIT_ADRESI", PANEL_ADRESI).rstrip("/")
 # Formun doldurulan sayfası: aynı IP'den aynı forma pencere başına en fazla bu kadar gönderim.
 # Kampüs ağında çok kişi aynı IP'yi paylaşır; sınır yalnızca kaba saldırıya karşıdır (K-28).
 KAYIT_IP_SINIRI = int(env("KAYIT_IP_SINIRI", "300"))
+# Ziyaretçinin IP'sinin okunacağı başlık (request.META adı). Boşsa REMOTE_ADDR kullanılır (yerel).
+# Canlıda Django, Caddy'nin arkasındadır: REMOTE_ADDR herkes için Caddy'nin adresidir; ziyaretçinin
+# IP'sini Caddy X-Real-IP'ye yazar (production.py). Yalnızca IP sınırı için kullanılır, saklanmaz.
+ISTEMCI_IP_BASLIGI = env("DJANGO_ISTEMCI_IP_BASLIGI", "")
 # Paneldeki "Sorun bildir": bildirim etkin Teknik sorumlulara gider; burada ayrıca sabit bir adres
 # verilebilir (ör. teknik ekibin ortak kutusu). Kişi başına saatte en fazla SORUN_BILDIRIM_SINIRI.
 SORUN_BILDIRIM_EPOSTASI = env("SORUN_BILDIRIM_EPOSTASI", "").strip()
