@@ -1,7 +1,8 @@
 // İçerik koleksiyonlarının şemaları. Alan ekleyip çıkarırken docs/CONTENT.md dosyasını da güncelle.
 //
-// Kaynak (K-38): DIYAK_API tanımlıysa gündem ve kaynaklar panelin API'sinden okunur; tanımlı değilse
-// veya API'ye ulaşılamazsa dosyalardan (src/content/gundem, src/data/kaynaklar.json). Ayrıntı: lib/api.mjs.
+// Kaynak (K-38): DIYAK_API tanımlıysa gündem, blog ve kaynaklar panelin API'sinden okunur; tanımlı değilse
+// veya API'ye ulaşılamazsa dosyalardan (src/content/gundem, src/content/blog, src/data/kaynaklar.json).
+// Ayrıntı: lib/api.mjs.
 import { defineCollection } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import type { Loader } from 'astro/loaders';
@@ -160,4 +161,79 @@ const kaynaklar = defineCollection({
   }),
 });
 
-export const collections = { gundem, kaynaklar };
+interface ApiYazi {
+  [k: string]: unknown;
+  slug: string;
+  baslik: string;
+  ozet: string;
+  govde: string;
+  kapak: { adres: string; alt_yazi: string } | null;
+  yayin_tarihi: string;
+  yazar: string;
+  konular: string[];
+  makale: {
+    baslik: string;
+    yazarlar: string;
+    yer: string;
+    yil: number | null;
+    baglanti: string;
+  } | null;
+}
+
+/** Blog (K-40): makale özetleri ve teknik yazılar. Kod blokları sayfada renklendirilir (lib/kod.ts). */
+const blog = defineCollection({
+  loader: apiVeyaDosya<ApiYazi>(
+    'diyak-blog',
+    '/api/blog/',
+    glob({ pattern: '**/*.md', base: './src/content/blog' }),
+    (y) => ({
+      id: y.slug,
+      // Gövde panelde nh3 ile temizlenmiş HTML'dir (kod=True; backend/apps/duyurular/temizle.py).
+      html: htmlAdresleriniCevir(y.govde, yerel),
+      data: {
+        baslik: y.baslik,
+        tarih: y.yayin_tarihi,
+        ozet: y.ozet,
+        kapak: y.kapak
+          ? { adres: siteAdresi(y.kapak.adres, yerel), altYazi: y.kapak.alt_yazi || undefined }
+          : undefined,
+        yazar: y.yazar || undefined,
+        konular: y.konular,
+        makale: y.makale
+          ? {
+              baslik: y.makale.baslik,
+              yazarlar: y.makale.yazarlar || undefined,
+              yer: y.makale.yer || undefined,
+              yil: y.makale.yil ?? undefined,
+              baglanti: y.makale.baglanti || undefined,
+            }
+          : undefined,
+      },
+    }),
+  ),
+  schema: z.object({
+    baslik: z.string(),
+    tarih: z.coerce.date(),
+    ozet: z.string(),
+    kapak: z.object({ adres: z.string(), altYazi: z.string().optional() }).optional(),
+    /** Yazının yazarı; yalnızca kişinin onayıyla. */
+    yazar: z.string().optional(),
+    /** En fazla 5 konu; blog sayfasında süzme. */
+    konular: z.array(z.string()).max(5).default([]),
+    /** Özetlenen makalenin künyesi. */
+    makale: z
+      .object({
+        baslik: z.string(),
+        yazarlar: z.string().optional(),
+        yer: z.string().optional(),
+        yil: z.number().int().optional(),
+        baglanti: z.url({ protocol: /^https$/ }).optional(),
+      })
+      .optional(),
+    taslak: z.boolean().default(false),
+    /** Yer tutucu örnek yazı. Gerçek içerik gelince silinecek. */
+    ornek: z.boolean().default(false),
+  }),
+});
+
+export const collections = { gundem, blog, kaynaklar };

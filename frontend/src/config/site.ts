@@ -40,10 +40,11 @@ export const site = {
 /** Üst menü. Kendi sayfası olanlar sayfaya, olmayanlar ('/#...') ana sayfadaki bölüme gider. */
 export const menu = [
   { ad: 'Gündem', href: '/gundem/', sayfa: 'gundem' },
+  { ad: 'Blog', href: '/blog/', sayfa: 'blog' },
   { ad: 'Araştırma', href: '/#arastirma', sayfa: null },
   { ad: 'Kaynaklar', href: '/kaynaklar/', sayfa: 'kaynaklar' },
   { ad: 'Hakkımızda', href: '/#hakkimizda', sayfa: null },
   { ad: 'Ekip', href: '/ekip/', sayfa: 'ekip' },
 ] as const;
 
-export type Sayfa = 'ana' | 'gundem' | 'kaynaklar' | 'ekip' | 'diger';
+export type Sayfa = 'ana' | 'gundem' | 'blog' | 'kaynaklar' | 'ekip' | 'diger';

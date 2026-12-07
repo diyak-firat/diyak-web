@@ -6,7 +6,7 @@ Bu aşamada tüm içerik GitHub üzerinden, tarayıcıdan düzenlenebilir. Yapt�
 
 ## Panelden gelen içerik (K-38)
 
-Gündem, ekip ve kaynaklar panelden yönetilir. Site derlenirken `DIYAK_API` ortam değişkeni tanımlıysa bu üç bölüm panelin API'sinden okunur ve aşağıdaki dosyalar kullanılmaz. Tanımlı değilse (ör. yerel geliştirme, GitHub Actions) site dosyalardan derlenir.
+Gündem, blog, ekip ve kaynaklar panelden yönetilir. Site derlenirken `DIYAK_API` ortam değişkeni tanımlıysa bu bölümler panelin API'sinden okunur ve aşağıdaki dosyalar kullanılmaz. Tanımlı değilse (ör. yerel geliştirme, GitHub Actions) site dosyalardan derlenir.
 
 ```bash
 cd frontend
@@ -112,6 +112,29 @@ Yayınlarda BibTeX kaydı `bibtex` alanına ham metin olarak yazılır (satır s
 ```json
 "bibtex": "@inproceedings{soyad2026kisa,\n  title = {...},\n  author = {...},\n  booktitle = {...},\n  year = {2026}\n}"
 ```
+
+## Blog yazısı (K-40)
+
+Blog yazıları panelden yazılır (Blog ekranı). Panel yokken örnek için `frontend/src/content/blog/` altında Markdown dosyası kullanılır; alanlar:
+
+```yaml
+---
+baslik: 'Yazının başlığı'
+tarih: 2026-12-01
+ozet: 'Listede başlığın altında görünen bir iki cümle'
+yazar: '[Ad Soyad]'          # isteğe bağlı, yalnızca kişinin onayıyla
+konular: ['NLP', 'Transformer']  # isteğe bağlı, en fazla 5
+makale:                      # isteğe bağlı: özetlenen makale
+  baslik: 'Makalenin adı'
+  yazarlar: 'Yazarlar'
+  yer: 'Konferans veya dergi'
+  yil: 2017
+  baglanti: 'https://arxiv.org/abs/...'
+ornek: true                  # yer tutucu örnek
+---
+```
+
+Kod, Markdown'da üç ters tırnakla ve dil adıyla yazılır (` ```python `). Desteklenen diller: `python`, `bash`, `json`, `yaml`, `sql`, `javascript`, `latex`, `plaintext`. Sitede kod renklendirilir, üstünde dil adı ve "Kopyala" düğmesi çıkar.
 
 ## Belgeler
 

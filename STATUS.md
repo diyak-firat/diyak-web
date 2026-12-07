@@ -7,7 +7,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ## Şu an
 
-- [ ] **Blog** (K-40): panel tarafı (`blog` uygulaması, Blog ekranı, kod bloklu editör, `/api/blog/`, Yardım) bu PR'da; site tarafı (`/blog` listesi ve yazı sayfası, kod renklendirme ve Kopyala düğmesi, menü) sıradaki PR
+- [x] **Blog** (K-40): panelde `blog` uygulaması, Blog ekranı, kod bloklu editör, `/api/blog/`, Yardım; sitede `/blog` listesi (konu süzgeci), yazı sayfası (makale künyesi, yazar), kod renklendirme ve Kopyala düğmesi, menü, `/blog/rss.xml`
 - [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası
 - [x] **A5 · Yanıtlar ve saklama**: yanıt tablosu (arama, durum süzgeci, sayfalama), durum ve katılım işaretleme, katılmama notu, CSV (formül enjeksiyonu korumalı, BOM), tek yanıt silme (YK, onay penceresi), görüntüleme / CSV / silme işlem kaydında; gece görevi: kapanışı geçen formu kapatma, silinme tarihi gelen yanıtları silme ve arşivleme, kapanışsız formda yanıt başına saklama
 - [x] **A6 · Cilalama**: ana ekranda açık formlar ve doluluk, aydınlatma metni ekranı, Sorun bildir, panelde Yardım (9 anlatım, sahte veriyle ekran görüntüleri; `araclar/yardim_goruntuleri.py`), `docs/PANEL-KULLANIM.md` sadeleştirildi (giriş, hesap, roller, teknik sorumlu, KVKK; ekran anlatımları Yardım'da)
@@ -32,7 +32,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 **Gerçek içerik ve görseller**
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
 - [ ] Panelde "Üyelik kaydı" formunu açıp yayına al: sitedeki "Üye kayıt formu" düğmesi `/kayit/uyelik-kaydi/` adresine gider (`site.ts`, `uyeKayitFormu`)
-- [ ] Örnek gündem gönderilerini (`ornek: true`) gerçek gönderilerle değiştir
+- [ ] Örnek gündem gönderilerini ve blog yazısını (`ornek: true`) gerçek içerikle değiştir
 - [ ] Kuruluş yılını ve Hakkımızda metnini yönetimle son kez gözden geçir
 
 ## Yayına hazırlanırken

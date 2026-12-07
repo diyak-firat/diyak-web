@@ -1,0 +1,15 @@
+---
+// Blog yazısının gövdesi: metin parçaları olduğu gibi, kod blokları KodBlogu ile (lib/kod.ts).
+// Metin panelde nh3 ile temizlenmiştir veya repodaki Markdown dosyasından gelir.
+import KodBlogu from './KodBlogu.astro';
+import { parcala } from '../../lib/kod';
+
+interface Props {
+  html: string;
+}
+const parcalar = parcala(Astro.props.html);
+---
+
+{parcalar.map((p) =>
+  p.tur === 'kod' ? <KodBlogu kod={p.kod} dil={p.dil} /> : <Fragment set:html={p.html} />,
+)}
