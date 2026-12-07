@@ -93,6 +93,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Yanıt tablosu ve CSV yanıt numarasına (geliş sırası) göre sıralanır; tanıtım verisinde gönderim saatleri numarayla aynı sırada; işlem kaydında silinen yanıt "Yanıt #3 · Form adı" olarak görünür
 - [x] Yerel tanıtım verisi (`manage.py tanitim_verisi --sil-ve-kur`): etkinlik, kayıt ve yedek liste, başvuru, anket, katılım notu, üyelik formu, kaynaklar, panelde bekleyen işler; gündem detayında etkinlik etiketinin okunmaması düzeltildi
 - [x] Sitede boş referanslar: üye kaydı PDF yerine paneldeki forma bağlantı; `#` ve köşeli parantezli bağlantılar (sosyal medya, e-posta, ekip, kaynak) gizlenir; menüde Gündem ve Kaynaklar kendi sayfalarına gider
 - [x] **Deploy hook** (K-39): yayına etki eden işlemler (işlem kaydından) site derlemesini ister, 60 sn pencerede birleşir; yerel tanıtım için `araclar/yerel_site.py`

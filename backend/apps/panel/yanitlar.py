@@ -61,7 +61,8 @@ def liste(request, pk: int):
         return redirect(request.get_full_path())
 
     kurallar.goruntulendi(request.user, form)
-    sorgu = form.yanitlar.select_related("aydinlatma_surumu").order_by("gonderim", "pk")
+    # Numara geliş sırasıdır; tablo ve CSV numaraya göre sıralanır (gönderim saati aynı sırayı verir).
+    sorgu = form.yanitlar.select_related("aydinlatma_surumu").order_by("sira")
     ara = request.GET.get("ara", "").strip()[:100]
     if ara:
         sorgu = sorgu.annotate(metin=Cast("cevaplar", TextField())).filter(metin__icontains=ara)

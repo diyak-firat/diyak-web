@@ -188,8 +188,11 @@ class Command(BaseCommand):
             v = kisi(i)
             cevaplar = {a["id"]: v[a["id"]] for a in f.alanlar["alanlar"] if a["id"] in v}
             cevaplar.update(alanlar.pop("cevaplar", {}))
+            # Saat, oluşturma sırasıyla ilerler: yanıt numarası (geliş sırası) gönderim saatiyle aynı sırada olur.
+            sonraki = f.yanitlar.count()
             return Yanit.objects.create(form=f, cevaplar=cevaplar, aydinlatma_surumu=metin, tekil_deger=v["eposta"],
-                                        gonderim=simdi - timedelta(days=gun_once, minutes=i * 37), **alanlar)
+                                        gonderim=simdi - timedelta(days=gun_once) + timedelta(minutes=sonraki * 37),
+                                        **alanlar)
 
         # 1) Geçmiş söyleşi: kapanmış kayıt formu, katılım işaretli; memnuniyet anketi açık
         soylesi = duyuru.kaydet_duyuru(

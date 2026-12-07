@@ -238,6 +238,37 @@ def test_tek_yanit_silme_yalnizca_yk_ve_kayitta_kimlik(client, tam_giris, sahip,
     assert kayit.nesne_id == str(y.pk) and "Ayşe" not in str(kayit.ayrinti) and "ornek@" not in str(kayit.ayrinti)
 
 
+
+def test_tablo_ve_csv_yanit_numarasina_gore_siralanir(client, tam_giris, yk, form, metin):
+    """2026-12-07 hatası: tablo gönderim saatine göre sıralanıyordu; numaralar 3 2 1 6 5 4 diye görünüyordu."""
+    simdi = timezone.now()
+    for i, ad in enumerate(["Birinci", "İkinci", "Üçüncü"]):
+        # Sonra gelen yanıta daha erken bir gönderim saati (tanıtım verisindeki durum).
+        yanit_yap(form, metin, eposta=f"k{i}@firat.edu.tr", cevaplar={"ad": ad}, gonderim=simdi - timedelta(hours=i))
+    tam_giris(yk)
+    sayfa = client.get(reverse("panel:form_yanitlar", args=[form.pk])).content.decode()
+    assert sayfa.index('data-satir="#1"') < sayfa.index('data-satir="#2"') < sayfa.index('data-satir="#3"')
+    assert sayfa.index("Birinci") < sayfa.index("İkinci") < sayfa.index("Üçüncü")
+    csv = client.get(reverse("panel:form_yanitlar_csv", args=[form.pk])).content.decode("utf-8-sig").splitlines()
+    assert [satir.split(";")[0] for satir in csv[1:]] == ["1", "2", "3"]
+
+
+def test_islem_kaydinda_silinen_yanit_numarasiyla_gorunur(client, tam_giris, yk, metin):
+    """İşlem kaydı, silinen yanıtı veritabanı kimliğiyle değil, formdaki numarası ve formun adıyla gösterir."""
+    baska = form_yap(metin, baslik="Başka form")
+    for i in range(4):
+        yanit_yap(baska, metin, eposta=f"b{i}@firat.edu.tr")
+    form = form_yap(metin, baslik="Üyelik kaydı")
+    yanit_yap(form, metin, eposta="a@firat.edu.tr")
+    y = yanit_yap(form, metin, eposta="b@firat.edu.tr")
+    tam_giris(yk)
+    client.post(adresler(form, y)["sil"])
+    assert IslemKaydi.objects.get(eylem=Eylem.YANIT_SILME).ayrinti == {"form": form.pk, "yanit_no": 2}
+    sayfa = client.get(reverse("panel:islem_kaydi")).content.decode()
+    assert "Yanıt #2 · Üyelik kaydı" in sayfa
+    assert f"formlar.yanit #{y.pk}" not in sayfa and "yanit_no" not in sayfa
+
+
 # ---------- Gece görevleri ----------
 
 
