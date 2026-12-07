@@ -163,13 +163,14 @@ def _satir(tur, baslik, adres, kisi, zaman, nesne=None) -> dict:
     return {"tur": tur, "baslik": baslik, "adres": adres, "kisi": kisi, "zaman": zaman, "nesne": nesne}
 
 
-def _onay_satirlari(duyurular, formlar, ekip, duyuru_silme, kaynak) -> list[dict] | None:
+def _onay_satirlari(duyurular, formlar, ekip, duyuru_silme, kaynak, blog) -> list[dict] | None:
     """Ana ekrandaki "Onay bekleyenler" tablosu: türü ne olursa olsun tek tablo, en eski en üstte."""
     if duyurular is None and duyuru_silme is None:
         return None
     satirlar = [_satir("Duyuru", d.baslik, reverse("panel:duyuru", args=[d.pk]), d.olusturan, d.guncelleme) for d in duyurular or []]
     satirlar += [_satir("Form", f.baslik, reverse("panel:form", args=[f.pk]), f.olusturan, f.guncelleme) for f in formlar or []]
     satirlar += [_satir("Kaynak", x.baslik, reverse("panel:kaynak", args=[x.pk]), x.olusturan, x.guncelleme) for x in kaynak["kaynak_bekleyenler"]]
+    satirlar += [_satir("Blog yazısı", y.baslik, reverse("panel:blog_yazi", args=[y.pk]), y.olusturan, y.guncelleme) for y in blog["blog_bekleyenler"]]
     satirlar += [
         _satir("Sıralama isteği", i.baslik, reverse("panel:kaynak_sira_istegi", args=[i.pk]), i.isteyen, i.olusturma)
         for i in kaynak["sira_istekleri"]
@@ -184,14 +185,19 @@ def _onay_satirlari(duyurular, formlar, ekip, duyuru_silme, kaynak) -> list[dict
         _satir("Silme isteği · kaynak", i.kaynak.baslik, reverse("panel:kaynak", args=[i.kaynak_id]), i.isteyen, i.olusturma)
         for i in kaynak["kaynak_silme_istekleri"]
     ]
+    satirlar += [
+        _satir("Silme isteği · blog", i.yazi.baslik, reverse("panel:blog_yazi", args=[i.yazi_id]), i.isteyen, i.olusturma)
+        for i in blog["blog_silme_istekleri"]
+    ]
     return sorted(satirlar, key=lambda r: r["zaman"])
 
 
-def _taslak_satirlari(duyurular, kaynaklar) -> list[dict] | None:
+def _taslak_satirlari(duyurular, kaynaklar, yazilar) -> list[dict] | None:
     if duyurular is None:
         return None
     satirlar = [_satir("Duyuru", d.baslik, reverse("panel:duyuru", args=[d.pk]), None, d.guncelleme, d) for d in duyurular]
     satirlar += [_satir("Kaynak", x.baslik, reverse("panel:kaynak", args=[x.pk]), None, x.guncelleme, x) for x in kaynaklar]
+    satirlar += [_satir("Blog yazısı", y.baslik, reverse("panel:blog_yazi", args=[y.pk]), None, y.guncelleme, y) for y in yazilar]
     return sorted(satirlar, key=lambda r: r["zaman"], reverse=True)
 
 
@@ -204,6 +210,7 @@ def ana(request):
     from apps.ekip.models import Degisiklik, DegisiklikDurumu
 
     from .formlar import ana_ekran_formlari
+    from .blog import ana_ekran_ozeti as blog_ozeti
     from .kaynaklar import ana_ekran_ozeti as kaynak_ozeti
 
     k = request.user
@@ -231,13 +238,14 @@ def ana(request):
         else None
     )
     kaynak = kaynak_ozeti(k)
+    blog = blog_ozeti(k)
     return render(
         request,
         "panel/ana.html",
         {
             "acik_formlar": ana_ekran_formlari(k),
-            "onay_satirlari": _onay_satirlari(onay_bekleyenler, form_bekleyenler, ekip_bekleyen, silme_istekleri, kaynak),
-            "taslak_satirlari": _taslak_satirlari(taslaklarim, kaynak["kaynak_taslaklarim"]),
+            "onay_satirlari": _onay_satirlari(onay_bekleyenler, form_bekleyenler, ekip_bekleyen, silme_istekleri, kaynak, blog),
+            "taslak_satirlari": _taslak_satirlari(taslaklarim, kaynak["kaynak_taslaklarim"], blog["blog_taslaklarim"]),
             "rollerim": rollerim,
             "onay_bekleyenler": onay_bekleyenler,
             "ekip_bekleyen": ekip_bekleyen,

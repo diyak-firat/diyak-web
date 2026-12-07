@@ -42,6 +42,8 @@ ANLATIMLAR = [
             "Kişi ekleme, yazılı yayın onayı, yeni dönemi açma ve onaya gönderme.", yetki.icerik_hazirlayabilir_mi),
     Anlatim("kaynaklar", "Kaynak ekleme ve sıralama",
             "Yayın, veri kümesi ve araç ekleme; sitedeki sırayı değiştirme.", yetki.icerik_hazirlayabilir_mi),
+    Anlatim("blog", "Blog yazısı ve kod blokları",
+            "Makale özeti yazma, makale künyesi, konular; kod bloğu ekleme ve dilini seçme.", yetki.icerik_hazirlayabilir_mi),
     Anlatim("davet-ve-roller", "Davet ve rol verme",
             "Başkan ve Başkan Yardımcısı için: kişi davet etme, rol atama ve kaldırma.", yetki.kullanicilari_yonetebilir_mi),
 ]
