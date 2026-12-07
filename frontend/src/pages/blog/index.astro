@@ -1,0 +1,184 @@
+---
+// Blog listesi (K-40). Konu düğmeleri JavaScript ile açılır; JS kapalıyken liste eksiksiz okunur.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { konular, kunye, yazilar } from '../../lib/blog';
+import { isoTarih, kisaTarih } from '../../lib/tarih';
+
+const hepsi = await yazilar();
+const filtreler = ['Tümü', ...konular(hepsi)];
+---
+
+<BaseLayout baslik="Blog" sayfa="blog" aciklama="DİYAK blogu: makale özetleri ve teknik yazılar.">
+  <div class="wrap page" data-blog>
+    <h1>Blog</h1>
+    <p class="lead">Okuduğumuz makalelerin özetleri ve teknik yazılar.</p>
+
+    {filtreler.length > 2 && (
+      <div class="filters" role="group" aria-label="Konuya göre süz" data-filtreler hidden>
+        {filtreler.map((f) => (
+          <button
+            type="button"
+            class="filter"
+            data-filtre={f}
+            aria-pressed={f === 'Tümü' ? 'true' : 'false'}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+    )}
+
+    <div class="list">
+      {hepsi.map((y) => (
+        <article class="row" data-konular={JSON.stringify(y.data.konular)}>
+          <div class="row-meta">
+            <time datetime={isoTarih(y.data.tarih)}>{kisaTarih(y.data.tarih)}</time>
+          </div>
+          <div class="row-body">
+            {y.data.konular.length > 0 && (
+              <div class="chips">
+                {y.data.konular.map((k) => (
+                  <span class="chip">{k}</span>
+                ))}
+              </div>
+            )}
+            <h2 class="post-title">
+              <a href={`/blog/${y.id}/`}>{y.data.baslik}</a>
+            </h2>
+            <p class="post-summary">{y.data.ozet}</p>
+            {y.data.makale && (
+              <p class="paper">
+                <span class="paper-label">Makale</span>
+                <span>
+                  {y.data.makale.baslik}
+                  {kunye(y.data.makale) && (
+                    <span class="paper-info"> · {kunye(y.data.makale)}</span>
+                  )}
+                </span>
+              </p>
+            )}
+          </div>
+        </article>
+      ))}
+      {hepsi.length === 0 && <p class="empty">Henüz yazı yok.</p>}
+      <p class="empty" data-bos hidden>
+        Bu konuda henüz yazı yok.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-blog]').forEach((kok) => {
+    const grup = kok.querySelector<HTMLElement>('[data-filtreler]');
+    const satirlar = kok.querySelectorAll<HTMLElement>('[data-konular]');
+    const bos = kok.querySelector<HTMLElement>('[data-bos]');
+    if (!grup) return;
+    grup.hidden = false;
+    grup.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filtre]');
+      if (!btn) return;
+      const secili = btn.dataset.filtre ?? 'Tümü';
+      grup
+        .querySelectorAll('[data-filtre]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let gorunen = 0;
+      satirlar.forEach((s) => {
+        const konular: string[] = JSON.parse(s.dataset.konular ?? '[]');
+        const goster = secili === 'Tümü' || konular.includes(secili);
+        s.hidden = !goster;
+        if (goster) gorunen++;
+      });
+      if (bos) bos.hidden = gorunen > 0;
+    });
+  });
+</script>
+
+<style>
+  .page {
+    padding-block: 56px 72px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(36px, 5vw, 52px);
+    line-height: 1.1;
+    color: var(--navy);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0 12px;
+  }
+  .filter {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    color: var(--navy);
+    border-radius: 22px;
+    font: 500 14px var(--sans);
+    cursor: pointer;
+  }
+  .filter:hover {
+    border-color: var(--navy);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--paper);
+  }
+  .list {
+    margin-top: 24px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .post-title {
+    margin: 10px 0 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  .post-title a {
+    text-decoration: none;
+  }
+  .post-summary {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text);
+    max-width: 680px;
+  }
+  .paper {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    max-width: 680px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--navy);
+  }
+  .paper-label {
+    flex: none;
+    padding-top: 1px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .paper-info {
+    color: var(--muted);
+  }
+  .empty {
+    padding-block: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+</style>

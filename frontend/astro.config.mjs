@@ -9,6 +9,9 @@ export default defineConfig({
   // Panelden okunan içeriğin görselleri ve PDF'leri derlemede siteye kopyalanır (K-38, lib/api.mjs).
   integrations: [medyaKopyala()],
   trailingSlash: 'ignore',
+  // Markdown'daki kod blokları düz <pre><code class="language-…"> olarak kalır; blog sayfası panelden
+  // gelen yazılarla aynı yoldan renklendirir (src/lib/kod.ts, components/blog/KodBlogu.astro; K-40).
+  markdown: { syntaxHighlight: false },
   build: {
     format: 'directory',
   },

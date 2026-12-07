@@ -81,6 +81,10 @@ Tüm renkler `frontend/src/styles/tokens.css` içinde tanımlıdır. Kodda sabit
 - Etkinlik gönderilerinde altta açık gri bir kutu içinde takvim ve konum ikonlarıyla tarih/saat ve yer.
 - Üstte filtre düğmeleri (Tümü, Etkinlik, Duyuru, Çağrı, Yayın), seçili olan lacivert dolgulu.
 
+**Kod bloğu (Blog, K-40):** Açık gri zemin (`--tint`), ince çizgi, 4px köşe. Üst şeritte solda dil adı (mono, büyük harf, gri), sağda çizgi ikonlu "Kopyala" düğmesi (JS yoksa görünmez). Kod IBM Plex Mono 14px; uzun satır kutunun içinde yatay kayar. Renklendirme yalnızca var olan değişkenlerle ve az renkle: kelime olan anahtar sözcükler (`import`, `def`, `CREATE TABLE`, `for … do`) sitenin vurgu tonunda `--hover` ve 500 kalınlıkta; sayı ve sabitler `--hover`, metin dizisi `--navy-line`, fonksiyon `--navy`, yorum `--muted` ve italik, işaretler (`=`, `@`) `--text`, geri kalanı `--ink`. `--accent` kod zemininde 4.5:1'i tutmadığı için kullanılmaz. Yeni renk eklenmez.
+
+**Blog satırı:** Gündem satırıyla aynı düzen; etiket yerine konular (gri çipler), özetin altında "MAKALE" etiketiyle makalenin adı ve künyesi. Üstte konu düğmeleri.
+
 **Kaynak satırı:** Solda tür (Yayın, Veri kümesi, Araç), sağda başlık, yazarlar/açıklama, mono bağlantılar (PDF, BibTeX, Kod, GitHub, Hugging Face, Kaggle).
 
 **Hakkımızda bandı:** Lacivert zemin. Büyük serif ana cümle + iki kısa paragraf, dört ilke (i.–iv.), en altta üyelik paneli. Hemen ardından bir ton koyu alt bilgi gelir. Lacivert bant ile alt bilgi arasına beyaz bölüm girmez.
@@ -96,6 +100,8 @@ Tüm renkler `frontend/src/styles/tokens.css` içinde tanımlıdır. Kodda sabit
 **Ekip:** Başlık ve dönem etiketi → 01 Akademik Danışman → 02 Yönetim → 03 Proje ve Araştırma Birimi → 04 İletişim Birimi → 05 Etkinlik ve Sponsorluk Birimi → 06 Medya ve Tasarım Birimi → "Bir birimde görev almak ister misiniz?" → Alt bilgi
 
 Ekip sayfasında açıklama metni, birim görev tanımları ve "Ana sayfa / Ekip" yol göstericisi **bilinçli olarak yok**.
+
+**Blog** (`/blog`) ve **yazı sayfası** (`/blog/<ad>`): gönderi sayfasının düzeni; başlığın altında yazar satırı ve gri kutuda özetlenen makale (adı makaleye bağlantı) ile künyesi.
 
 **Gündem arşivi** (`/gundem`) ve **gönderi sayfası** (`/gundem/<ad>`): aynı satır düzeni ve tipografi. Gönderi sayfasında metin 720px sütundadır; kapak ve metindeki görseller 960px'e kadar (dar ekranda ekran genişliğinde) iki yana taşar, alt yazıları görselin altında küçük gri yazıyla durur. Panel önizlemesi aynı düzeni kullanır.
 

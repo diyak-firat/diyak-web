@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import YaziGovdesi from '../../components/blog/YaziGovdesi.astro';
+import { kunye, yazilar, type Yazi } from '../../lib/blog';
+import { isoTarih, kisaTarih } from '../../lib/tarih';
+
+export async function getStaticPaths() {
+  const hepsi = await yazilar();
+  return hepsi.map((y) => ({ params: { id: y.id }, props: { yazi: y } }));
+}
+
+interface Props {
+  yazi: Yazi;
+}
+const { yazi } = Astro.props;
+const { data } = yazi;
+const makaleKunyesi = data.makale ? kunye(data.makale) : '';
+---
+
+<BaseLayout baslik={data.baslik} sayfa="blog" aciklama={data.ozet}>
+  <article class="wrap post">
+    <a class="back" href="/blog/">
+      ← Blog
+    </a>
+    <div class="meta">
+      <time datetime={isoTarih(data.tarih)}>{kisaTarih(data.tarih)}</time>
+      {data.konular.map((k) => (
+        <span class="chip">{k}</span>
+      ))}
+    </div>
+    <h1>{data.baslik}</h1>
+    <p class="summary">{data.ozet}</p>
+    {data.yazar && <p class="author">Yazan: {data.yazar}</p>}
+
+    {data.makale && (
+      <dl class="paper">
+        <div>
+          <dt>Özetlenen makale</dt>
+          <dd class="paper-title">
+            {data.makale.baglanti ? (
+              <a href={data.makale.baglanti} target="_blank" rel="noopener noreferrer">
+                {data.makale.baslik}
+              </a>
+            ) : (
+              data.makale.baslik
+            )}
+          </dd>
+        </div>
+        {makaleKunyesi && (
+          <div>
+            <dt>Künye</dt>
+            <dd>{makaleKunyesi}</dd>
+          </div>
+        )}
+      </dl>
+    )}
+
+    {data.kapak && (
+      <figure class="cover">
+        <img src={data.kapak.adres} alt="" />
+        {data.kapak.altYazi && <figcaption>{data.kapak.altYazi}</figcaption>}
+      </figure>
+    )}
+
+    <div class="body">
+      <YaziGovdesi html={yazi.rendered?.html ?? ''} />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post {
+    max-width: calc(720px + 2 * var(--gutter));
+    padding-block: 48px 80px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .meta time {
+    margin-right: 4px;
+  }
+  h1 {
+    margin: 16px 0 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(30px, 4.5vw, 44px);
+    line-height: 1.15;
+    color: var(--navy);
+  }
+  .summary {
+    margin-top: 16px;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .author {
+    margin-top: 12px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .paper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    margin: 28px 0 0;
+    padding: 18px 20px;
+    background: var(--tint);
+    border-radius: var(--radius);
+  }
+  .paper dt {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .paper dd {
+    margin: 4px 0 0;
+    font-size: 16px;
+    color: var(--navy);
+  }
+  .paper-title {
+    font-family: var(--serif);
+    font-size: 17px;
+  }
+  .cover {
+    margin: 28px 0 0;
+  }
+  .cover,
+  .body :global(figure:not(.kod)),
+  .body > :global(img) {
+    position: relative;
+    left: 50%;
+    width: min(960px, 100vw - 2 * var(--gutter));
+    max-width: none;
+    transform: translateX(-50%);
+  }
+  .cover img,
+  .body :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+  .cover figcaption,
+  .body :global(figure:not(.kod) figcaption) {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .body :global(figure:not(.kod)) {
+    margin: 1.4em 0;
+  }
+  .body {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-size: 17px;
+    line-height: 1.75;
+  }
+  .body :global(p + p) {
+    margin-top: 1em;
+  }
+  .body :global(h2) {
+    margin: 1.6em 0 0.4em;
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--navy);
+  }
+  .body :global(h3) {
+    margin: 1.4em 0 0.3em;
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--navy);
+  }
+  .body :global(:not(pre) > code) {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--chip);
+    font-family: var(--mono);
+    font-size: 0.88em;
+    color: var(--ink);
+  }
+</style>

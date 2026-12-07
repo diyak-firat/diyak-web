@@ -1,0 +1,156 @@
+---
+// Blog yazısındaki kod bloğu (K-40): üstte dil adı ve Kopyala düğmesi, altta derlemede renklendirilmiş kod.
+// Renklendirme Astro'nun Code bileşeniyle (Shiki), css-variables temasıyla yapılır; renkler aşağıda
+// tokens.css değişkenlerine bağlanır, yeni renk tanımlanmaz (DESIGN.md "Kod blokları").
+// Kopyala düğmesi JavaScript ve pano izni olan tarayıcıda görünür; JS kapalıyken kod yine okunur.
+import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
+import { DIL_ADLARI } from '../../lib/kod';
+
+type Donusturucu = NonNullable<ComponentProps<typeof Code>['transformers']>[number];
+
+/**
+ * Shiki işleçleri de (=, @, **) "keyword" sayar. Yalnızca kelime olan anahtar sözcükler (import, def,
+ * CREATE TABLE, for … do) vurgulanır ve biraz kalın (500) olur; işaretler noktalama rengine döner. Yorumlar italiktir.
+ */
+const anahtarSozcukler: Donusturucu = {
+  name: 'diyak-anahtar-sozcukler',
+  span(dugum, _satir, _sutun, _satirOgesi, belirtec) {
+    const stil = String(dugum.properties.style ?? '');
+    if (stil.includes('--astro-code-token-keyword')) {
+      if (/^[\p{L}_]+(?: [\p{L}_]+)*$/u.test(belirtec.content.trim()))
+        this.addClassToHast(dugum, 'k-anahtar');
+      else dugum.properties.style = 'color:var(--astro-code-token-punctuation)';
+    } else if (stil.includes('--astro-code-token-comment')) {
+      this.addClassToHast(dugum, 'k-yorum');
+    }
+  },
+};
+
+interface Props {
+  kod: string;
+  dil: string;
+}
+const { kod, dil } = Astro.props;
+const dilAdi = DIL_ADLARI[dil] ?? DIL_ADLARI.plaintext;
+---
+
+<figure class="kod" data-kod>
+  <figcaption class="kod-ust">
+    <span class="kod-dil">{dilAdi}</span>
+    <button type="button" class="kopyala" data-kopyala hidden>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="9" y="9" width="12" height="12" rx="2" />
+        <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+      </svg>
+      <span data-kopyala-yazi>Kopyala</span>
+    </button>
+  </figcaption>
+  <Code code={kod} lang={dil as any} theme="css-variables" transformers={[anahtarSozcukler]} />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-kod]').forEach((kutu) => {
+    const dugme = kutu.querySelector<HTMLButtonElement>('[data-kopyala]');
+    const yazi = kutu.querySelector<HTMLElement>('[data-kopyala-yazi]');
+    const pre = kutu.querySelector('pre');
+    if (!dugme || !yazi || !pre || !navigator.clipboard) return;
+    dugme.hidden = false;
+    let zamanlayici: number | undefined;
+    dugme.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        yazi.textContent = 'Kopyalandı';
+      } catch {
+        yazi.textContent = 'Kopyalanamadı';
+      }
+      window.clearTimeout(zamanlayici);
+      zamanlayici = window.setTimeout(() => (yazi.textContent = 'Kopyala'), 2000);
+    });
+  });
+</script>
+
+<style>
+  .kod {
+    margin: 1.4em 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--tint);
+    /* Shiki css-variables teması: yalnızca tokens.css renkleri (DESIGN.md "Kod blokları") */
+    --astro-code-foreground: var(--ink);
+    --astro-code-background: var(--tint);
+    /* Anahtar sözcük sitenin vurgu tonunda (--hover; --accent zeminde 4.5:1'i tutmaz) ve biraz kalın. */
+    --astro-code-token-keyword: var(--hover);
+    --astro-code-token-function: var(--navy);
+    --astro-code-token-string: var(--navy-line);
+    --astro-code-token-string-expression: var(--navy-line);
+    --astro-code-token-constant: var(--hover);
+    --astro-code-token-comment: var(--muted);
+    --astro-code-token-parameter: var(--ink);
+    --astro-code-token-punctuation: var(--text);
+    --astro-code-token-link: var(--navy);
+  }
+  .kod-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 4px 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .kod-dil {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .kopyala {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: var(--navy);
+    font: 500 14px var(--sans);
+    cursor: pointer;
+  }
+  .kopyala:hover {
+    color: var(--hover);
+  }
+  .kopyala:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .kod :global(pre) {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+    tab-size: 4;
+  }
+  .kod :global(pre code) {
+    font-family: inherit;
+  }
+  .kod :global(.k-anahtar) {
+    font-weight: 500; /* yüklü kalınlık (BaseLayout); 600 yapay kalınlık olurdu */
+  }
+  .kod :global(.k-yorum) {
+    font-style: italic;
+  }
+</style>
