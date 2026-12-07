@@ -1,0 +1,55 @@
+{% extends "panel/base.html" %}
+{% block baslik %}{{ yazi.baslik }} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:blog' %}">Blog</a></p>
+    <h1>{{ yazi.baslik }}</h1>{% include "panel/yardim/_baglanti.html" with konu="onay-sureci" %}
+  </div>
+  <div class="etiketler">{% include "panel/duyurular/_durum.html" with d=yazi %}</div>
+</header>
+
+{% if yazi.durum == 'onay_bekliyor' %}
+<div class="bilgi bolum-ici geri-cek-kutusu">
+  <p>Bu yazı Yönetim Kurulu onayını bekliyor; onay bekleyen içerik düzenlenemez.{% if geri_cekebilir %} Değiştirmek isterseniz onay isteğini geri çekin: yazı taslağa döner, düzenleyip yeniden onaya gönderirsiniz.{% endif %}</p>
+  {% if geri_cekebilir %}<form method="post" action="{% url 'panel:blog_geri_cek' yazi.pk %}">{% csrf_token %}<button type="submit" class="dugme-ikincil">Geri çek ve düzenle</button></form>{% endif %}
+</div>
+{% endif %}
+
+{% include "panel/blog/_onizleme.html" with kapak=yazi.kapak_gorseli kapak_alt=yazi.kapak_alt baslik=yazi.baslik ozet=yazi.ozet yazar=yazi.yazar konular=yazi.konular govde=yazi.govde tarih=yazi.yayin_tarihi|default:yazi.guncelleme makale_baslik=yazi.makale_baslik makale_yazarlar=yazi.makale_yazarlar makale_yer=yazi.makale_yer makale_yil=yazi.makale_yil %}
+
+{% if yazi.makale_baglanti %}
+<section class="bolum" aria-labelledby="makale-adresi">
+  <h2 id="makale-adresi">Makale bağlantısı</h2>
+  <p class="aciklama">Onaylamadan önce adresin doğru makaleye gittiğini kontrol edin.</p>
+  <p class="ust-bosluk"><a href="{{ yazi.makale_baglanti }}" target="_blank" rel="noopener noreferrer">{{ yazi.makale_baglanti }}</a></p>
+</section>
+{% endif %}
+
+<p class="ikincil ust-bosluk">Hazırlayan: {{ yazi.olusturan.get_full_name|default:yazi.olusturan.email|default:"—" }}{% if yazi.onaylayan %} · Onaylayan: {{ yazi.onaylayan.get_full_name|default:yazi.onaylayan.email }}{% endif %} · Son değişiklik: {{ yazi.guncelleme|date:"d.m.Y H:i" }}</p>
+
+{% if onaylayabilir %}
+<section class="bolum" aria-labelledby="onay">
+  <h2 id="onay">Onay</h2>
+  <p class="aciklama">Yazıyı yukarıdaki haliyle okuyun. Yazar adı yazıldıysa kişinin onayı alınmış olmalı. Onayladığınızda sitede yayımlanır ve işlem kaydına adınızla yazılır.{% if yazi.olusturan_id == request.user.pk %} Bu yazıyı siz hazırladınız; kayıtta “kendi içeriğini onayladı” olarak görünür.{% endif %}</p>
+  <form method="post" action="{% url 'panel:blog_onayla' yazi.pk %}" class="dugmeler">
+    {% csrf_token %}
+    <input type="hidden" name="surum" value="{{ surum }}">
+    <button type="submit">Onayla ve yayımla</button>
+  </form>
+  <form method="post" action="{% url 'panel:blog_duzeltme_iste' yazi.pk %}" class="ust-bosluk">
+    {% csrf_token %}
+    {% with a=duzeltme_formu.not_ %}{% include "panel/_alan.html" %}{% endwith %}
+    <button type="submit" class="dugme-ikincil">Düzeltme iste</button>
+  </form>
+</section>
+{% endif %}
+
+{% if silebilir or silme_istegi_gonderebilir or bekleyen_silme %}
+<section class="bolum" aria-labelledby="silme-bolumu">
+  <h2 id="silme-bolumu">Silme</h2>
+  {% include "panel/blog/_silme_bekleyen.html" %}
+  <div class="dugmeler dugmeler-sik">{% include "panel/blog/_silme.html" %}</div>
+</section>
+{% endif %}
+{% endblock %}

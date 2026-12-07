@@ -1,0 +1,15 @@
+{% extends "panel/base.html" %}
+{% block baslik %}Önizleme: {{ yazi.baslik }} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:blog_yazi' yazi.pk %}">Yazıya dön</a></p>
+    <h1>Önizleme</h1>
+  </div>
+  <div class="etiketler">{% include "panel/duyurular/_durum.html" with d=yazi %}</div>
+</header>
+<p class="aciklama">Yazı sitede bu şekilde görünecek (son kaydedilen hali). Kod blokları sitede renklendirilir.</p>
+<div class="ust-bosluk">
+{% include "panel/blog/_onizleme.html" with kapak=yazi.kapak_gorseli kapak_alt=yazi.kapak_alt baslik=yazi.baslik ozet=yazi.ozet yazar=yazi.yazar konular=yazi.konular govde=yazi.govde tarih=yazi.yayin_tarihi|default:yazi.guncelleme makale_baslik=yazi.makale_baslik makale_yazarlar=yazi.makale_yazarlar makale_yer=yazi.makale_yer makale_yil=yazi.makale_yil %}
+</div>
+{% endblock %}

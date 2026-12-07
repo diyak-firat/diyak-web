@@ -1,0 +1,25 @@
+{% comment %}
+Sitedeki blog yazısı sayfasının (frontend/src/pages/blog/[id].astro) yapısı. Site tasarımı değişirse bu
+şablon ve panel.css'teki .onizleme kuralları da güncellenir (PANEL.md §11). Kod blokları sitede
+renklendirilir; önizlemede tek renktir. data-onizleme-* nitelikleri canlı önizleme içindir (panel/blog.js).
+{% endcomment %}
+<article class="onizleme" aria-label="Sitedeki görünüm">
+  <p class="onizleme-geri">← Blog</p>
+  <div class="onizleme-meta">
+    <time>{{ tarih|date:"d.m.Y" }}</time>
+    <span class="onizleme-konular" data-onizleme-konular>{% for k in konular %}<span class="onizleme-etiket">{{ k }}</span>{% endfor %}</span>
+  </div>
+  <h1 data-onizleme-baslik>{{ baslik|default:"[Başlık]" }}</h1>
+  <p class="onizleme-ozet" data-onizleme-ozet>{{ ozet|default:"[Özet]" }}</p>
+  <p class="onizleme-yazar" data-onizleme-yazar{% if not yazar %} hidden{% endif %}>Yazan: <span data-onizleme-yazar-adi>{{ yazar }}</span></p>
+  <dl class="onizleme-etkinlik onizleme-makale" data-onizleme-makale{% if not makale_baslik %} hidden{% endif %}>
+    <div><dt>Özetlenen makale</dt><dd><span data-onizleme-makale-baslik>{{ makale_baslik }}</span></dd></div>
+    <div data-onizleme-makale-kunye-kutu{% if not makale_yazarlar and not makale_yer and not makale_yil %} hidden{% endif %}><dt>Künye</dt><dd data-onizleme-makale-kunye>{{ makale_yazarlar }}{% if makale_yazarlar and makale_yer or makale_yazarlar and makale_yil %} · {% endif %}{{ makale_yer }}{% if makale_yer and makale_yil %}, {% endif %}{{ makale_yil|default_if_none:"" }}</dd></div>
+  </dl>
+  <figure class="onizleme-kapak"{% if not kapak %} hidden{% endif %}>
+    <img src="{% if kapak %}{{ kapak.url }}{% endif %}" alt="">
+    {% if kapak_alt %}<figcaption>{{ kapak_alt }}</figcaption>{% endif %}
+  </figure>
+  {# Gövde kaydedilirken nh3 ile temizlenir (apps/duyurular/temizle.py, kod=True); |safe yalnızca burada kullanılır (AGENTS.md). #}
+  <div class="onizleme-govde" data-onizleme-govde>{{ govde|safe }}</div>
+</article>

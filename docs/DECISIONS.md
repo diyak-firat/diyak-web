@@ -332,3 +332,15 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Bedeli:**
 - Panel süreçlerinde kısa ömürlü iş parçacıkları açılır. Birden çok süreçte birleştirme önbellek sayacıyla yapılır; önbelleğe ulaşılamazsa her işlem ayrı derleme ister.
 - Kontenjanın dolması gibi işlem kaydına düşmeyen değişiklikler (sitede "Yedek listeye kaydol" yazısı) bir sonraki derlemede görünür.
+
+### K-40 · Blog: makale özetleri ve kod blokları
+**Tarih:** 2026-12-07
+**Karar:**
+- Sitede ayrı bir `/blog` bölümü açılır. Yazılar çoğunlukla bir makalenin teknik özetidir. Panelde ayrı `blog` uygulaması ve Blog ekranı; onay akışı, silme kuralları (K-32), kapak ve metin içi görseller duyurularla aynıdır.
+- Duyurudan farkı: isteğe bağlı makale künyesi (ad, yazarlar, yer, yıl, https bağlantı), yazar adı (kişinin onayıyla) ve en çok 5 konu (blog sayfasında süzme).
+- Kod blokları: Tiptap'in hazır kod bloğu ve satır içi kod eklentileri açılır (yeni paket yok). Sunucu `pre` ve `code`'a yalnızca blog yazısında izin verir; `class` yalnızca listedeki diller için `language-<dil>` olabilir (Python, Bash, JSON, YAML, SQL, JavaScript, LaTeX, düz metin).
+- Kod sitede derleme sırasında renklendirilir: Astro'nun kendi `Code` bileşeni (Shiki), `css-variables` temasıyla; renkler yalnızca `tokens.css` değişkenlerinden gelir (DESIGN.md). Her bloğun üstünde dil adı ve *Kopyala* düğmesi vardır; JavaScript kapalıyken kod okunur, düğme çıkmaz. Kod çalıştırılmaz.
+**Gerekçe:** Kullanıcı isteği (2026-12-07): blog makale özetlerinden oluşacak ve teknik olacak; zaman zaman Python kodu gerekecek. Renklendirme ve alanlar kullanıcı seçimi.
+**Bedeli:**
+- Duyuru ve blog için iki ayrı model ve ekran takımı var; ortak akış `apps/onay` ve temizleme kodunda paylaşılır.
+- Panel önizlemesinde kod tek renktir; renklendirme yalnızca sitede görünür.

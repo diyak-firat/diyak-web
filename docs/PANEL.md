@@ -43,6 +43,7 @@ Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt fo
 - Etkinlikten sonra katılımın işaretlenmesi (katıldı / katılmadı) ve sonraki formların yanıtlarında, aynı kişinin daha önce kayıt olup katılmadığının gösterilmesi (K-29)
 - **Ekip sayfasının yönetimi:** dönem, danışman, yönetim, birimler, kişiler, fotoğraflar
 - **Kaynakların yönetimi** (`/kaynaklar` sayfası): yayınlar, veri kümeleri ve araçlar; bağlantılar, isteğe bağlı PDF ve BibTeX; sitedeki sıra (K-36)
+- **Blog** (`/blog` sayfası): makale özetleri ve teknik yazılar; kod blokları, makale künyesi, yazar adı, konular (K-40)
 - Davetle hesap açma, dönemlik rol atama, 2FA
 - İşlem kaydı (kim neyi ne zaman yaptı)
 
@@ -117,6 +118,9 @@ Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt fo
 | Kaynağı yayımla / yayındakini düzenle / yayından kaldır | | ✓ | | |
 | Kaynakların sitedeki sırasını değiştir | sıralama isteği | ✓ (doğrudan veya isteği onaylayarak) | | |
 | Kaynak silme | hiç yayımlanmamış kendi taslağı; diğerleri için istek | aynı; isteği onaylama Başkan, Başkan Yrd. | | |
+| Blog yazısı oluştur / düzenle / onaya gönder | ✓ | ✓ | | |
+| Blog yazısını yayımla / yayındakini düzenle / yayından kaldır | | ✓ | | |
+| Blog yazısı silme | hiç yayımlanmamış kendi taslağı; diğerleri için istek | aynı; isteği onaylama Başkan, Başkan Yrd. | | |
 | Kullanıcı davet et, rol ata/kaldır | | Başkan, Başkan Yrd. | | yalnızca ilk Başkan ve Teknik rolü |
 | İşlem kaydını görüntüle | | ✓ | ✓ | ✓ |
 | 2FA sıfırla, hesap kilidini aç | | | | ✓ |
@@ -140,6 +144,7 @@ Tüm ekranlar Türkçe.
 | **Ekip** | Dönem; danışman; yönetim; birimler ve kişiler. Kişi: ad, görev, e-posta, fotoğraf, isteğe bağlı bağlantılar, **"yayın için yazılı onay alındı"** kutusu. Sıralama sürükleyerek. Değişiklikler onaya gönderilir | Editör, Yönetim Kurulu |
 | **Aydınlatma metinleri** | Formlar ekranından açılır. Sürümler (yürürlükteki işaretli), yürürlük tarihi, saklama süresi, kullanan form ve yanıt sayısı. **Yeni sürüm** yürürlükteki metnin kopyasıyla başlar. Yanıt almış sürüm değiştirilemez, yeni sürüm açılır; saklama süresi onu kullanan formlarınkinden kısa olamaz; yalnızca hiçbir formun kullanmadığı sürüm silinir. Her değişiklik işlem kaydına yazılır | Görüntüleme: Editör, Yönetim Kurulu, Danışman; değiştirme: Yönetim Kurulu |
 | **Kaynaklar** | Türe göre gruplu liste (Yayınlar, Veri kümeleri, Araçlar): başlık, durum, son değişiklik; durum süzgeci. **Sırayı düzenle** (tür başına, yalnızca yayındakiler). Kaynak düzenle: tür, başlık, bilgi satırı, bağlantılar, PDF, BibTeX ve sitedeki satırın **canlı önizlemesi** | Editör, Yönetim Kurulu, Danışman (görür) |
+| **Blog** | Yazı listesi (başlık, konular, durum, son değişiklik; durum süzgeci). Yazı düzenle: başlık, özet, yazar, konular, makale künyesi, kapak, kod bloklu metin ve sitedeki sayfanın **canlı önizlemesi** | Editör, Yönetim Kurulu, Danışman (görür) |
 | **Kullanıcılar** | Davet et, rol ata (bitiş tarihiyle), rolü kaldır, hesabı kapat; rolü yakında bitecekler listesi | Başkan, Başkan Yrd., Teknik (kısıtlı) |
 | **İşlem kaydı** | Tarih, kişi, işlem, nesne. Filtrelenebilir | Yönetim Kurulu, Danışman, Teknik |
 | **Yardım** | Kısa bilgi ve rolüne göre süzülmüş adım adım anlatımlar (`/yardim/<konu>/`), sahte veriyle alınmış ekran görüntüleri. Ekranların başlığında “Bu ekran nasıl kullanılır?” bağlantısı | Herkes |
@@ -155,7 +160,7 @@ Tüm ekranlar Türkçe.
 
 ## 6. Veri modeli
 
-Django uygulamaları: `accounts`, `duyurular`, `etkinlikler`, `formlar`, `ekip`, `kaynaklar`, `denetim`. Ekranlar `panel` uygulamasında.
+Django uygulamaları: `accounts`, `duyurular`, `etkinlikler`, `formlar`, `ekip`, `kaynaklar`, `blog`, `denetim`. Ekranlar `panel` uygulamasında.
 
 ```
 accounts.Kullanici            Django'nun AbstractUser'ı
@@ -273,6 +278,20 @@ kaynaklar.SiraIstegi          Editörün sıralama isteği; Yönetim Kurulu onay
   Bir tür için aynı anda tek bekleyen istek olur
 
 kaynaklar.SilmeIstegi         duyurular.SilmeIstegi'nin aynısı, kaynak için (K-32 kuralları)
+
+blog.Yazi                     /blog sayfasındaki bir yazı (K-40)
+  baslik ≤ 160, slug (benzersiz, otomatik), ozet ≤ 300
+  govde             nh3 ile temizlenmiş HTML; duyuru izin listesine ek olarak pre ve code
+                    (code class yalnızca "language-<dil>", dil KOD_DILLERI listesinden)
+  kapak_gorseli, kapak_alt   duyurudaki gibi
+  yazar             isteğe bağlı düz metin ≤ 120; yalnızca kişinin onayıyla
+  konular           JSON liste, en çok 5, her biri ≤ 30 karakter; tekrarlar (büyük/küçük harf) atılır
+  makale_baslik, makale_yazarlar, makale_yer, makale_yil, makale_baglanti (yalnızca https)
+                    özetlenen makalenin künyesi, isteğe bağlı; biri doluysa makale adı zorunlu
+  durum             taslak | onay_bekliyor | yayinda | kaldirildi
+  yayin_tarihi, olusturan, onaylayan, onay_notu, olusturma, guncelleme
+
+blog.SilmeIstegi              duyurular.SilmeIstegi'nin aynısı, yazı için (K-32 kuralları)
 
 denetim.IslemKaydi
   kullanici, eylem, nesne_turu, nesne_id, zaman, ayrinti (JSON, kişisel veri içermez)
@@ -420,6 +439,13 @@ Editör kişileri ekler, düzenler veya sıralar ve değişikliği onaya gönder
 - PDF formlardaki PDF ekleriyle aynı kurallardan geçer ve yalnızca indirme olarak sunulur; yalnızca yayındaki kaynağın PDF'i herkese açıktır.
 - Sitede gösterim: `/api/kaynaklar/` yalnızca yayındaki kaynakları, sitenin şemasıyla (`id`, `sira`, `tur`, `baslik`, `alt`, `aciklama`, `baglantilar`, `bibtex`) döndürür.
 
+### Blog (K-40)
+
+- Yazı duyuruyla aynı onay akışından ve silme kurallarından (K-32) geçer. Metin içi görseller ve PDF'ler duyurularla aynı yere yüklenir.
+- Editörde *Kod* (satır içi) ve *Kod bloğu* düğmeleri vardır; kod bloğunun dili araç çubuğundaki listeden seçilir. Kod HTML olarak kaçışlı saklanır; site derlenirken renklendirilir ve her bloğa dil adı ile *Kopyala* düğmesi eklenir. Kod çalıştırılmaz.
+- Yazar adı sitede görünür; ekip sayfasındaki gibi kişinin onayıyla yazılır (KVKK). Onay ekranı bunu hatırlatır.
+- Sitede gösterim: `/api/blog/` yalnızca yayındaki yazıları (`slug`, `baslik`, `ozet`, `govde`, `kapak`, `yayin_tarihi`, `yazar`, `konular`, `makale`) döndürür.
+
 ### Katılım (K-29)
 
 Etkinlikten sonra form sahibi veya Yönetim Kurulu, yanıt tablosunda her kayıt için **katıldı** veya **katılmadı** işaretler. Kontenjanlı sonraki etkinliklerde öncelik belirlemek için, yeni bir formun yanıt tablosunda, **tekil alanı** (ör. e-posta, öğrenci numarası) daha önceki bir formda "katılmadı" işaretli bir yanıtla eşleşen kişilerin yanında "Daha önce N etkinliğe kayıt olup katılmadı" notu görünür.
@@ -503,7 +529,7 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 - **Ortak stil:** `frontend/src/styles/tokens.css` tek kaynaktır. Backend derlenirken bu dosya backend'in statik dosyalarına kopyalanır. Panel için ek stiller `backend/panel/static/panel/panel.css` içinde, yalnızca bu değişkenleri kullanır.
 - **Metin editörü:** Henüz seçilmedi (STATUS.md, Bekleyen kararlar). Seçilen editörün araç çubuğu §9'daki izin listesiyle sınırlı tutulur: kalın, italik, başlık (h2/h3), liste, alıntı, bağlantı. Seçim DECISIONS.md'ye yazılır.
 - **Önizleme:** Duyurunun panel içindeki önizlemesi, sitedeki gönderi sayfasının HTML yapısını ve sınıflarını kullanan bir şablonla gösterilir. Site tasarımı değiştikçe bu şablon da güncellenir.
-- **Site ile bağlantı (K-38):** Astro, derleme sırasında `DIYAK_API` ortam değişkenindeki adresin `/api/duyurular/`, `/api/ekip/` ve `/api/kaynaklar/` uç noktalarından yayımlanmış içeriği çeker (etkinlik bilgisi duyurunun içindedir). Görseller ve PDF'ler derlemede sitenin `/medya/` klasörüne kopyalanır; site çalışırken panel sunucusuna bağlı değildir. API'ye ulaşılamazsa o bölüm dosyalardan derlenir; canlı derlemede `DIYAK_API_ZORUNLU=1` ile derleme durur. Bu uç noktalar yalnızca yayımlanmış içeriği döndürür; ekip uç noktası yalnızca yayın onayı olan kişileri ve sitede görünmesi gereken alanları içerir. Gündem gönderisindeki "Kayıt ol" düğmesi `/kayit/<slug>/` sayfasına gider.
+- **Site ile bağlantı (K-38):** Astro, derleme sırasında `DIYAK_API` ortam değişkenindeki adresin `/api/duyurular/`, `/api/ekip/`, `/api/kaynaklar/` ve `/api/blog/` uç noktalarından yayımlanmış içeriği çeker (etkinlik bilgisi duyurunun içindedir). Görseller ve PDF'ler derlemede sitenin `/medya/` klasörüne kopyalanır; site çalışırken panel sunucusuna bağlı değildir. API'ye ulaşılamazsa o bölüm dosyalardan derlenir; canlı derlemede `DIYAK_API_ZORUNLU=1` ile derleme durur. Bu uç noktalar yalnızca yayımlanmış içeriği döndürür; ekip uç noktası yalnızca yayın onayı olan kişileri ve sitede görünmesi gereken alanları içerir. Gündem gönderisindeki "Kayıt ol" düğmesi `/kayit/<slug>/` sayfasına gider.
 - **Faz 1'den geçiş:** `frontend/src/content/gundem/` altındaki Markdown gönderileri ve `frontend/src/data/ekip.json` bir yönetim komutuyla (`manage.py faz1_aktar`) Django'ya aktarılır. Geçişten sonra Astro'daki gündem ve ekip verisi API'den beslenir.
 
 ## 12. Uygulama sırası
@@ -533,6 +559,10 @@ Her aşama ayrı PR'lar halinde, kabul ölçütleri sağlanınca tamamlanır. He
 **Kaynaklar (A5'ten sonra eklendi, K-36)**
 - `kaynaklar` modelleri, Kaynaklar ekranı, onay akışı, sıralama ve silme istekleri, PDF, `/api/kaynaklar/`.
 - *Kabul:* Editör yayımlayamıyor ve sırayı doğrudan değiştiremiyor. API taslakları ve yayında olmayan kaynağın PDF'ini vermiyor. `javascript:` veya `http:` bağlantısı kaydedilemiyor. Beklerken liste değişen sıralama isteği onaylanamıyor.
+
+**Blog (A6'dan sonra eklendi, K-40)**
+- `blog` modelleri, Blog ekranı, onay akışı, silme istekleri, kod bloklu editör, `/api/blog/`.
+- *Kabul:* Editör yayımlayamıyor. Kod bloğundaki HTML kaçışlı kalıyor; izin listesi dışındaki sınıf atılıyor. Duyurularda kod bloğu yok. API taslakları ve panel içi bilgileri vermiyor.
 
 **A6: Cilalama**
 - Ana ekran özetleri, boş durumlar, telefon görünümü, erişilebilirlik kontrolü, kullanım rehberinin (`docs/PANEL-KULLANIM.md`, A1'den beri her aşamada güncellenir) panel içinde Yardım sayfası olarak gösterilmesi.

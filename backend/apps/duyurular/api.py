@@ -45,6 +45,13 @@ class EtkinlikSerializer(serializers.ModelSerializer):
         return {"adres": form.kayit_adresi, "dugme": dugme, "yedek_liste": yedek, "kapanis": form.kapanis}
 
 
+def tam_adresli_govde(request, govde: str) -> str:
+    """Metindeki görseller ve PDF'ler göreli adresle saklanır; site derlenirken bulabilsin diye tam adres verilir."""
+    tam = request.build_absolute_uri(settings.MEDIA_URL)
+    govde = govde.replace(f'src="{settings.MEDIA_URL}', f'src="{tam}')
+    return govde.replace(f'href="{settings.MEDIA_URL}', f'href="{tam}')
+
+
 class DuyuruSerializer(serializers.ModelSerializer):
     # Sitedeki etiket adlarıyla aynı: "Etkinlik", "Duyuru", "Çağrı", "Yayın" (frontend/src/lib/etiketler.ts)
     etiket = serializers.CharField(source="get_etiket_display")
@@ -60,10 +67,7 @@ class DuyuruSerializer(serializers.ModelSerializer):
         return self.context["request"].build_absolute_uri(adres)
 
     def get_govde(self, duyuru) -> str:
-        """Metindeki görseller ve PDF'ler göreli adresle saklanır; site derlenirken bulabilsin diye tam adres verilir."""
-        tam = self._tam_adres(settings.MEDIA_URL)
-        govde = duyuru.govde.replace(f'src="{settings.MEDIA_URL}', f'src="{tam}')
-        return govde.replace(f'href="{settings.MEDIA_URL}', f'href="{tam}')
+        return tam_adresli_govde(self.context["request"], duyuru.govde)
 
     def get_kapak(self, duyuru) -> dict | None:
         if not duyuru.kapak_gorseli:

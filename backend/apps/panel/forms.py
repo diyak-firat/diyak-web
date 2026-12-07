@@ -572,3 +572,77 @@ class AydinlatmaFormu(forms.Form):
         label="Saklama süresi (gün)", min_value=1, max_value=36500,
         help_text="Bu metinle toplanan yanıtlar en fazla bu kadar saklanır; formun saklama süresi bunu aşamaz. 3650 gün = 10 yıl.",
     )
+
+
+class YaziFormu(forms.Form):
+    """Blog yazısı düzenleme formu (K-40). Gövde editörden HTML gelir; sunucu kaydederken temizler."""
+
+    baslik = forms.CharField(label="Başlık", max_length=160)
+    ozet = forms.CharField(
+        label="Özet",
+        required=False,
+        max_length=300,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Blog listesinde başlığın altında görünür. En fazla 300 karakter. Onaya göndermek için gerekli.",
+    )
+    yazar = forms.CharField(
+        label="Yazar", max_length=120, required=False,
+        help_text="İsteğe bağlı. Sitede yazının başında görünür; yalnızca kişinin onayıyla yazın (KVKK).",
+    )
+    konular = forms.CharField(
+        label="Konular", max_length=200, required=False,
+        help_text="İsteğe bağlı. Virgülle ayırın, en fazla 5; ör. “NLP, Türkçe, Transformer”. Blog sayfasında konuya göre süzme yapılır.",
+        widget=forms.TextInput(attrs={"list": "konu-onerileri", "autocomplete": "off"}),
+    )
+    makale_baslik = forms.CharField(label="Makalenin adı", max_length=300, required=False)
+    makale_yazarlar = forms.CharField(
+        label="Yazarları", max_length=300, required=False,
+        widget=forms.TextInput(attrs={"placeholder": "ör. A. Vaswani, N. Shazeer, …"}),
+    )
+    makale_yer = forms.CharField(
+        label="Yayımlandığı yer", max_length=150, required=False,
+        widget=forms.TextInput(attrs={"placeholder": "ör. NeurIPS, ACL, arXiv"}),
+    )
+    makale_yil = forms.IntegerField(label="Yıl", required=False, min_value=1900, max_value=2100)
+    makale_baglanti = forms.URLField(
+        label="Bağlantı", required=False, max_length=500, assume_scheme="https",
+        widget=forms.URLInput(attrs={"placeholder": "https://arxiv.org/abs/… veya https://doi.org/…"}),
+    )
+    govde = forms.CharField(label="Metin", required=False, widget=forms.Textarea(attrs={"rows": 18}))
+    kapak = forms.FileField(
+        label="Kapak görseli", required=False,
+        widget=forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+        help_text="İsteğe bağlı. JPEG, PNG veya WebP, en fazla 10 MB. Sunucuda küçültülür ve konum gibi gizli bilgileri (EXIF) silinir.",
+    )
+    kapak_alt = forms.CharField(
+        label="Kapak görselinin alt yazısı", max_length=200, required=False,
+        help_text="İsteğe bağlı. Görselin altında görünür, ör. “Modelin mimari şeması (makaleden)”.",
+    )
+    kapak_kaldir = forms.BooleanField(label="Kapak görselini kaldır", required=False)
+
+    def full_clean(self):
+        """Form hatalıysa seçilen kapak görseli kaydedilmez; kişi fark etsin diye açıkça söylenir."""
+        super().full_clean()
+        if self.is_bound and self._errors and self.files.get("kapak") and "kapak" not in self._errors:
+            self.add_error("kapak", "Formda hata olduğu için seçtiğiniz görsel kaydedilmedi. Hataları düzeltip görseli yeniden seçin.")
+
+    def clean_konular(self):
+        from apps.blog.models import konulari_duzenle
+
+        try:
+            return konulari_duzenle(self.cleaned_data.get("konular") or "")
+        except forms.ValidationError as hata:
+            raise forms.ValidationError(hata.message_dict["konular"]) from hata
+
+    def clean_makale_baglanti(self):
+        adres = (self.cleaned_data.get("makale_baglanti") or "").strip()
+        if adres and not adres.lower().startswith("https://"):
+            raise forms.ValidationError("Bağlantı https:// ile başlamalı.")
+        return adres
+
+    def yazi_verisi(self) -> dict:
+        alanlar = (
+            "baslik", "ozet", "govde", "kapak_alt", "yazar", "konular",
+            "makale_baslik", "makale_yazarlar", "makale_yer", "makale_yil", "makale_baglanti",
+        )
+        return {k: self.cleaned_data[k] for k in alanlar}

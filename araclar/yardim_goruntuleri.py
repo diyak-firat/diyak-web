@@ -82,6 +82,13 @@ gorunt("yanit-tablosu", "baskan", "/formlar/1/yanitlar/", ".icerik")
 gorunt("ekip", "editor", "/ekip/", ".icerik")
 gorunt("kaynak-liste", "editor", "/kaynaklar/", "section[aria-labelledby=tur-yayin]")
 gorunt("kaynak-sira", "editor", "/kaynaklar/sira/yayin/", ".sira-listesi")
+# Blog: imleci kod bloğuna koyar, dil listesi görünsün.
+KOD_BLOGUNA = (
+    "const c=document.querySelector('.editor-yuzey pre code'); document.querySelector('.tiptap').focus();"
+    "const r=document.createRange(); r.setStart(c.firstChild, 3); r.collapse(true);"
+    "const s=getSelection(); s.removeAllRanges(); s.addRange(r);"
+)
+gorunt("blog-kod-blogu", "editor", "/blog/1/", "[data-editor]", KOD_BLOGUNA)
 gorunt("kullanicilar", "baskan", "/kullanicilar/", ".icerik")
 gorunt("davet", "baskan", "/kullanicilar/davet/", "main form.ust-bosluk")
 

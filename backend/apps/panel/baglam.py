@@ -19,6 +19,7 @@ def menu(request):
         ogeler.append(("Duyurular", "panel:duyurular", ad.startswith("duyuru")))
         ogeler.append(("Formlar", "panel:formlar", ad.startswith("form")))
         ogeler.append(("Ekip", "panel:ekip", ad.startswith("ekip")))
+        ogeler.append(("Blog", "panel:blog", ad.startswith("blog")))
         ogeler.append(("Kaynaklar", "panel:kaynaklar", ad.startswith("kaynak")))
     if kullanicilari_yonetebilir_mi(k):
         ogeler.append(("Kullanıcılar", "panel:kullanicilar", ad.startswith("kullanici")))

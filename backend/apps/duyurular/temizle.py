@@ -10,6 +10,11 @@ Görseller (``img``) yalnızca panelden yüklenmiş, sunucuda yeniden kodlanmı�
 adresini gösterebilir (``/medya/duyurular/gorseller/<32 hex>.jpg``). Dış adresli, ``data:`` veya
 başka bir yoldaki görsel ``src``'siz kalır ve tamamen atılır; böylece metin dışarıdan görsel çekmez
 (izleme pikseli, karışık içerik) ve yalnızca EXIF'i silinmiş dosyalar gösterilir.
+
+Blog yazılarında (``kod=True``, K-40) ayrıca ``pre`` ve ``code`` serbesttir: kod bloğu
+``<pre><code class="language-python">…</code></pre>``, satır içi kod ``<code>…</code>``. ``class`` yalnızca
+``KOD_DILLERI``'ndeki bir dil için ``language-<dil>`` olabilir; başka sınıf atılır. Kod metni HTML olarak
+kaçışlıdır; site derlenirken renklendirilir (frontend, Shiki).
 """
 
 import re
@@ -20,6 +25,19 @@ from django.conf import settings
 ETIKETLER = frozenset(
     {"p", "br", "h2", "h3", "strong", "em", "a", "ul", "ol", "li", "blockquote", "img", "figure", "figcaption"}
 )
+KOD_ETIKETLERI = frozenset({"pre", "code"})
+# Editördeki dil listesi (editor.js) ve sitedeki renklendirme (Shiki) bu adları kullanır.
+KOD_DILLERI = {
+    "python": "Python",
+    "bash": "Bash",
+    "json": "JSON",
+    "yaml": "YAML",
+    "sql": "SQL",
+    "javascript": "JavaScript",
+    "latex": "LaTeX",
+    "plaintext": "Düz metin",
+}
+_KOD_SINIFI = re.compile(r"^language-([a-z]+)$")
 IZINLI_ADRES_ONEKLERI = ("https://", "mailto:")
 GORSEL_KLASORU = "duyurular/gorseller"
 BELGE_KLASORU = "duyurular/belgeler"
@@ -46,15 +64,22 @@ def _nitelik_suzgeci(etiket: str, nitelik: str, deger: str) -> str | None:
         return deger if gorsel_adresi_deseni().match(deger) else None
     if etiket == "img" and nitelik == "alt":
         return " ".join(deger.split())[:ALT_EN_FAZLA]
+    if etiket == "code" and nitelik == "class":
+        eslesme = _KOD_SINIFI.match(deger.strip())
+        return deger.strip() if eslesme and eslesme.group(1) in KOD_DILLERI else None
     return deger
 
 
-def html_temizle(html: str) -> str:
+def html_temizle(html: str, kod: bool = False) -> str:
+    """``kod=True`` yalnızca blog yazılarında: kod bloğu ve satır içi koda izin verir."""
+    nitelikler = {"a": {"href"}, "img": {"src", "alt"}}
+    if kod:
+        nitelikler["code"] = {"class"}
     temiz = nh3.clean(
         html or "",
-        tags=set(ETIKETLER),
+        tags=set(ETIKETLER | KOD_ETIKETLERI) if kod else set(ETIKETLER),
         clean_content_tags={"script", "style"},
-        attributes={"a": {"href"}, "img": {"src", "alt"}},
+        attributes=nitelikler,
         url_schemes={"https", "mailto"},
         attribute_filter=_nitelik_suzgeci,
         link_rel="noopener noreferrer",

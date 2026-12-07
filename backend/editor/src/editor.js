@@ -6,6 +6,10 @@
  * PDF de panelden yüklenir ve metne, görünen adıyla bir bağlantı olarak girer (yalnızca kendi PDF klasörümüz).
  * Sunucu, gelen HTML'i her kayıtta nh3 ile yeniden temizler; buradaki kısıtlar yalnızca kolaylıktır.
  *
+ * Blog yazılarında (kutuda data-kod, K-40) ayrıca satır içi kod ve kod bloğu vardır. Kod bloğunun dili
+ * araç çubuğundaki listeden seçilir; liste sayfadaki <script id="kod-dilleri"> içindedir (temizle.py, KOD_DILLERI).
+ * Çıktı: <pre><code class="language-python">…</code></pre>. Kod bloğunda Tab girinti yapar (4 boşluk).
+ *
  * JavaScript kapalıysa sayfadaki <textarea name="govde"> olduğu gibi kullanılır.
  * Derlemek için: cd backend/editor && npm ci && npm run build
  */
@@ -87,6 +91,22 @@ const DUGMELER = [
   },
   { ad: 'Alıntı', komut: (e) => e.chain().focus().toggleBlockquote().run(), aktif: (e) => e.isActive('blockquote') },
   { ayrac: true },
+  {
+    ad: 'Kod',
+    ipucu: 'Satır içi kod, ör. bir fonksiyon adı',
+    kod: true,
+    komut: (e) => e.chain().focus().toggleCode().run(),
+    aktif: (e) => e.isActive('code'),
+  },
+  {
+    ad: 'Kod bloğu',
+    ipucu: 'Birkaç satırlık kod; dili yandaki listeden seçilir',
+    kod: true,
+    komut: (e) => e.chain().focus().toggleCodeBlock().run(),
+    aktif: (e) => e.isActive('codeBlock'),
+  },
+  { dil: true },
+  { ayrac: true, kod: true },
   { ad: 'Bağlantı', baglanti: true, aktif: (e) => e.isActive('link') },
   { ad: 'Görsel', gorsel: true, aktif: (e) => e.isActive('gorsel') },
   { ad: 'PDF', belge: true },
@@ -153,6 +173,12 @@ function kur(kutu) {
   const gorselHata = oge('p', { class: 'form-hata', role: 'alert', hidden: '' });
   gorselFormu.append(dosyaGirdisi, altGirdisi, gorselEkle, gorselKaldir, gorselVazgec, gorselHata);
 
+  // Kod (yalnızca blog): dil listesi sunucudan gelir; ilk dil (Python) varsayılandır.
+  const kodVar = 'kod' in kutu.dataset;
+  const dilVerisi = document.getElementById('kod-dilleri');
+  const diller = kodVar && dilVerisi ? JSON.parse(dilVerisi.textContent) : {};
+  const varsayilanDil = Object.keys(diller)[0] || null;
+
   const yuzey = oge('div', { class: 'editor-yuzey' });
   alan.hidden = true;
   alan.after(cubuk, baglantiFormu, gorselFormu, belgeFormu, yuzey);
@@ -163,8 +189,10 @@ function kur(kutu) {
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
-        code: false,
-        codeBlock: false,
+        code: kodVar ? {} : false,
+        codeBlock: kodVar
+          ? { defaultLanguage: varsayilanDil, enableTabIndentation: true, tabSize: 4, HTMLAttributes: { spellcheck: 'false' } }
+          : false,
         horizontalRule: false,
         strike: false,
         underline: false,
@@ -189,7 +217,19 @@ function kur(kutu) {
   });
 
   const dugmeler = [];
+  let dilSecici = null;
   for (const tanim of DUGMELER) {
+    if (tanim.kod && !kodVar) continue;
+    if (tanim.dil) {
+      if (!kodVar) continue;
+      dilSecici = oge('select', { 'aria-label': 'Kod bloğunun dili', class: 'editor-dil' });
+      for (const [deger, ad] of Object.entries(diller)) dilSecici.append(oge('option', { value: deger }, ad));
+      dilSecici.addEventListener('change', () => {
+        editor.chain().focus().updateAttributes('codeBlock', { language: dilSecici.value }).run();
+      });
+      cubuk.append(dilSecici);
+      continue;
+    }
     if (tanim.ayrac) {
       cubuk.append(oge('span', { class: 'editor-ayrac', 'aria-hidden': 'true' }));
       continue;
@@ -426,6 +466,12 @@ function kur(kutu) {
     for (const [d, tanim] of dugmeler) {
       if (tanim.aktif) d.setAttribute('aria-pressed', String(tanim.aktif(editor)));
       if (tanim.etkin) d.disabled = !tanim.etkin(editor);
+    }
+    if (dilSecici) {
+      // Dil listesi yalnızca imleç bir kod bloğundayken çıkar ve o bloğun dilini gösterir.
+      const blokta = editor.isActive('codeBlock');
+      dilSecici.hidden = !blokta;
+      if (blokta) dilSecici.value = editor.getAttributes('codeBlock').language || 'plaintext';
     }
   }
   function esitle() {

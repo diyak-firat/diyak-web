@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import aydinlatma, duyurular, sorun, yardim, ekip, formlar, hesabim, kaynaklar, yanitlar, islem_kaydi, kullanicilar, views
+from . import aydinlatma, blog, duyurular, sorun, yardim, ekip, formlar, hesabim, kaynaklar, yanitlar, islem_kaydi, kullanicilar, views
 
 app_name = "panel"
 
@@ -71,6 +71,19 @@ urlpatterns = [
     path("ekip/degisiklik/<int:pk>/onayla/", ekip.degisiklik_onayla, name="ekip_degisiklik_onayla"),
     path("ekip/degisiklik/<int:pk>/duzeltme-iste/", ekip.degisiklik_duzeltme, name="ekip_degisiklik_duzeltme"),
     path("ekip/degisiklik/<int:pk>/geri-cek/", ekip.degisiklik_geri_cek, name="ekip_degisiklik_geri_cek"),
+    path("blog/", blog.liste, name="blog"),
+    path("blog/yeni/", blog.yeni, name="blog_yeni"),
+    path("blog/<int:pk>/", blog.detay, name="blog_yazi"),
+    path("blog/<int:pk>/onizleme/", blog.onizleme, name="blog_onizleme"),
+    path("blog/<int:pk>/onaya-gonder/", blog.onaya_gonder, name="blog_onaya_gonder"),
+    path("blog/<int:pk>/onayla/", blog.onayla, name="blog_onayla"),
+    path("blog/<int:pk>/duzeltme-iste/", blog.duzeltme_iste, name="blog_duzeltme_iste"),
+    path("blog/<int:pk>/geri-cek/", blog.geri_cek, name="blog_geri_cek"),
+    path("blog/<int:pk>/yayindan-kaldir/", blog.yayindan_kaldir, name="blog_yayindan_kaldir"),
+    path("blog/<int:pk>/sil/", blog.sil, name="blog_sil"),
+    path("blog/<int:pk>/silme-istegi/", blog.silme_istegi, name="blog_silme_istegi"),
+    path("blog/<int:pk>/silme-istegi/<int:istek_pk>/onayla/", blog.silme_istegini_onayla, name="blog_silme_onayla"),
+    path("blog/<int:pk>/silme-istegi/<int:istek_pk>/reddet/", blog.silme_istegini_reddet, name="blog_silme_reddet"),
     path("kaynaklar/", kaynaklar.liste, name="kaynaklar"),
     path("kaynaklar/yeni/", kaynaklar.yeni, name="kaynak_yeni"),
     path("kaynaklar/<int:pk>/", kaynaklar.detay, name="kaynak"),

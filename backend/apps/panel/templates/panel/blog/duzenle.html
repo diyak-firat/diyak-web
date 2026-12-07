@@ -1,0 +1,105 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block baslik %}{% if yazi %}{{ yazi.baslik }}{% else %}Yeni yazı{% endif %} · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik"><a href="{% url 'panel:blog' %}">Blog</a></p>
+    <h1>{% if yazi %}Yazıyı düzenle{% else %}Yeni yazı{% endif %}</h1>{% include "panel/yardim/_baglanti.html" with konu="blog" %}
+  </div>
+  {% if yazi %}<div class="etiketler">{% include "panel/duyurular/_durum.html" with d=yazi %}</div>{% endif %}
+</header>
+
+{% if yazi.durum == 'taslak' and yazi.onay_notu %}
+<div class="bilgi bolum-ici"><p><strong>Yönetim Kurulu düzeltme istedi:</strong></p><p class="ust-bosluk">{{ yazi.onay_notu|linebreaksbr }}</p></div>
+{% endif %}
+{% if yazi.durum == 'yayinda' %}
+<p class="bilgi bolum-ici">Bu yazı yayında. Kaydettiğiniz değişiklik onay beklemeden sitede görünür ve işlem kaydına yazılır.</p>
+{% endif %}
+
+<div class="duzen-iki">
+  <form method="post" enctype="multipart/form-data" novalidate data-blog-formu data-kaydedilmemis-uyari>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-hata" role="alert">{% for h in form.non_field_errors %}<p>{{ h }}</p>{% endfor %}</div>{% endif %}
+    {% with a=form.baslik %}{% include "panel/_alan.html" %}{% endwith %}
+    {% with a=form.ozet %}{% include "panel/_alan.html" %}{% endwith %}
+    <div class="alan-cifti">
+      {% with a=form.yazar %}{% include "panel/_alan.html" %}{% endwith %}
+      {% with a=form.konular %}{% include "panel/_alan.html" %}{% endwith %}
+    </div>
+    <datalist id="konu-onerileri">{% for k in konu_onerileri %}<option value="{{ k }}">{% endfor %}</datalist>
+
+    <fieldset class="alan-grubu">
+      <legend>Özetlenen makale <span class="ikincil">(isteğe bağlı; yazı bir makalenin özetiyse)</span></legend>
+      {% with a=form.makale_baslik %}{% include "panel/_alan.html" %}{% endwith %}
+      {% with a=form.makale_yazarlar %}{% include "panel/_alan.html" %}{% endwith %}
+      <div class="alan-cifti">
+        {% with a=form.makale_yer %}{% include "panel/_alan.html" %}{% endwith %}
+        {% with a=form.makale_yil %}{% include "panel/_alan.html" %}{% endwith %}
+      </div>
+      {% with a=form.makale_baglanti %}{% include "panel/_alan.html" %}{% endwith %}
+    </fieldset>
+
+    <fieldset class="alan-grubu kapak-grubu">
+      <legend>Kapak görseli <span class="ikincil">(isteğe bağlı)</span></legend>
+      {% if yazi.kapak_gorseli %}
+      <p class="form-yardim">Yüklü kapak görseli:</p>
+      <img class="kapak-kucuk" src="{{ yazi.kapak_gorseli.url }}" alt="">
+      <div class="form-alan">
+        <label for="{{ form.kapak.id_for_label }}">Kapak görselini değiştir</label>
+        <input type="file" name="kapak" id="{{ form.kapak.id_for_label }}" accept="image/jpeg,image/png,image/webp" data-dosya-secici data-dugme="Başka görsel seç" data-yuklu="Yüklü görsel kalacak">
+        <p class="form-yardim">Yalnızca değiştirmek istiyorsanız yeni bir görsel seçin.</p>
+        {% for h in form.kapak.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+      </div>
+      {% else %}
+      <div class="form-alan">
+        <label for="{{ form.kapak.id_for_label }}">{{ form.kapak.label }}</label>
+        <input type="file" name="kapak" id="{{ form.kapak.id_for_label }}" accept="image/jpeg,image/png,image/webp" data-dosya-secici data-dugme="Görsel seç" data-yuklu="Görsel seçilmedi">
+        <p class="form-yardim">{{ form.kapak.help_text }}</p>
+        {% for h in form.kapak.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      {% with a=form.kapak_alt %}{% include "panel/_alan.html" %}{% endwith %}
+      {% if yazi.kapak_gorseli %}{% with a=form.kapak_kaldir %}{% include "panel/_onay_alani.html" %}{% endwith %}{% endif %}
+    </fieldset>
+
+    <div class="form-alan form-alan-genis" data-editor data-kod data-etiket="govde-etiketi" data-gorsel-adresi="{% url 'panel:duyuru_gorsel' %}" data-gorsel-oneki="{{ gorsel_oneki }}" data-belge-adresi="{% url 'panel:duyuru_belge' %}" data-belge-oneki="{{ belge_oneki }}">
+      <label id="govde-etiketi" for="{{ form.govde.id_for_label }}">{{ form.govde.label }}</label>
+      <p class="form-yardim">Kod eklemek için “Kod bloğu”na basın ve dilini seçin; kodu yapıştırın. Tab tuşu kod bloğunda girinti yapar. Sitede kod renklendirilir ve yanında “Kopyala” düğmesi çıkar.</p>
+      {{ form.govde }}
+      <noscript><p class="form-yardim">JavaScript kapalı: metni paragraflar halinde yazın. Kod için &lt;pre&gt;&lt;code class="language-python"&gt;…&lt;/code&gt;&lt;/pre&gt; kullanılabilir.</p></noscript>
+      {% for h in form.govde.errors %}<p class="form-hata" role="alert">{{ h }}</p>{% endfor %}
+    </div>
+    <div class="dugmeler">
+      <button type="submit" name="islem" value="kaydet" class="dugme-ikincil">Kaydet</button>
+      {% if not yazi or yazi.durum == 'taslak' or yazi.durum == 'kaldirildi' %}
+      <button type="submit" name="islem" value="onaya_gonder">Onaya gönder</button>
+      {% if yk %}<button type="submit" name="islem" value="yayimla">Onayla ve yayımla</button>{% endif %}
+      {% endif %}
+      {% if yazi %}<a href="{% url 'panel:blog_onizleme' yazi.pk %}" target="_blank" rel="noopener">Tam sayfa önizleme<span class="ikincil"> (son kaydedilen hal, yeni sekmede)</span></a>{% endif %}
+    </div>
+    {% if yk and not yazi or yk and yazi.durum != 'yayinda' %}<p class="ikincil ust-bosluk">“Onayla ve yayımla”: kendi hazırladığınız içeriği onaylarsınız; işlem kaydında öyle görünür.</p>{% endif %}
+  </form>
+
+  <section class="onizleme-kutu" aria-labelledby="onizleme-baslik">
+    <h2 id="onizleme-baslik" class="ust-baslik">Önizleme</h2>
+    {% include "panel/blog/_onizleme.html" with kapak=yazi.kapak_gorseli kapak_alt=yazi.kapak_alt baslik=form.baslik.value ozet=form.ozet.value yazar=form.yazar.value konular=yazi.konular govde=yazi.govde tarih=yazi.yayin_tarihi|default:simdi makale_baslik=form.makale_baslik.value makale_yazarlar=form.makale_yazarlar.value makale_yer=form.makale_yer.value makale_yil=form.makale_yil.value %}
+  </section>
+</div>
+
+{% if yazi %}
+<section class="bolum" aria-labelledby="diger-islemler">
+  <h2 id="diger-islemler">Diğer işlemler</h2>
+  {% include "panel/blog/_silme_bekleyen.html" %}
+  <div class="dugmeler dugmeler-sik">
+    {% if yazi.durum == 'yayinda' and yk %}<a class="dugme dugme-ikincil" href="{% url 'panel:blog_yayindan_kaldir' yazi.pk %}">Yayından kaldır</a>{% endif %}
+    {% include "panel/blog/_silme.html" %}
+  </div>
+  <p class="ikincil ust-bosluk">Hazırlayan: {{ yazi.olusturan.get_full_name|default:yazi.olusturan.email|default:"—" }}{% if yazi.onaylayan %} · Onaylayan: {{ yazi.onaylayan.get_full_name|default:yazi.onaylayan.email }}{% endif %}{% if yazi.yayin_tarihi %} · İlk yayın: {{ yazi.yayin_tarihi|date:"d.m.Y H:i" }}{% endif %}</p>
+</section>
+{% endif %}
+{{ kod_dilleri|json_script:"kod-dilleri" }}
+<script src="{% static 'panel/editor.js' %}" defer></script>
+<script src="{% static 'panel/blog.js' %}" defer></script>
+<script src="{% static 'panel/kaydedilmemis.js' %}" defer></script>
+{% endblock %}

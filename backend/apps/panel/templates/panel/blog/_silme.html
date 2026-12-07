@@ -1,0 +1,17 @@
+{% load static %}{# Silme (K-32, K-36). Sil düğmesi önce onay penceresini açar (silme.js); JavaScript kapalıysa ayrı onay sayfası. #}
+{% if silebilir and not bekleyen_silme %}<a class="dugme dugme-ikincil" href="{% url 'panel:blog_sil' yazi.pk %}" data-silme-ac>Sil</a>{% endif %}
+{% if silme_istegi_gonderebilir %}<a class="dugme dugme-ikincil" href="{% url 'panel:blog_silme_istegi' yazi.pk %}">Silme isteği gönder</a>{% endif %}
+{% if silebilir %}
+<dialog class="pencere" data-silme-penceresi aria-labelledby="silme-penceresi-baslik">
+  <form method="post" action="{{ silme_adresi }}">
+    {% csrf_token %}
+    <h2 id="silme-penceresi-baslik">“{{ yazi.baslik }}” silinsin mi?</h2>
+    <p>{% include "panel/blog/_silme_metni.html" %}</p>
+    <div class="dugmeler">
+      <button type="submit">Evet, sil</button>
+      <button type="button" class="dugme-ikincil" data-silme-kapat>Vazgeç</button>
+    </div>
+  </form>
+</dialog>
+<script src="{% static 'panel/silme.js' %}" defer></script>
+{% endif %}

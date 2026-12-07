@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.ekip",
     "apps.formlar",
     "apps.kaynaklar",
+    "apps.blog",
     "apps.panel",
 ]
 

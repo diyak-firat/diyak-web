@@ -1,0 +1,11 @@
+{% extends "panel/yardim/_sayfa.html" %}
+{% block anlatim %}
+<p>Sitedeki <em>Blog</em> sayfası <strong>Blog</strong> ekranından yönetilir. Yazılar çoğunlukla bir makalenin teknik özetidir; içinde kod bulunabilir.</p>
+<ol class="yardim-adimlar">
+  <li><strong>Yeni yazı</strong>: başlık ve özet (blog listesinde görünür). İsteğe bağlı olarak yazarın adı (yalnızca kişinin onayıyla) ve en fazla 5 konu (virgülle; daha önce kullanılan konular öneri olarak çıkar, aynı konuyu aynı yazın).</li>
+  <li><strong>Özetlenen makale</strong>: yazı bir makalenin özetiyse makalenin adı, yazarları, yayımlandığı yer, yılı ve bağlantısı (arXiv, DOI; yalnızca https://). Sitede yazının başında kutu olarak görünür.</li>
+  <li><strong>Kod</strong>: metinde araç çubuğundaki <em>Kod bloğu</em>na basın, kodu yapıştırın ve yandaki listeden dilini seçin (Python, Bash, JSON …). Tab tuşu kod bloğunda girinti yapar; bloktan çıkmak için art arda üç kez Enter'a basın. Bir fonksiyon adı gibi kısa kodlar için <em>Kod</em> düğmesi satır içinde kullanılır.
+    {% include "panel/yardim/_gorsel.html" with dosya="blog-kod-blogu" alt="Blog editöründe Python kod bloğu ve dil listesi" %}</li>
+  <li>Panelde kod tek renk görünür; sitede renklendirilir ve her bloğun üstünde dil adı ile <em>Kopyala</em> düğmesi çıkar. Sonra <strong>Onaya gönder</strong>. Onay, düzeltme ve silme duyurularla aynıdır.</li>
+</ol>
+{% endblock %}

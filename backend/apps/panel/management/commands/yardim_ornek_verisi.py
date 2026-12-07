@@ -50,8 +50,11 @@ class Command(BaseCommand):
         if opts["oturumlar"]:
             self.stdout.write(json.dumps({ad: self._oturum(k) for ad, k in kisiler.items()}))
             return
+        from apps.blog.models import Yazi
         from apps.duyurular.models import Duyuru
 
+        if not Yazi.objects.exists():
+            self._blog(kisiler)  # blog sonradan eklendi; eski sahte veritabanına da kurulur
         if Duyuru.objects.exists():
             self.stdout.write("Sahte veri zaten kurulu.")
             return
@@ -177,6 +180,21 @@ class Command(BaseCommand):
         akis.onayla(k["baskan"], akis.onaya_gonder(k["editor"], eski))
         duyuru.silme_istegi_gonder(k["editor"], eski, "Aynı duyuru iki kez yayımlanmış; diğeri kalsın.")
         self._ekip(k)
+
+    def _blog(self, k: dict) -> None:
+        """Kod bloklu taslak yazı (blog/1)."""
+        from apps.blog import servisler as blog
+
+        blog.kaydet_yazi(k["editor"], {
+            "baslik": "Attention Is All You Need: Transformer'ı kısaca okumak",
+            "ozet": "Dikkat mekanizmasını tek başına kullanan mimarinin özeti ve küçük bir PyTorch örneği.",
+            "yazar": "Ayşe Yılmaz", "konular": ["NLP", "Transformer"],
+            "makale_baslik": "Attention Is All You Need", "makale_yazarlar": "A. Vaswani ve diğerleri",
+            "makale_yer": "NeurIPS", "makale_yil": 2017, "makale_baglanti": "https://arxiv.org/abs/1706.03762",
+            "govde": '<p>Ölçeklenmiş nokta çarpımı dikkati:</p><pre><code class="language-python">import torch\n\n'
+                     'def dikkat(q, k, v):\n    skor = q @ k.transpose(-2, -1) / k.size(-1) ** 0.5\n'
+                     '    return torch.softmax(skor, dim=-1) @ v\n</code></pre>',
+        })
 
     def _ekip(self, k: dict) -> None:
         from apps.ekip import servisler as ekip

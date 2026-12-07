@@ -1,0 +1,41 @@
+{% extends "panel/base.html" %}
+{% block baslik %}Blog · DİYAK Panel{% endblock %}
+{% block icerik %}
+<header class="sayfa-basi">
+  <div>
+    <p class="ust-baslik">Blog</p>
+    <h1>Blog yazıları</h1>{% include "panel/yardim/_baglanti.html" with konu="blog" %}
+  </div>
+  {% if yeni_yazabilir %}<a class="dugme" href="{% url 'panel:blog_yeni' %}">Yeni yazı</a>{% endif %}
+</header>
+
+<form method="get" class="filtre" aria-label="Yazıları filtrele">
+  <div class="form-alan">
+    <label for="durum">Durum</label>
+    <select id="durum" name="durum">
+      <option value="">Tümü</option>
+      {% for deger, ad in durumlar %}<option value="{{ deger }}"{% if deger == secili_durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="dugme-ikincil">Filtrele</button>
+</form>
+
+<div class="tablo-kutu">
+  <table>
+    <thead><tr><th scope="col">Başlık</th><th scope="col">Konular</th><th scope="col">Durum</th><th scope="col">Hazırlayan</th><th scope="col">Son değişiklik</th></tr></thead>
+    <tbody>
+      {% for y in yazilar %}
+      <tr>
+        <td><a href="{% url 'panel:blog_yazi' y.pk %}">{{ y.baslik }}</a>{% if y.durum == 'taslak' and y.onay_notu %} <span class="etiket etiket-cizgi">Düzeltme istendi</span>{% endif %}</td>
+        <td>{{ y.konular|join:", "|default:"—" }}</td>
+        <td>{% include "panel/duyurular/_durum.html" with d=y %}</td>
+        <td>{% if y.olusturan %}{{ y.olusturan.get_full_name|default:y.olusturan.email }}{% else %}—{% endif %}</td>
+        <td class="tarih">{{ y.guncelleme|date:"d.m.Y H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="bos-durum">{% if secili_durum %}Bu filtreye uyan yazı yok.{% elif yeni_yazabilir %}Henüz yazı yok. İlk yazıyı hazırlamak için “Yeni yazı”ya basın.{% else %}Henüz yazı yok.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
