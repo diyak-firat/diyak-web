@@ -3,7 +3,7 @@
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
 **Faz:** 1 — statik site yayında değil; Faz 2 paneli geliştiriliyor (A1–A6 bitti; sıradaki işler yayın hazırlığı ve içerik)
-**Son güncelleme:** 2026-11-29
+**Son güncelleme:** 2026-12-07
 
 ## Şu an
 
@@ -18,6 +18,15 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Organizasyon ayarları → Code security: **Secret scanning** ve **Push protection**'ı organizasyon genelinde aç (`diyak-web` reposunda 2026-11-28'de açıldı)
 - [ ] Gizli operasyon bilgileri için yer: organizasyonda private `diyak-ops` reposu veya parola yöneticisi; erişim yalnızca teknik sorumlular ve Başkan
 - [ ] Bilgi İşlem'den alt alan adı talep et (ör. `diyak.firat.edu.tr`), `astro.config.mjs` içindeki `site` değerini güncelle. RSS ve canonical bağlantıları bu değerden üretilir; şu an `diyak.example.org`
+
+**Hesaplar ve e-posta** (servis hesapları tek kişiye bağlı kalmasın)
+- [ ] Topluluğa ait bir e-posta adresi (tercihen Bilgi İşlem'den). Aşağıdaki servis hesaplarının sahibi bu adres olur, kişisel adres olmaz
+- [ ] Hesaplar bu adresle açılır veya ona devredilir: Cloudflare, VPS sağlayıcısı, healthchecks.io, Sentry / uptime izleme, GitHub organizasyonu (fatura ve kurtarma e-postası). Kişisel adresle geçici açılan hesap sonra devredilir
+- [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan): ikinci kişi Owner / Super Admin üye olarak eklenir
+- [ ] 2FA tek kişinin telefonuna bağlı değil: TOTP gizli anahtarı ve kurtarma kodları parola yöneticisinde veya `diyak-ops`'ta, en az iki kişinin erişiminde (repoya asla girmez)
+- [ ] Panelin e-posta gönderimi (SMTP; davet olmadan hesap açılamaz): önce Bilgi İşlem'in SMTP sunucusu sorulur. Değerler sunucudaki `.env`'e yazılır: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DJANGO_DEFAULT_FROM_EMAIL`
+- [ ] SMTP hazır değilken ilk Başkan hesabı: `manage.py ilk_yonetici <eposta> --bitis <tarih> --eposta-gonderme` (davet bağlantısı ekrana yazılır, kişiye güvenli yoldan iletilir)
+- [ ] Görev devrinde (dönem sonu): ayrılan kişinin servis yetkileri kaldırılır, parola yöneticisindeki ortak şifreler ve kurtarma kodları yenilenir
 
 **Gerçek içerik ve görseller**
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
