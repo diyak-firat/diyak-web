@@ -232,7 +232,7 @@ formlar.Form
 
 formlar.Yanit
   form              → Form
-  sira              formun kendi içindeki yanıt numarası (#1, #2…); tablo, CSV ve silme onayında görünür
+  sira              formun kendi içindeki yanıt numarası (#1, #2…, geliş sırası); tablo ve CSV bu sıraya göre dizilir, silme onayında ve işlem kaydında görünür
   cevaplar          JSON {alan_id: değer}   (tüm alanlar, varsayılanlar dahil)
   tekil_deger       tekil_alan seçildiyse onun normalize edilmiş değeri
   tekil_kilit       form tek yanıt kabul ediyorsa tekil_deger'in kopyası; (form, tekil_kilit) benzersiz

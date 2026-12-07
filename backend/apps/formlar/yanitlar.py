@@ -158,11 +158,11 @@ def isaretle(kullanici, form: Form, degisiklikler: dict[int, dict]) -> int:
 
 
 def yanit_sil(kullanici, yanit: Yanit) -> None:
-    """Kişi talebiyle tek yanıtın silinmesi (§8). Kayıtta yalnızca yanıt kimliği bulunur."""
+    """Kişi talebiyle tek yanıtın silinmesi (§8). Kayıtta yanıt kimliği ve formdaki numarası bulunur, içeriği bulunmaz."""
     if not silebilir_mi(kullanici):
         raise PermissionDenied("Yanıtı yalnızca Yönetim Kurulu silebilir.")
     with transaction.atomic():
-        kaydet(Eylem.YANIT_SILME, kullanici=kullanici, nesne=yanit, ayrinti={"form": yanit.form_id})
+        kaydet(Eylem.YANIT_SILME, kullanici=kullanici, nesne=yanit, ayrinti={"form": yanit.form_id, "yanit_no": yanit.sira})
         yanit.delete()
 
 
@@ -187,7 +187,7 @@ def csv_uret(kullanici, form: Form) -> bytes:
         baslik.append("Açık rıza")
     baslik.append("Aydınlatma metni sürümü")
     yazici.writerow([_csv_hucresi(b) for b in baslik])
-    for y in form.yanitlar.select_related("aydinlatma_surumu").order_by("gonderim", "pk"):
+    for y in form.yanitlar.select_related("aydinlatma_surumu").order_by("sira"):
         satir = [y.sira, timezone.localtime(y.gonderim).strftime("%d.%m.%Y %H:%M")]
         if form.kayit_usulu != KayitUsulu.ANKET:
             satir.append(y.get_durum_display())
