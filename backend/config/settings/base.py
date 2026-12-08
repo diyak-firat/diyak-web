@@ -107,6 +107,10 @@ ISTEMCI_IP_BASLIGI = env("DJANGO_ISTEMCI_IP_BASLIGI", "")
 # verilebilir (ör. teknik ekibin ortak kutusu). Kişi başına saatte en fazla SORUN_BILDIRIM_SINIRI.
 SORUN_BILDIRIM_EPOSTASI = env("SORUN_BILDIRIM_EPOSTASI", "").strip()
 SORUN_BILDIRIM_SINIRI = int(env("SORUN_BILDIRIM_SINIRI", "5"))
+# Gece görevleri (gece_zamanlayici): her gün bu saatte (Türkiye saati, SS:DD). Yedekler saat başında
+# alındığından buçukta çalışır. İzleme adresi (healthchecks.io vb.) gizlidir, yalnızca sunucudaki .env'de.
+GECE_SAATI = env("GECE_SAATI", "03:30")
+GECE_IZLEME_ADRESI = env("GECE_IZLEME_ADRESI", "").strip()
 # Panelde yayına etki eden işlemden sonra sitenin yeniden derlenmesi (deploy hook; K-39). Adres gizlidir,
 # yalnızca sunucudaki .env'de tutulur. Boşsa derleme istenmez. Pencere içindeki işlemler birleşir.
 SITE_DERLEME_ADRESI = env("SITE_DERLEME_ADRESI", "").strip()
