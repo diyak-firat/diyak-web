@@ -424,7 +424,7 @@ Editör: form taslağı ──▶ onaya gönder ──▶ Yönetim Kurulu: kontr
 **Ziyaretçinin forma ulaşması (K-34):**
 
 - Etkinliğe bağlı form açıkken sitede etkinlik duyurusunun altında düğme çıkar: ilk gelen usulünde "Kayıt ol" (kontenjan dolunca "Yedek listeye kaydol"), başvuru usulünde "Başvur". Düğme `/api/duyurular/` içindeki `etkinlik.kayit` bilgisinden gelir.
-- Her formun panelinde **Paylaş** kutusu bulunur: bağlantı (sitenin alan adı altında, `KAYIT_ADRESI/kayit/<adres>/`), kopyalama düğmesi ve karekod (PNG ekran için, SVG baskı için). Etkinliğe bağlı olmayan formlar (üyelik kaydı, anket) yalnızca bu yolla paylaşılır.
+- Her formun panelinde **Paylaş** kutusu bulunur: bağlantı (`KAYIT_ADRESI/kayit/<adres>/`, ör. `kayit.<alan-adi>`; K-42), kopyalama düğmesi ve karekod (PNG ekran için, SVG baskı için). Etkinliğe bağlı olmayan formlar (üyelik kaydı, anket) yalnızca bu yolla paylaşılır.
 - **Kayıt sonrası:** gönderimden sonra formun mesajı ve varsa bağlantısı (ör. WhatsApp grubu) yalnızca simgeli bir kopyalama düğmesiyle gösterilir. Form tek yanıt kabul ediyorsa tarayıcı imzalı bir çerezle hatırlanır; kişi formu yeniden açarsa form yerine aynı mesaj ve bağlantı görünür. Çerez kişisel veri taşımaz (yalnızca formun ve yanıtın kimliği, imzalı).
 
 ### Ekip sayfası
