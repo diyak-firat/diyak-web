@@ -1,4 +1,5 @@
-# Her PR'da ve main'e her birleştirmede backend'i denetler: testler, migration, check --deploy, Bandit.
+# Her PR'da ve main'e her birleştirmede backend'i denetler: testler, migration, check --deploy, Bandit;
+# ayrıca ops/ betikleri (shellcheck ve yayın betiği testi).
 name: backend
 
 on:
@@ -57,3 +58,14 @@ jobs:
         run: uv run python manage.py check --deploy --fail-level WARNING
       - name: Statik güvenlik taraması (Bandit)
         run: uv run bandit -q -c pyproject.toml -r .
+
+  ops:
+    name: ops betikleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck ops/*.sh
+      - name: Yayın betiği (sahte docker ve git ile)
+        run: bash ops/yayinla_test.sh

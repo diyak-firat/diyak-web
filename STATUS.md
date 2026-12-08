@@ -70,7 +70,6 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Otomatik yedek, cron ve izleme servisi (OPERASYON.md §5)
 - [ ] Yedeğe `media` volume'ünü (ekip fotoğrafları, K-27) ekle; OPERASYON.md §5 buna göre güncellenmeli (onay gerek)
 - [ ] Gece görevlerinin izlenmesi: healthchecks.io'da "gece görevleri" kontrolü açılır, adresi sunucudaki `.env`'e `GECE_IZLEME_ADRESI` olarak yazılır (yedek izlemesiyle aynı hesap)
-- [ ] Yayın betiği: elle yedek olmadan migrate çalıştırmasın (OPERASYON.md §6)
 - [ ] Kayıt sayfası canlıya çıkarken: sunucudaki `.env`'de `PANEL_ALANI`, `KAYIT_ALANI`, `YONETIM_AGI` ve `COMPOSE_PROFILES=canli` doldurulsun (K-41)
 - [ ] Deneme ortamının canlının Caddy'si üzerinden açılması (OPERASYON.md §12: ortak `proxy` ağı ve `deneme-panel.` adresi); deneme ortamı kurulurken
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
@@ -93,6 +92,8 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Yayın betiği** repoda (`ops/yayinla.sh`, OPERASYON.md §6): bekleyen migration varken son 15 dakikada alınmış elle yedek yoksa durur; eş zamanlı yayın kilidi, `web` ve `gece` derlemesi, yayın sonrası sağlık denetimi ve geri dönüş sürümü. Sahte docker/git ile testi CI'da (`ops betikleri`, shellcheck)
+- [x] Silinenlere taşınan dosyaları geri alma: `manage.py silinen_dosyalari_geri_al`, OPERASYON.md §9-E
 - [x] **Gece görevleri her gece çalışıyor:** Compose'ta `gece` servisi (`gece_zamanlayici`, varsayılan 03:30, isteğe bağlı izleme sinyali); hiçbir kayıtta geçmeyen 7 günden eski yüklenmiş dosyalar `media/_silinenler/`'e taşınır, 30 gün sonra kalıcı silinir (toplu silmeye karşı güvenlik sınırı); `manage.py kullanilmayan_dosyalar` ile listelenir
 - [x] Karar: kendi alan adı, kayıt sayfaları `form.<alan-adi>`da (K-42)
 - [x] **Canlı ortamda Caddy** (K-41): TLS, panel ve kayıt adreslerinin ayrılması, Admin yalnızca VPN ağından, medya yol kuralları (form ekleri ve kaynak PDF'leri kapalı, duyuru belgeleri indirme olarak), ziyaretçi IP'si `X-Real-IP` ile, başlangıçta `collectstatic`, `.env` değerleri web servisine geçer; `secrets/` izinleri OPERASYON.md §3'te. Yerelde canlıya benzer ayrı bir Compose projesiyle denendi
