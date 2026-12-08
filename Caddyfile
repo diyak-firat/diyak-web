@@ -67,6 +67,10 @@
 	handle /medya/kaynaklar/belgeler/* {
 		respond 404
 	}
+	# Gece görevinin 30 gün beklettiği kullanılmayan dosyalar (apps/medya_temizligi.py).
+	handle /medya/_silinenler/* {
+		respond 404
+	}
 	# Duyuru ve blog metnindeki PDF'ler tarayıcıda çalıştırılmaz, her zaman indirilir.
 	handle /medya/duyurular/belgeler/* {
 		uri strip_prefix /medya

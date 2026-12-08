@@ -6,6 +6,33 @@
 # Dışarıya yalnızca Caddy açılır (80, 443). Caddy TLS'i sonlandırır, panelin statik dosyalarını ve
 # yüklenen görselleri sunar, geri kalanını Django'ya iletir (Caddyfile). Alan adları .env'de.
 
+# Django imajını kullanan servislerin (web, gece) ortak ayarları.
+x-django: &django
+  build:
+    context: ./backend
+    target: prod
+  restart: unless-stopped
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.production
+    DJANGO_SECRET_KEY_FILE: /run/secrets/django_secret_key
+    DJANGO_ALLOWED_HOSTS: ${PANEL_ALANI:-},${KAYIT_ALANI:-}
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://${PANEL_ALANI:-panel.invalid},https://${KAYIT_ALANI:-kayit.invalid}
+    PANEL_ADRESI: https://${PANEL_ALANI:-panel.invalid}
+    KAYIT_ADRESI: https://${KAYIT_ALANI:-kayit.invalid}
+    DB_HOST: db
+    DB_PASSWORD_FILE: /run/secrets/db_password
+    REDIS_URL: redis://redis:6379/0
+  env_file:
+    # E-posta (SMTP), deploy hook, sorun bildirimi vb. Yalnızca sunucuda; repoya girmez.
+    - path: .env
+      required: false
+  secrets: [db_password, django_secret_key]
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
 services:
   db:
     image: postgres:17
@@ -36,36 +63,22 @@ services:
     # "ports" YOK: yalnızca aynı ağdaki Django erişir.
 
   web:
-    build:
-      context: ./backend
-      target: prod
-    restart: unless-stopped
-    environment:
-      DJANGO_SETTINGS_MODULE: config.settings.production
-      DJANGO_SECRET_KEY_FILE: /run/secrets/django_secret_key
-      DJANGO_ALLOWED_HOSTS: ${PANEL_ALANI:-},${KAYIT_ALANI:-}
-      DJANGO_CSRF_TRUSTED_ORIGINS: https://${PANEL_ALANI:-panel.invalid},https://${KAYIT_ALANI:-kayit.invalid}
-      PANEL_ADRESI: https://${PANEL_ALANI:-panel.invalid}
-      KAYIT_ADRESI: https://${KAYIT_ALANI:-kayit.invalid}
-      DB_HOST: db
-      DB_PASSWORD_FILE: /run/secrets/db_password
-      REDIS_URL: redis://redis:6379/0
-    env_file:
-      # E-posta (SMTP), deploy hook, sorun bildirimi vb. Yalnızca sunucuda; repoya girmez.
-      - path: .env
-        required: false
-    secrets: [db_password, django_secret_key]
+    <<: *django
     volumes:
       # Yüklenen dosyalar (ekip fotoğrafları, kapaklar, PDF'ler). Yedeğe dahil edilmeli (STATUS.md).
       - media:/app/media
       # collectstatic çıktısı; Caddy salt okunur bağlar.
       - static:/app/staticfiles
     # "ports" YOK: yalnızca Caddy erişir. X-Real-IP başlığına güvenilmesi buna dayanır.
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+
+  # Gece görevleri (apps/accounts/management/commands/gece_zamanlayici.py): her gün GECE_SAATI'nde
+  # form kapatma, saklama süresi dolan yanıtları silme, kullanılmayan dosyaları silme vb. Yalnızca canlıda.
+  gece:
+    <<: *django
+    profiles: ['canli']
+    command: ['python', 'manage.py', 'gece_zamanlayici']
+    volumes:
+      - media:/app/media
 
   # Yalnızca canlı sunucuda: oradaki .env'de COMPOSE_PROFILES=canli. Yerelde ve deneme ortamında
   # başlamaz (deneme ortamı canlının Caddy'si üzerinden açılır; OPERASYON.md §12).
