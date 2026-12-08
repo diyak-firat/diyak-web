@@ -9,30 +9,25 @@ Bu belge sitenin teknik yapısını ve teknoloji seçimlerini anlatır. Kararlar
 3. **Güvenlik ve KVKK:** Üye ve başvuru verisi kişisel veridir. Yetkisiz erişime ve veri sızıntısına karşı baştan tasarlanır.
 4. **Agent dostu:** Kodun büyük kısmı Claude Code gibi agent'larla yazılacak. Bu yüzden yaygın framework'ler, açık klasör yapısı, güncel dokümanlar ve otomatik denetimler tercih edilir.
 
-"Ölçeklenebilir" burada mikroservis veya Kubernetes demek değil. Bu ölçekte tek bir PostgreSQL ve birkaç uygulama sunucusu yeterli. Asıl kural, uygulamanın **durumsuz (stateless)** olması: oturumlar Redis'te veya veritabanında, dosyalar object storage'da tutulur. Böylece büyüdükçe aynı container'dan bir tane daha açmak yeterli olur.
-
 ## Genel görünüm
 
 ```
-                 ┌───────────────────────────────┐
-  Ziyaretçi ───▶ │  CDN (Cloudflare Pages)        │   Faz 1: tüm site buradan sunulur
-                 │  Astro'nun ürettiği statik HTML│
-                 └──────────────┬────────────────┘
-                                │ Faz 2: yalnızca dinamik sayfalar
-                                ▼
-                 ┌───────────────────────────────┐
-                 │  Django API  (+ Django Admin)  │──▶ PostgreSQL
-                 │  durumsuz, birden çok kopya    │──▶ Redis (oturum, kuyruk)
-                 └──────────────┬────────────────┘
-                                │
-              ┌─────────────────┼──────────────────┐
-              ▼                 ▼                  ▼
-     Object storage       Arka plan işleri     E-posta servisi
-     (S3 uyumlu, private) (Celery/RQ: virüs
-                           taraması, e-posta)
+                   ┌──────────────────────────────────┐
+  Ziyaretçi ─────▶ │ Site: <alan-adi>                  │  Cloudflare Pages, statik HTML
+                   │ Astro'nun derlediği sayfalar       │  (gündem, blog, ekip, kaynaklar)
+                   └──────────────────────────────────┘
+                                  ▲ derleme sırasında /api/… okunur (K-38)
+                                  │ panelde yayın → deploy hook (K-39)
+  Yönetim ekibi ──▶ panel.<alan-adi> ┐
+                                     ├─▶ Caddy (TLS) ─▶ Django (gunicorn) ─▶ PostgreSQL
+  Form dolduran ──▶ form.<alan-adi>  ┘   yurt içi VPS     │                 ─▶ Valkey (önbellek, sayaç)
+                                                          ├─ media volume (yüklenen dosyalar)
+                                                          └─ gece: gece görevleri (03:30)
 ```
 
-## Faz 1: Statik site (şu an)
+Panel ve form adresleri Cloudflare'de "DNS only"dır: form verisi Cloudflare'den geçmez, doğrudan yurt içindeki sunucuya gelir (K-42).
+
+## Site
 
 | Katman | Seçim |
 | --- | --- |
@@ -40,10 +35,11 @@ Bu belge sitenin teknik yapısını ve teknoloji seçimlerini anlatır. Kararlar
 | Dil | TypeScript (strict) |
 | Stil | Sade CSS + tasarım değişkenleri (`src/styles/tokens.css`). UI kit yok |
 | Yazı tipleri | `@fontsource` paketleriyle kendi sunucumuzdan (Google Fonts'a istek yok) |
-| İçerik | Astro content collections: Markdown (`src/content/gundem/`) ve JSON (`src/data/`) |
-| JavaScript | Yalnızca küçük, bağımsız betikler: mobil menü, kaydırınca gizlenen üst menü, gündem filtresi |
-| Yayın | Cloudflare Pages: main'e birleşen her commit otomatik yayına çıkar, her PR için önizleme linki üretilir |
-| Alan adı | Bilgi İşlem'den alt alan adı (ör. `diyak.firat.edu.tr`) |
+| İçerik | Derlemede panelin API'sinden (`DIYAK_API`); API yoksa `src/content/` ve `src/data/` altındaki örnek dosyalardan |
+| Kod renklendirme | Shiki, derleme sırasında (blog) |
+| JavaScript | Yalnızca küçük, bağımsız betikler: mobil menü, kaydırınca gizlenen üst menü, gündem ve blog süzgeci, kopyala düğmeleri |
+| Yayın | Cloudflare Pages: main'e birleşen her commit ve panelde yapılan her yayın siteyi yeniden derler; her PR için önizleme linki üretilir |
+| Alan adı | Topluluğun kendi alan adı (ör. `diyak.org.tr`, K-42) |
 | Paket yöneticisi | npm, `package-lock.json` repoda |
 | Node | 22 LTS (`.nvmrc`) |
 
@@ -53,104 +49,105 @@ Bu belge sitenin teknik yapısını ve teknoloji seçimlerini anlatır. Kararlar
 frontend/
 ├── astro.config.mjs
 ├── public/                 Olduğu gibi kopyalanan dosyalar
-│   ├── favicon.svg
-│   ├── belgeler/           Üye kayıt formu, tüzük (PDF)
-│   ├── ekip/               Ekip fotoğrafları
-│   └── logolar/            FÜ ve SKS logoları
+│   ├── favicon.svg, og.png
+│   ├── belgeler/           Tüzük (PDF)
+│   └── logolar/            FÜ logosu
 └── src/
-    ├── config/site.ts      Site adı, iletişim, sosyal bağlantılar, menü
-    ├── content.config.ts   İçerik koleksiyonlarının şemaları
-    ├── content/gundem/     Gündem gönderileri (her biri bir .md dosyası)
-    ├── data/               ekip.json, kaynaklar.json
-    ├── lib/                Yardımcı fonksiyonlar (tarih biçimi, ekip şeması)
+    ├── config/site.ts      Site adı, iletişim, sosyal bağlantılar, menü, üye kayıt formu adresi
+    ├── content.config.ts   İçerik koleksiyonları ve şemaları (API veya dosya)
+    ├── content/            gundem/, blog/: örnek Markdown dosyaları
+    ├── data/               ekip.json, kaynaklar.json: örnek dosyalar
+    ├── lib/                api.mjs (API'den okuma, medyayı kopyalama), tarih, etiket, kod yardımcıları
     ├── styles/             tokens.css, global.css
     ├── layouts/            BaseLayout.astro
-    ├── components/         Header, Footer, Logo ve bölüm bileşenleri
-    └── pages/              index, ekip, gundem/, 404
+    ├── components/         Header, Footer, Logo ve bölüm bileşenleri (home, gundem, blog, ekip, kaynaklar)
+    └── pages/              index, gundem/, blog/ (RSS dahil), ekip, kaynaklar, 404
 ```
 
-### Neden backend olmadan başlıyoruz
+### Neden statik site
 
-Faz 1'deki her şey (gündem, ekip, yayınlar) birkaç haftada bir değişen içerik. Bunun için sunucu, veritabanı ve bakım yükü gerekmiyor. Statik site ücretsiz barınır, saldırı yüzeyi neredeyse sıfırdır ve trafik ne kadar artarsa artsın CDN'den sunulur. Faz 2 geldiğinde bu sayfalar yine statik kalır, backend yalnızca dinamik işleri üstlenir.
+Gündem, blog, ekip ve kaynaklar birkaç günde bir değişen içerik. Ziyaretçiye her istekte sunucudan sayfa üretmek gerekmiyor. Statik site ücretsiz barınır, saldırı yüzeyi neredeyse sıfırdır, trafik ne kadar artarsa artsın CDN'den sunulur ve panel sunucusu çökse bile site ayakta kalır. İçerik panelde yönetilir, yayımlanınca site yeniden derlenir.
 
-## Faz 2: Backend (planlanan)
-
-Faz 2, ilk gerçek dinamik ihtiyaçla başlar: çevrim içi üyelik başvurusu, proje başvurusu, dosya yükleme, üye paneli.
+## Panel (backend)
 
 | Katman | Seçim |
 | --- | --- |
-| Framework | **Django 5.2 LTS** (Python 3.12+) |
-| API | Django REST Framework, yalnızca salt okunur uç noktalar (K-23) |
-| Yönetim paneli | Kendi panelimiz (`panel.<alan-adi>`): duyurular, etkinlik kayıt formları, yanıtlar, ekip sayfası; sitenin tasarımıyla ([PANEL.md](PANEL.md)). Django Admin yalnızca teknik sorumlular için, VPN arkasında |
+| Framework | **Django 5.2 LTS** (Python 3.13) |
+| API | Django REST Framework, yalnızca salt okunur ve yalnızca yayımlanmış içerik (K-23) |
+| Yönetim paneli | Kendi panelimiz (`panel.<alan-adi>`), sitenin tasarımıyla ([PANEL.md](PANEL.md)). Django Admin yalnızca teknik sorumlular için, VPN arkasında |
+| Formlar | Herkese açık kayıt sayfaları `form.<alan-adi>/kayit/<slug>/` (K-42) |
+| Giriş | Şifre + TOTP zorunlu (`django-otp`), giriş kilidi (`django-axes`, IP saklanmaz), davetle hesap (K-25) |
+| Metin editörü | Tiptap, çıktısı `nh3` ile temizlenir (K-26) |
 | Veritabanı | PostgreSQL 17, kendi VPS'imizde Docker içinde; yedekleme ve kurtarma [OPERASYON.md](OPERASYON.md) |
-| Önbellek ve kuyruk | Redis |
-| Arka plan işleri | Celery veya RQ: e-posta, virüs taraması, ileride veri işleme |
-| Dosyalar | S3 uyumlu object storage (Cloudflare R2, MinIO vb.), private bucket |
-| Çalıştırma | Docker Compose: Django + Redis + Caddy (otomatik TLS) |
-| Sunucu (başlangıç) | Yurt içi VPS: 2 vCPU, 4 GB RAM, 40–80 GB SSD. Dosya yükleme ve virüs taraması (ClamAV) devreye girince 8 GB'a çıkılır |
+| Önbellek ve sayaçlar | Valkey (`django-redis`; K-28). Kalıcı veri tutmaz |
+| Dosyalar | Sunucu diskinde `media` volume'ü; yüklenen görseller Pillow ile işlenir, EXIF silinir (K-27). Kullanılmayan dosyalar gece temizlenir, yedeğe dahildir |
+| Gece görevleri | `gece` servisi: kapanışı geçen formu kapatma, süresi dolan yanıtları silme, kullanılmayan dosyalar |
+| Çalıştırma | Docker Compose: `db`, `redis` (Valkey), `web` (gunicorn), `gece`, canlıda `caddy` (K-24, K-41) |
+| Sunucu | Yurt içi VPS: 2 vCPU, 4 GB RAM, 40–80 GB SSD (K-19) |
 | Ortamlar | yerel (geliştirici bilgisayarı), deneme (staging, canlıyla aynı sunucuda ayrı ortam), canlı ([OPERASYON.md §12](OPERASYON.md#12-deneme-ortamı-ve-canlıya-ilk-geçiş)) |
 
 Neden Django: ekip Python biliyor (NLP); kimlik doğrulama, CSRF koruması, yetkilendirme, migration ve yönetim paneli hazır geliyor; güvenlik geçmişi uzun; agent'lar Django'yu çok iyi yazıyor.
 
-### Planlanan Django uygulamaları
+"Ölçeklenebilir" burada mikroservis veya Kubernetes demek değil. Bu ölçekte tek bir PostgreSQL ve tek uygulama sunucusu yeterli. Oturumlar veritabanında, sayaçlar Valkey'de tutulur; dosyalar `STORAGES` ayarı üzerinden okunduğu için gerekirse kod değişmeden object storage'a geçilebilir.
+
+### Django uygulamaları
 
 | Uygulama | Sorumluluk |
 | --- | --- |
-| `accounts` | Kullanıcılar, roller, 2FA |
-| `panel` | Yönetim paneli ekranları ([PANEL.md](PANEL.md)) |
-| `duyurular` | Gündem gönderileri; Faz 2'de Markdown'dan buraya taşınır |
-| `etkinlikler` | Etkinlik bilgileri |
-| `formlar` | Kayıt formları, yanıtlar, otomatik silme |
-| `ekip` | Ekip sayfası: dönemler, gruplar, kişiler |
-| `denetim` | İşlem kaydı: kim neyi ne zaman yaptı |
-| `uyelik` | Üyelik başvuruları ve üye kayıt defteri |
-| `basvurular` | Proje başvuruları, hakem ataması, değerlendirme |
-| `dosyalar` | Yükleme akışı, virüs taraması, süreli indirme linkleri |
+| `accounts` | Kullanıcılar, dönemlik roller, davet, 2FA; gece görevleri ve bakım komutları |
+| `panel` | Yönetim paneli ekranları, Yardım, işlem kaydı ekranı ([PANEL.md](PANEL.md)) |
+| `onay` | Ortak onay akışı: onaya gönder, onayla, düzeltme iste, geri çek |
+| `duyurular` | Gündem gönderileri: metin, kapak, görsel ve PDF ekleri |
+| `etkinlikler` | Duyuruya bağlı etkinlik bilgileri (K-31) |
+| `formlar` | Kayıt formları, herkese açık form sayfası, yanıtlar, saklama ve silme |
+| `blog` | Blog yazıları, kod blokları (K-40) |
+| `ekip` | Ekip sayfası: dönemler, gruplar, kişiler, fotoğraflar |
+| `kaynaklar` | Yayınlar, veri kümeleri, araçlar; BibTeX ve PDF (K-36) |
+| `denetim` | İşlem kaydı: kim neyi ne zaman yaptı (kişisel veri yazılmaz) |
+
+Kapsam dışı (PANEL.md §2): üye paneli, proje başvurusu ve hakem değerlendirmesi, ziyaretçiye e-posta. Gerekirse ayrı karar ve tasarımla eklenir.
 
 ### Roller ve yetkiler
 
-| Rol | Kimdir | Yetki |
+| Rol | Kimdir | Kısaca |
 | --- | --- | --- |
-| Üye | Onaylanmış öğrenci | Kendi bilgileri ve kendi başvuruları |
-| Hakem | Başvuru değerlendiren kişi | **Yalnızca kendisine atanan** başvurular |
-| Editör | Birim üyeleri | Duyuru, form ve ekip sayfası taslağı hazırlama |
+| Yönetim Kurulu | Seçilmiş Yönetim Kurulu üyeleri | Onaylar ve yayına alır, tüm formların yanıtlarını görür; Başkan ve Başkan Yrd. hesap açar ve rol atar |
+| Editör | Birim üyeleri | Duyuru, blog, form, ekip ve kaynak taslağı hazırlar; yayımlayamaz |
 | Form sahibi | Bir formdan sorumlu kişi | **Yalnızca kendi formunun** yanıtları |
-| Yönetim Kurulu | Seçilmiş yönetim kurulu üyeleri | Onay ve yayın, tüm form yanıtları, üye onayı, başvuru yönetimi; Başkan ve Başkan Yrd. rol atar |
-| Danışman | Akademik danışman | Tüm kayıtları görüntüleme (denetim) |
-| Süper yönetici | 1–2 teknik sorumlu | Sistem ayarları |
+| Danışman | Akademik danışman | Her şeyi görüntüler, işlem kaydını izler, değiştirmez |
+| Teknik sorumlu | 1–2 kişi | Hesap ve sistem bakımı; içerik ve yanıtlara erişmez |
 
-Panel rollerinin ayrıntılı yetki tablosu: [PANEL.md §3](PANEL.md#3-roller-ve-yetkiler). Yetkiler **nesne düzeyinde** kontrol edilir: bir kullanıcının bir başvuruyu görebilmesi, URL'yi bilmesine değil yetkisine bağlıdır. Başvuru sistemlerinde en sık görülen açık budur.
+Roller dönemliktir, bitiş tarihi geçen rol hiçbir yetki vermez. Ayrıntılı yetki tablosu: [PANEL.md §4](PANEL.md#4-roller-ve-yetkiler). Yetkiler **nesne düzeyinde** kontrol edilir: bir kullanıcının bir formun yanıtlarını görebilmesi, URL'yi bilmesine değil yetkisine bağlıdır. Her görünüm için yetkisiz erişim testi vardır.
 
-### Dosya yükleme akışı
+### Yüklenen dosyalar
 
-1. Kullanıcı yüklemek istediğini bildirir. Sunucu dosya boyutunu ve türünü kontrol edip kısa süreli bir **presigned URL** üretir.
-2. Tarayıcı dosyayı doğrudan object storage'a yükler. Dosya uygulama sunucusundan geçmez.
-3. Arka plan işi dosyayı **ClamAV** ile tarar. Temiz değilse dosya silinir ve kullanıcıya bildirilir.
-4. Dosya private bucket'ta durur. Yalnızca yetkili kişiye **süreli link** ile açılır.
+Panelden yüklenen dosyalar (ekip fotoğrafları, duyuru ve blog görselleri, kapaklar, PDF'ler) sunucu diskindeki `media` volume'ünde durur (K-27, K-37). Görseller Pillow ile yeniden kaydedilir, EXIF silinir; dosya adları rastgeledir. Caddy, yayımlanmamış kayıtların dosyalarını (form ekleri, kaynak PDF'leri) doğrudan sunmaz; bunlar yetki denetimi yapan Django görünümlerinden açılır (K-41). Site derlenirken yayımlanmış içeriğin dosyaları sitenin `/medya/` klasörüne kopyalanır.
 
-Dosyalar asla veritabanına veya sunucu diskine yazılmaz. Tek istisna: panelden yüklenen, herkese açık ekip fotoğrafları (K-27).
+Ziyaretçinin dosya yüklediği bir form alanı yoktur. Gerekirse (ör. proje başvurusu) private object storage, süreli bağlantı ve virüs taraması (ClamAV) ile ayrı bir akış olarak tasarlanır.
 
 ## Güvenlik
 
 - Yönetici, yönetim ve danışman hesaplarında **2FA zorunlu**.
 - Tüm gizli bilgiler ortam değişkenlerinde. Production bilgileri yalnızca sunucuda ve 1–2 teknik sorumluda.
 - **Agent'lar production erişim bilgilerini asla görmez.**
-- CI (zamanla eklenecek): testler, Bandit/Semgrep statik güvenlik taraması, bağımlılık denetimi (Dependabot).
+- CI (her PR'da): site `check` ve `build`; backend eksik migration denetimi, pytest, `check --deploy`, Bandit; ops betiklerinin testi ve shellcheck; CodeQL. GitHub'da secret scanning ve push protection açık.
 - main korumalı, değişiklikler PR ile.
 - HTTPS zorunlu, güvenlik başlıkları (HSTS, CSP) açık.
-- Django'nun `check --deploy` denetimi production'a çıkmadan önce temiz olmalı.
+- Django'nun `check --deploy` denetimi temiz olmalı (CI'da ve her yayında `ops/yayinla.sh` içinde çalışır).
 
 ## KVKK
 
-- **Faz 1:** Sitede form yok, kişisel veri toplanmıyor. Ekip sayfasındaki isim, fotoğraf, e-posta ve bağlantılar kişinin **yazılı onayıyla** yayımlanır. Yazı tipleri kendi sunucumuzdan geldiği için ziyaretçi IP'leri Google'a gitmez.
-- **Faz 2:** Üye ve başvuru verisi kişisel veridir.
-  - **Sunucu konumu:** Yurt dışındaki bir sunucu (AWS, Hetzner vb.) yurt dışına veri aktarımı sayılır. 2024 değişikliğinden beri standart sözleşme ve Kurum'a bildirim gerekir. Seçenekler: üniversite Bilgi İşlem sunucusu, yurt içi bulut sağlayıcı, ya da yurt dışı + bu yükümlülükler. **Karar bekliyor.**
-  - **Veri sorumlusu:** Topluluk mu, üniversite mi? SKS ile yazılı olarak netleştirilecek.
-  - Aydınlatma metni ve açık rıza metinleri formların yanında yer alır.
-  - Saklama süreleri belirlenir. Süresi dolan veri silinir veya anonimleştirilir.
-- Bu bölüm hukuki görüş değildir. Faz 2 öncesinde üniversitenin hukuk birimine danışılmalı.
+- **Site:** Statik site kişisel veri toplamaz; form ve çerez yoktur. Yazı tipleri kendi sunucumuzdan geldiği için ziyaretçi IP'leri Google'a gitmez. Ekip sayfasındaki isim, fotoğraf, e-posta ve bağlantılar kişinin **yazılı onayıyla** yayımlanır (panelde "yazılı onay" işareti olmayan kişi API'ye çıkmaz).
+- **Formlar:** Kişisel veri yalnızca paneldeki formlarla, `form.<alan-adi>` üzerinden toplanır ve Cloudflare'den geçmeden yurt içindeki sunucuya gelir (K-42).
+  - Her formda aydınlatma metni onayı zorunludur, açık rıza istenirse ayrıca eklenir (K-35). Hazır gelen kişisel alanlar kaldırılabilir.
+  - Her yanıtın bir silinme tarihi vardır; gece görevi süresi dolanları siler (K-29). Yedeklerde bu veri, yedeğin saklama süresi kadar yaşar ([OPERASYON.md §5](OPERASYON.md#5-otomatik-yedekleme)).
+  - IP adresi veritabanına yazılmaz; spam sayacı IP'nin tuzlu özetiyle Valkey'de kısa süre tutulur.
+  - Yanıtları görüntüleme, indirme ve silme işlem kaydına düşer.
+- **Sunucu konumu:** Yurt içi VPS (K-19). Yurt dışındaki bir sunucu yurt dışına veri aktarımı sayılır (standart sözleşme ve Kurum'a bildirim gerekir).
+- **Açık konular (STATUS.md):** Veri sorumlusu ve etkinlik formlarının aydınlatma metni SKS ve üniversitenin KVKK birimiyle netleştirilecek; e-posta gönderim servisi seçilirken yurt dışı aktarım dikkate alınacak.
+- Bu bölüm hukuki görüş değildir. Formlar gerçek kişilere açılmadan önce üniversitenin hukuk birimine danışılmalı.
 
-## Operasyon (Faz 2)
+## Operasyon
 
 Ayrıntılı rehber: [OPERASYON.md](OPERASYON.md)
 

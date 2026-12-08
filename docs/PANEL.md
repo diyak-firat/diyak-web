@@ -1,4 +1,4 @@
-# Yönetim Paneli Tasarım Belgesi (Faz 2)
+# Yönetim Paneli Tasarım Belgesi
 
 Bu belge, yönetimin ve birim ekiplerinin duyuru yayımlamak, etkinlik kayıt formu açmak, yanıtları görmek ve ekip sayfasını güncellemek için kullanacağı **kendi panelimizin** tanımıdır. Kararlar ve gerekçeleri: [DECISIONS.md K-15, K-16, K-17, K-18](DECISIONS.md).
 
@@ -529,14 +529,14 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 
 - **Sunucu tarafında şablonlar:** Panel ve herkese açık form sayfaları Django şablonlarıyla üretilir. Etkileşim (önizleme, alan ekleme/sıralama) için küçük JavaScript veya htmx kullanılır. Ayrı bir React/SPA uygulaması kurulmaz. Metin editörü bileşeni bu kuralın tek istisnasıdır.
 - **Ortak stil:** `frontend/src/styles/tokens.css` tek kaynaktır. Backend derlenirken bu dosya backend'in statik dosyalarına kopyalanır. Panel için ek stiller `backend/panel/static/panel/panel.css` içinde, yalnızca bu değişkenleri kullanır.
-- **Metin editörü:** Henüz seçilmedi (STATUS.md, Bekleyen kararlar). Seçilen editörün araç çubuğu §9'daki izin listesiyle sınırlı tutulur: kalın, italik, başlık (h2/h3), liste, alıntı, bağlantı. Seçim DECISIONS.md'ye yazılır.
+- **Metin editörü:** Tiptap (K-26; kaynağı `backend/editor/`). Araç çubuğu §9'daki izin listesiyle sınırlı tutulur: kalın, italik, başlık (h2/h3), liste, alıntı, bağlantı; duyurularda görsel ve PDF (K-37), blogda kod bloğu (K-40).
 - **Önizleme:** Duyurunun panel içindeki önizlemesi, sitedeki gönderi sayfasının HTML yapısını ve sınıflarını kullanan bir şablonla gösterilir. Site tasarımı değiştikçe bu şablon da güncellenir.
 - **Site ile bağlantı (K-38):** Astro, derleme sırasında `DIYAK_API` ortam değişkenindeki adresin `/api/duyurular/`, `/api/ekip/`, `/api/kaynaklar/` ve `/api/blog/` uç noktalarından yayımlanmış içeriği çeker (etkinlik bilgisi duyurunun içindedir). Görseller ve PDF'ler derlemede sitenin `/medya/` klasörüne kopyalanır; site çalışırken panel sunucusuna bağlı değildir. API'ye ulaşılamazsa o bölüm dosyalardan derlenir; canlı derlemede `DIYAK_API_ZORUNLU=1` ile derleme durur. Bu uç noktalar yalnızca yayımlanmış içeriği döndürür; ekip uç noktası yalnızca yayın onayı olan kişileri ve sitede görünmesi gereken alanları içerir. Gündem gönderisindeki "Kayıt ol" düğmesi `/kayit/<slug>/` sayfasına gider.
-- **Faz 1'den geçiş:** `frontend/src/content/gundem/` altındaki Markdown gönderileri ve `frontend/src/data/ekip.json` bir yönetim komutuyla (`manage.py faz1_aktar`) Django'ya aktarılır. Geçişten sonra Astro'daki gündem ve ekip verisi API'den beslenir.
+- **Repodaki dosyalar:** `frontend/src/content/` ve `frontend/src/data/` altındaki gündem, blog, ekip ve kaynak dosyaları yalnızca yer tutucu örneklerdir; panele aktarılmadı ve aktarılmayacak (gerçek içerik ilk kez panelden girilir). Dosyalar yalnızca API olmadan derlemede kullanılır.
 
 ## 12. Uygulama sırası
 
-Her aşama ayrı PR'lar halinde, kabul ölçütleri sağlanınca tamamlanır. Her aşama sonunda STATUS.md güncellenir.
+Aşamaların hepsi tamamlandı (A1–A6, Kaynaklar, Blog). Bu bölüm her aşamanın kabul ölçütlerinin kaydı olarak durur; bir özellik değiştirilirken ilgili ölçüt hâlâ sağlanmalı.
 
 **A1: Temel ve hesaplar**
 - `accounts` (davet, rol atamaları ve bitiş tarihleri), 2FA zorunluluğu, giriş kilidi, yeni cihaz uyarısı, `denetim`, `ilk_yonetici` komutu, panelin iskeleti ve menüsü, Kullanıcılar ekranı.

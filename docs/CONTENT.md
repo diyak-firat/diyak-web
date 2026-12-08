@@ -1,8 +1,8 @@
-# İçerik Ekleme Rehberi
+# İçerik Rehberi
 
-Bu rehber kod bilmeyen ekip üyeleri içindir ve Faz 1 için geçerlidir. Faz 2'de duyurular, formlar ve ekip sayfası sitenin kendi yönetim panelinden hazırlanacak ([PANEL.md](PANEL.md)).
+Duyurular (gündem), blog yazıları, etkinlik formları, ekip sayfası ve kaynaklar **yönetim panelinden** hazırlanır; nasıl yapılacağı panelin Yardım sayfalarında ve [PANEL-KULLANIM.md](PANEL-KULLANIM.md) dosyasında anlatılır. Kod bilmek gerekmez.
 
-Bu aşamada tüm içerik GitHub üzerinden, tarayıcıdan düzenlenebilir. Yaptığınız değişiklik bir PR olarak açılır, biri baktıktan sonra yayına çıkar.
+Bu belge geliştiriciler içindir: site içeriği panelden nasıl okur, panel yokken hangi dosyalar kullanılır ve repoda kalan içerik (belgeler, logolar, site ayarları) nasıl değiştirilir.
 
 ## Panelden gelen içerik (K-38)
 
@@ -25,7 +25,11 @@ docker compose run --rm web python manage.py tanitim_verisi --sil-ve-kur
 
 Panelde yayımlanan içeriğin sitede göründüğünü yerelde görmek için repo kökünde `python3 araclar/yerel_site.py` çalıştırın: site http://localhost:4400 adresinde sunulur ve panelde bir şey yayımlanınca birkaç saniye içinde yeniden derlenir.
 
-## GitHub'da tarayıcıdan düzenleme
+## Repodaki örnek dosyalar
+
+Aşağıdaki dosyalar yalnızca panel yokken (yerel geliştirme, CI) kullanılır ve yer tutucu örnekler içerir (`ornek: true`). Gerçek içerik bu dosyalara değil panele girilir. Biçimleri sitenin beklediği şemayı gösterir; şema değişirse burası da güncellenir.
+
+### GitHub'da tarayıcıdan düzenleme
 
 1. Repoda ilgili dosyayı açın.
 2. Sağ üstteki kalem simgesine ("Edit this file") basın. Yeni dosya için klasöre girip **Add file → Create new file** seçin.
@@ -33,7 +37,7 @@ Panelde yayımlanan içeriğin sitede göründüğünü yerelde görmek için re
 4. **Commit changes** düğmesine basın, açılan pencerede **Create a new branch** seçeneğini seçin ve kısa bir açıklama yazın (ör. `feat(gundem): okuma grubu duyurusu ekle`).
 5. **Propose changes** → **Create pull request**. Ekipten biri bakıp birleştirdiğinde değişiklik birkaç dakika içinde sitede görünür.
 
-## Gündem gönderisi eklemek
+### Gündem gönderisi
 
 Klasör: `frontend/src/content/gundem/`
 
@@ -81,7 +85,7 @@ Alanlar:
 
 Yazım hatası yaparsanız (ör. etiketi `duyuru` diye küçük harfle yazarsanız) site derlenmez ve PR'da hata görünür. Hata mesajı hangi alanın yanlış olduğunu söyler.
 
-## Ekip bilgilerini güncellemek
+### Ekip
 
 Dosya: `frontend/src/data/ekip.json`
 
@@ -103,7 +107,7 @@ Her kişi şu alanları taşır:
 
 > **KVKK:** İsim, fotoğraf, e-posta ve bağlantılar ancak kişinin **yazılı onayıyla** yayımlanır. Kişi onayını geri çekerse bilgileri hemen kaldırılır.
 
-## Yayın ve kaynak eklemek
+### Kaynaklar
 
 Dosya: `frontend/src/data/kaynaklar.json`. Yeni öğeyi listenin başına ekleyin. `tur` alanı `Yayın`, `Veri kümesi` veya `Araç` olur. İsteğe bağlı `aciklama` alanı birkaç cümlelik özettir (paragraflar boş satırla ayrılır); yalnızca `/kaynaklar` sayfasında görünür, ana sayfada görünmez. Sıralama `sira` alanına göredir; ana sayfada ilk 5 öğe, `/kaynaklar` sayfasında hepsi türlere göre gruplanmış görünür.
 
@@ -113,7 +117,7 @@ Yayınlarda BibTeX kaydı `bibtex` alanına ham metin olarak yazılır (satır s
 "bibtex": "@inproceedings{soyad2026kisa,\n  title = {...},\n  author = {...},\n  booktitle = {...},\n  year = {2026}\n}"
 ```
 
-## Blog yazısı (K-40)
+### Blog yazısı (K-40)
 
 Blog yazıları panelden yazılır (Blog ekranı). Panel yokken örnek için `frontend/src/content/blog/` altında Markdown dosyası kullanılır; alanlar:
 
@@ -138,4 +142,4 @@ Kod, Markdown'da üç ters tırnakla ve dil adıyla yazılır (` ```python `). D
 
 ## Belgeler
 
-Üye kayıt formu ve tüzük PDF'leri `frontend/public/belgeler/` klasöründe durur. Dosya adı aynı kalacak şekilde yenisiyle değiştirilir.
+Tüzük PDF'i `frontend/public/belgeler/` klasöründe durur. Dosya adı aynı kalacak şekilde yenisiyle değiştirilir. Üye kaydı PDF ile değil paneldeki "Üyelik kaydı" formuyla yapılır (`frontend/src/config/site.ts`, `uyeKayitFormu`).
