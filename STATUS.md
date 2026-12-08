@@ -18,7 +18,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Organizasyonda en az iki owner (geliştirici + akademik danışman veya bir yönetim kurulu üyesi)
 - [ ] Organizasyon ayarları → Code security: **Secret scanning** ve **Push protection**'ı organizasyon genelinde aç (`diyak-web` reposunda 2026-11-28'de açıldı)
 - [ ] Gizli operasyon bilgileri için yer: organizasyonda private `diyak-ops` reposu veya parola yöneticisi; erişim yalnızca teknik sorumlular ve Başkan
-- [ ] Topluluğun alan adını al (ör. `diyak.org.tr`; K-42), `astro.config.mjs` içindeki `site` değerini güncelle. RSS ve canonical bağlantıları bu değerden üretilir; şu an `diyak.example.org`. Adresler: site `<alan-adi>`, `panel.<alan-adi>`, `kayit.<alan-adi>` (son ikisi sunucuyu gösterir, Cloudflare'de "DNS only")
+- [ ] Topluluğun alan adını al (ör. `diyak.org.tr`; K-42), `astro.config.mjs` içindeki `site` değerini güncelle. RSS ve canonical bağlantıları bu değerden üretilir; şu an `diyak.example.org`. Adresler: site `<alan-adi>`, `panel.<alan-adi>`, `form.<alan-adi>` (son ikisi sunucuyu gösterir, Cloudflare'de "DNS only")
 
 **Hesaplar ve e-posta** (servis hesapları tek kişiye bağlı kalmasın)
 - [ ] Topluluğa ait bir e-posta adresi (tercihen Bilgi İşlem'den). Aşağıdaki servis hesaplarının sahibi bu adres olur, kişisel adres olmaz
@@ -94,7 +94,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
-- [x] Karar: kendi alan adı, kayıt sayfaları `kayit.<alan-adi>`da (K-42)
+- [x] Karar: kendi alan adı, kayıt sayfaları `form.<alan-adi>`da (K-42)
 - [x] **Canlı ortamda Caddy** (K-41): TLS, panel ve kayıt adreslerinin ayrılması, Admin yalnızca VPN ağından, medya yol kuralları (form ekleri ve kaynak PDF'leri kapalı, duyuru belgeleri indirme olarak), ziyaretçi IP'si `X-Real-IP` ile, başlangıçta `collectstatic`, `.env` değerleri web servisine geçer; `secrets/` izinleri OPERASYON.md §3'te. Yerelde canlıya benzer ayrı bir Compose projesiyle denendi
 - [x] Yanıt tablosu ve CSV yanıt numarasına (geliş sırası) göre sıralanır; tanıtım verisinde gönderim saatleri numarayla aynı sırada; işlem kaydında silinen yanıt "Yanıt #3 · Form adı" olarak görünür
 - [x] Yerel tanıtım verisi (`manage.py tanitim_verisi --sil-ve-kur`): etkinlik, kayıt ve yedek liste, başvuru, anket, katılım notu, üyelik formu, kaynaklar, panelde bekleyen işler; gündem detayında etkinlik etiketinin okunmaması düzeltildi
