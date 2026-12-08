@@ -68,7 +68,6 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] Panel adresi (`panel.<alan-adi>`) ve teknik erişim için VPN (Django Admin, SSH)
 - [ ] Yedek anahtarlarını en az iki kişi için üret (OPERASYON.md §4)
 - [ ] Otomatik yedek, cron ve izleme servisi (OPERASYON.md §5)
-- [ ] Yedeğe `media` volume'ünü (ekip fotoğrafları, K-27) ekle; OPERASYON.md §5 buna göre güncellenmeli (onay gerek)
 - [ ] Gece görevlerinin izlenmesi: healthchecks.io'da "gece görevleri" kontrolü açılır, adresi sunucudaki `.env`'e `GECE_IZLEME_ADRESI` olarak yazılır (yedek izlemesiyle aynı hesap)
 - [ ] Kayıt sayfası canlıya çıkarken: sunucudaki `.env`'de `PANEL_ALANI`, `KAYIT_ALANI`, `YONETIM_AGI` ve `COMPOSE_PROFILES=canli` doldurulsun (K-41)
 - [ ] Deneme ortamının canlının Caddy'si üzerinden açılması (OPERASYON.md §12: ortak `proxy` ağı ve `deneme-panel.` adresi); deneme ortamı kurulurken
@@ -92,6 +91,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Yüklenen dosyalar yedekte:** `ops/yedekle.sh` repoda; günlük, aylık ve elle yedekte `media` volume'ü de şifreli arşivlenir (`*.medya.tar.age`). Yerel tanıtım verisiyle uçtan uca denendi (yedek, açma, PostgreSQL'e geri yükleme, dosyaların birebir karşılaştırılması). Türkçe yerel ayarda saatlik yedeğin çökmesi ve yedek dosyalarının `yedekci` tarafından okunamaması düzeltildi. Testi CI'da
 - [x] **Yayın betiği** repoda (`ops/yayinla.sh`, OPERASYON.md §6): bekleyen migration varken son 15 dakikada alınmış elle yedek yoksa durur; eş zamanlı yayın kilidi, `web` ve `gece` derlemesi, yayın sonrası sağlık denetimi ve geri dönüş sürümü. Sahte docker/git ile testi CI'da (`ops betikleri`, shellcheck)
 - [x] Silinenlere taşınan dosyaları geri alma: `manage.py silinen_dosyalari_geri_al`, OPERASYON.md §9-E
 - [x] **Gece görevleri her gece çalışıyor:** Compose'ta `gece` servisi (`gece_zamanlayici`, varsayılan 03:30, isteğe bağlı izleme sinyali); hiçbir kayıtta geçmeyen 7 günden eski yüklenmiş dosyalar `media/_silinenler/`'e taşınır, 30 gün sonra kalıcı silinir (toplu silmeye karşı güvenlik sınırı); `manage.py kullanilmayan_dosyalar` ile listelenir

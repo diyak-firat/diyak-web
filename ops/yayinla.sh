@@ -47,7 +47,7 @@ ana() {
     docker compose run --rm -T web python manage.py migrate --plan
 
     local son_elle
-    son_elle="$(find "$YEDEK_DIZIN" -maxdepth 1 -name 'elle_*.age' -size +0 -mmin "-$YEDEK_SURESI_DK" -print -quit)"
+    son_elle="$(find "$YEDEK_DIZIN" -maxdepth 1 -name 'elle_*.dump.age' -size +0 -mmin "-$YEDEK_SURESI_DK" -print -quit)"
     if [ -z "$son_elle" ]; then
       echo "DURDURULDU: son $YEDEK_SURESI_DK dakikada alınmış elle yedek yok. Canlıda hiçbir şey değişmedi." >&2
       echo "Önce: sudo $DIYAK_DIZIN/ops/yedekle.sh elle migration-oncesi" >&2
