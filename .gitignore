@@ -40,3 +40,8 @@ staticfiles/
 
 # Tüzük kaynak dosyaları yerelde tutulur; sitedeki kopya frontend/public/belgeler/tuzuk.pdf
 /Tüzük*.pdf
+
+# Sunucudaki ops/ dosyaları (OPERASYON.md §2): yalnızca yayinla.sh ve testi repodadır
+ops/yedek.env
+ops/alicilar.txt
+.yayin.kilit

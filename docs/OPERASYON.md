@@ -58,7 +58,7 @@ KVKK nedeniyle **tüm kopyalar yurt içinde** durur.
 /opt/diyak/secrets/         db_password.txt, django_secret_key.txt (repoya girmez; root ve web konteyneri okur)
 /opt/diyak/ops/
   ├── yedekle.sh            Yedek betiği (bölüm 5)
-  ├── yayinla.sh            Yayın betiği (bölüm 6)
+  ├── yayinla.sh            Yayın betiği (bölüm 6; repoda, git ile gelir)
   ├── yedek.env             Uzak depo adı, izleme adresleri
   └── alicilar.txt          Yedeği açabilecek kişilerin AÇIK anahtarları
 /yedek/                     Şifreli yedekler (root:yedek, 750)
@@ -253,40 +253,20 @@ sudo /opt/diyak/ops/yedekle.sh elle migration-oncesi
 
 ### Yayın betiği
 
-Yayın betiği, **son 15 dakikada alınmış elle yedek yoksa migrate çalıştırmaz.** Bu kural, işi bir agent'a bıraktığımızda ya da aceleyle yayın yaptığımızda yedeğin unutulmasını engeller.
+Yayın betiği, **bekleyen migration varken son 15 dakikada alınmış elle yedek yoksa durur** ve canlıdaki hiçbir şeyi değiştirmez. Bu kural, işi bir agent'a bıraktığımızda ya da aceleyle yayın yaptığımızda yedeğin unutulmasını engeller.
 
-`/opt/diyak/ops/yayinla.sh` (özet):
+Betik repodadır: [`ops/yayinla.sh`](../ops/yayinla.sh). Repo sunucuda `/opt/diyak` olduğu için yolu `/opt/diyak/ops/yayinla.sh`'tir; elle kopyalanmaz, `git` ile güncellenir. Sırasıyla:
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-cd /opt/diyak
+1. Aynı anda ikinci bir yayın çalışıyorsa durur.
+2. Şu anki sürümü not eder, `origin/main`'e geçer, imajları derler (`web` ve `gece`).
+3. Bekleyen migration varsa planı gösterir ve `/yedek` altında son 15 dakikada alınmış, boş olmayan bir `elle_*.age` yedek arar. Yoksa **durur** (saatlik ve günlük yedekler sayılmaz).
+4. `migrate`, ardından `docker compose up -d` (web, gece, Caddy yeni sürümle başlar).
+5. Panelin sağlık adresi 60 saniye içinde yanıt vermezse hata verir ve geri dönülecek sürümü yazar (bölüm 9-B).
+6. `check --deploy`.
 
-git fetch origin
-git checkout --detach origin/main
-docker compose build web          # yeni kodla imajı derle (migration dosyaları imajın içinde)
+Durdurulduğunda kod yeni sürümdedir ama çalışan konteynerler eski sürümdür; elle yedekten sonra betik yeniden çalıştırılır.
 
-# Bekleyen migration var mı?
-if docker compose run --rm web python manage.py migrate --check > /dev/null 2>&1; then
-  echo "Bekleyen migration yok."
-else
-  echo "Bekleyen migration'lar:"
-  docker compose run --rm web python manage.py migrate --plan
-
-  SON_ELLE="$(find /yedek -maxdepth 1 -name 'elle_*.age' -mmin -15 | head -n 1)"
-  if [ -z "$SON_ELLE" ]; then
-    echo "DURDURULDU: Son 15 dakikada alınmış elle yedek yok."
-    echo "Önce çalıştırın: sudo /opt/diyak/ops/yedekle.sh elle migration-oncesi"
-    exit 1
-  fi
-  echo "Elle yedek bulundu: $SON_ELLE"
-fi
-
-docker compose run --rm web python manage.py migrate
-docker compose up -d
-docker compose run --rm web python manage.py check --deploy
-echo "Yayın tamamlandı. Siteyi açıp kontrol edin."
-```
+Betiğin testi [`ops/yayinla_test.sh`](../ops/yayinla_test.sh) gerçek Docker ve git yerine sahte komutlarla çalışır ve her PR'da CI'da koşar (yedeksiz, eski, boş ve saatlik yedekle migrate'in çalışmadığı denenir). Betik değiştirilirse test de güncellenir.
 
 ### Yayın sırası (özet)
 
