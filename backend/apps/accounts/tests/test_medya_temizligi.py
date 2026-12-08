@@ -125,3 +125,25 @@ def test_silinenler_klasoru_yeniden_taranmaz(medya):
     medya("ekip/eski.jpg")
     medya_temizligi.kullanilmayan_dosyalari_sil()
     assert medya_temizligi.kullanilmayan_dosyalar() == ([], 0)
+
+
+def test_eski_yedekten_donen_kaydin_dosyasi_geri_alinir(medya):
+    """Kayıt silinir, dosyası gece taşınır, veritabanı eski yedekten döner: dosya yerine konur."""
+    medya(f"duyurular/gorseller/{A}.jpg")
+    medya("ekip/sahipsiz.jpg")
+    govde = f'<p><img src="/medya/duyurular/gorseller/{A}.jpg" alt=""></p>'
+    duyuru = Duyuru.objects.create(baslik="Duyuru", ozet="Özet", govde=govde)
+    duyuru.delete()
+    medya_temizligi.kullanilmayan_dosyalari_sil()
+    asil = medya.kok / f"duyurular/gorseller/{A}.jpg"
+    assert not asil.exists()
+
+    Duyuru.objects.create(baslik="Duyuru", ozet="Özet", govde=govde)  # yedekten geri yüklendi
+    cikti = StringIO()
+    call_command("silinen_dosyalari_geri_al", stdout=cikti)
+    assert "1 dosya geri alınabilir" in cikti.getvalue() and not asil.exists()
+    call_command("silinen_dosyalari_geri_al", "--uygula", stdout=cikti)
+    assert asil.exists()
+    assert medya_temizligi.geri_alinabilecekler() == []  # sahipsiz olan silinenlerde kalır
+    bugun = timezone.localdate().isoformat()
+    assert (medya.kok / medya_temizligi.SILINENLER / bugun / "ekip/sahipsiz.jpg").exists()
