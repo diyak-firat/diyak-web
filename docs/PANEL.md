@@ -475,7 +475,7 @@ Yönetim Kurulu ilgili yanıtı panelden siler. Silme işlemi işlem kaydına ya
 - Silinme tarihi geçen formların yanıtlarını sil, formu arşivle (saklama süresi aydınlatma metnindeki süre, şu an 10 yıl).
 - Bitiş tarihi geçen rol atamalarını etkisizleştir; 14 gün içinde bitecekler için Başkan'a e-posta gönder.
 - 1 yıldan eski işlem kayıtlarını sil.
-- Hiçbir kayıtta geçmeyen ve 7 günden eski yüklenmiş dosyaları (editöre yüklenip metinden çıkarılan görsel, değiştirilen kapak veya fotoğraf, silinen kaydın PDF'i) `media/_silinenler/`'e taşı; orada 30 günü dolduranları kalıcı sil. Dosyaların yarısından fazlası kullanılmıyor görünürse dokunma, hata yaz. Elle bakmak için `manage.py kullanilmayan_dosyalar`.
+- Hiçbir kayıtta geçmeyen ve 7 günden eski yüklenmiş dosyaları (editöre yüklenip metinden çıkarılan görsel, değiştirilen kapak veya fotoğraf, silinen kaydın PDF'i) `media/_silinenler/`'e taşı; orada 30 günü dolduranları kalıcı sil. Dosyaların yarısından fazlası kullanılmıyor görünürse dokunma, hata yaz. Elle bakmak için `manage.py kullanilmayan_dosyalar`; eski yedekten dönen kaydın dosyasını yerine koymak için `manage.py silinen_dosyalari_geri_al` (OPERASYON.md §9-E).
 - Canlıda Compose'taki `gece` servisi her gün `GECE_SAATI`'nde (varsayılan 03:30) çalıştırır; `GECE_IZLEME_ADRESI` verilmişse izleme servisine başarılı veya başarısız sinyali gönderir.
 
 ## 9. Güvenlik kuralları

@@ -459,6 +459,7 @@ Tüm veritabanı geri **yüklenmez**, yoksa o andan sonraki tüm kayıtlar kaybo
 1. Kaydın sağlam olduğu en yakın yedeği bölüm 8'deki gibi **ayrı bir prova veritabanına** açın.
 2. İlgili kaydı bulun (`psql` ile).
 3. Yalnızca o kaydı canlı veritabanına geri ekleyin (Django Admin, Django shell veya `psql`).
+4. Kaydın görseli veya PDF'i varsa bölüm E'deki gibi yerine koyun.
 
 ### B. Hatalı yayın veya migration
 
@@ -471,7 +472,8 @@ Tüm veritabanı geri **yüklenmez**, yoksa o andan sonraki tüm kayıtlar kaybo
        'cd /opt/diyak && docker compose exec -T db pg_restore -U diyak -d diyak --clean --if-exists'
    ```
 4. Önceki sürüme dönün: `git checkout --detach <önceki-commit>` → `docker compose up -d --build`
-5. Siteyi kontrol edip açın. Yedek ile arıza arasında girilen kayıtlar kaybolmuş olabilir; bunu yönetime bildirin.
+5. Geri gelen kayıtların gece göreviyle taşınmış görsel ve PDF'lerini yerine koyun (bölüm E, 2–3. adımlar).
+6. Siteyi kontrol edip açın. Yedek ile arıza arasında girilen kayıtlar kaybolmuş olabilir; bunu yönetime bildirin.
 
 ### C. Sunucu tamamen gitti
 
@@ -488,6 +490,23 @@ Tüm veritabanı geri **yüklenmez**, yoksa o andan sonraki tüm kayıtlar kaybo
 2. Tüm şifreleri ve anahtarları değiştirin (veritabanı, SSH, sağlayıcı hesapları, Django `SECRET_KEY`).
 3. C'deki gibi temiz bir sunucuya, ele geçirmeden **önceki** bir yedekten kurun.
 4. KVKK gereği kişisel veri ihlali olabileceği için Yönetim Kurulu, danışman ve SKS'ye hemen haber verin. Kişisel Verileri Koruma Kurulu'na bildirim süresi kısadır (72 saat); kararı veri sorumlusu verir.
+
+### E. Kaybolan görsel veya PDF
+
+Gece görevi, hiçbir kayıtta geçmeyen ve 7 günden eski yüklenmiş dosyaları hemen silmez: `media/_silinenler/<tarih>/` altına taşır, **30 gün** sonra kalıcı siler ([PANEL.md §8](PANEL.md#gece-görevleri)). Bir kayıt geri getirildiğinde (bölüm A, B) dosyası büyük olasılıkla oradadır.
+
+1. Veritabanını geri yükleyin veya kaydı geri ekleyin (bölüm A, B).
+2. Yerine konacak dosyaları listeleyin; yalnızca bir kayıtta yeniden geçen dosyalar listelenir:
+   ```bash
+   docker compose exec web python manage.py silinen_dosyalari_geri_al
+   ```
+3. Liste doğruysa taşıyın:
+   ```bash
+   docker compose exec web python manage.py silinen_dosyalari_geri_al --uygula
+   ```
+4. Görseller sitede derleme sırasında kopyalandığı için siteyi yeniden derletin: Cloudflare Pages'te son derlemeyi "Retry deployment" ile yeniden başlatın.
+
+30 günden eski dosya için tek kaynak `media` yedeğidir (STATUS: yedeğe `media` volume'ünün eklenmesi).
 
 ## 10. İzleme ve bakım
 

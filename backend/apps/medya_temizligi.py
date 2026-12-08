@@ -134,3 +134,31 @@ def kullanilmayan_dosyalari_sil(simdi=None, zorla: bool = False) -> list[str]:
     if adaylar or kalici:
         kayitci.info("Kullanılmayan %s dosya silinenlere taşındı, %s dosya kalıcı silindi.", len(adaylar), kalici)
     return adaylar
+
+
+def geri_alinabilecekler() -> list[tuple[str, str]]:
+    """Silinenler klasöründe olup bir kayıtta yeniden geçen dosyalar: ``(silinenlerdeki ad, asıl yolu)``.
+
+    Veritabanı eski bir yedekten geri yüklendiğinde geri gelen kayıtların dosyalarını bulur. Aynı dosya
+    birden çok gün taşınmışsa en yenisi alınır; asıl yolunda dosya varsa dokunulmaz.
+    """
+    adlar, metin = _kullanilanlar()
+    bulunan: dict[str, str] = {}
+    for ad in sorted(_dosyalar(SILINENLER)):
+        _, _gun, asil = ad.split("/", 2)
+        if asil in adlar or asil in metin or quote(asil) in metin:
+            bulunan[asil] = ad  # sıralı gezildiği için en yeni gün en son yazılır
+    return [(ad, asil) for asil, ad in sorted(bulunan.items()) if not default_storage.exists(asil)]
+
+
+def geri_al() -> list[str]:
+    geri = []
+    for ad, asil in geri_alinabilecekler():
+        with default_storage.open(ad, "rb") as kaynak:
+            kaydedilen = default_storage.save(asil, kaynak)
+        if kaydedilen != asil:  # aynı anda başka bir dosya oluştuysa
+            default_storage.delete(kaydedilen)
+            continue
+        default_storage.delete(ad)
+        geri.append(asil)
+    return geri
