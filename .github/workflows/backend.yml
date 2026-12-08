@@ -69,3 +69,5 @@ jobs:
         run: shellcheck ops/*.sh
       - name: Yayın betiği (sahte docker ve git ile)
         run: bash ops/yayinla_test.sh
+      - name: Yedek betiği (sahte docker ve age ile)
+        run: bash ops/yedekle_test.sh

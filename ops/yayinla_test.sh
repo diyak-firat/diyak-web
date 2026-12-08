@@ -90,11 +90,16 @@ hazirla
 echo veri > "$KOK/yedek/saatlik_2026-12-08_1400.dump.age"
 STUB_BEKLEYEN=1 calistir 1 "saatlik yedek" && yok "migrate --no-input" "saatlik yedek: migrate çalışmamalı"
 
-# 7. Panel ayağa kalkmazsa hata verir ve geri dönüş sürümünü söyler.
+# 7. Yalnızca dosya arşivi (medya) elle yedeği veritabanı yedeği yerine geçmez.
+hazirla
+echo veri > "$KOK/yedek/elle_2026-12-08_1400_migration-oncesi.medya.tar.age"
+STUB_BEKLEYEN=1 calistir 1 "yalnızca medya yedeği" && yok "migrate --no-input" "medya yedeği: migrate çalışmamalı"
+
+# 8. Panel ayağa kalkmazsa hata verir ve geri dönüş sürümünü söyler.
 hazirla
 STUB_BEKLEYEN=0 STUB_SAGLIK=0 calistir 1 "sağlık denetimi" && ciktida "önceki sürüm: eski456" "sağlık: geri dönüş bilgisi"
 
-# 8. Aynı anda ikinci yayın başlamaz.
+# 9. Aynı anda ikinci yayın başlamaz.
 hazirla
 exec 8> "$KOK/sunucu/.yayin.kilit"
 flock -n 8

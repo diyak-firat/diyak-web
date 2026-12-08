@@ -57,7 +57,7 @@ KVKK nedeniyle **tüm kopyalar yurt içinde** durur.
 /opt/diyak/.env             Alan adları, COMPOSE_PROFILES=canli, SMTP vb. (repoya girmez; .env.example)
 /opt/diyak/secrets/         db_password.txt, django_secret_key.txt (repoya girmez; root ve web konteyneri okur)
 /opt/diyak/ops/
-  ├── yedekle.sh            Yedek betiği (bölüm 5)
+  ├── yedekle.sh            Yedek betiği (bölüm 5; repoda, git ile gelir)
   ├── yayinla.sh            Yayın betiği (bölüm 6; repoda, git ile gelir)
   ├── yedek.env             Uzak depo adı, izleme adresleri
   └── alicilar.txt          Yedeği açabilecek kişilerin AÇIK anahtarları
@@ -138,75 +138,31 @@ Ekrana yazılan açık anahtar (`age1...`) sunucudaki `/opt/diyak/ops/alicilar.t
 
 ### Yedek türleri ve saklama süreleri
 
-| Tür | Ne zaman | Saklama |
-| --- | --- | --- |
-| `saatlik` | Her saat başı +15 dk | 2 gün |
-| `gunluk` | Her gece 03:00 | 14 gün |
-| `aylik` | Her ayın 1'i 03:30 | 6 ay |
-| `elle` | Her yayın ve riskli işlem öncesi | 30 gün |
+| Tür | Ne zaman | İçerik | Saklama |
+| --- | --- | --- | --- |
+| `saatlik` | Her saat başı +15 dk | veritabanı | 2 gün |
+| `gunluk` | Her gece 03:00 | veritabanı + dosyalar | 14 gün |
+| `aylik` | Her ayın 1'i 03:30 | veritabanı + dosyalar | 6 ay |
+| `elle` | Her yayın ve riskli işlem öncesi | veritabanı + dosyalar | 30 gün |
+
+Her yedek iki dosyadır: `<tür>_<tarih>[_not].dump.age` veritabanı, `<tür>_<tarih>[_not].medya.tar.age` panelden yüklenen dosyalar (`media` volume'ü: ekip fotoğrafları, kapaklar, metin görselleri, PDF'ler, gece görevinin 30 gün beklettiği `_silinenler/`). Dosyalar seyrek değiştiği için saatlik yedekte yoktur.
 
 Saklama süreleri topluluğun kişisel veri saklama politikasıyla uyumlu olmalıdır: veritabanından silinen kişisel veri, yedeklerde bu süre kadar yaşamaya devam eder.
 
-Veri küçük olduğu için (binlerce kayıt birkaç MB) sık ve tam yedek almak ucuzdur.
+Veri küçük olduğu için (binlerce kayıt birkaç MB) sık ve tam yedek almak ucuzdur. Dosya arşivi her seferinde tamdır; `media` yüzlerce MB'ı geçerse (örneğin çok sayıda büyük PDF) artımlı yedeğe geçmek düşünülür.
 
 ### Yedek betiği
 
-`/opt/diyak/ops/yedekle.sh`:
+Betik repodadır: [`ops/yedekle.sh`](../ops/yedekle.sh) (sunucuda `/opt/diyak/ops/yedekle.sh`, git ile gelir; elle kopyalanmaz). Sırasıyla:
 
-```bash
-#!/usr/bin/env bash
-# DİYAK veritabanı yedeği.
-# Kullanım: yedekle.sh <saatlik|gunluk|aylik|elle> [not]
-#   örnek:  sudo /opt/diyak/ops/yedekle.sh elle migration-oncesi
-set -euo pipefail
-umask 027
+1. `alicilar.txt` yoksa veya boşsa durur: şifresiz yedek alınmaz.
+2. Veritabanını `pg_dump` ile alır ve diske hiç şifresiz yazmadan `age` ile şifreler. Boş çıkarsa veya `pg_dump` hata verirse durur, yarım dosya bırakmaz.
+3. Saatlik değilse `media` volume'ünü `tar` ile arşivleyip aynı şekilde şifreler. Web konteyneri kapalıyken de çalışır (geçici konteyner).
+4. Dosyalara `640` izni ve `yedek` grubunu verir (bilgisayarlara çeken `yedekci` okuyabilsin, bölüm 7).
+5. Uzak depo tanımlıysa kopyalar, saklama süresi dolanları (iki dosyayı birlikte) siler.
+6. Başarılıysa izleme servisine sinyal gönderir.
 
-TUR="${1:?Kullanım: yedekle.sh <saatlik|gunluk|aylik|elle> [not]}"
-case "$TUR" in saatlik|gunluk|aylik|elle) ;; *) echo "Geçersiz tür: $TUR" >&2; exit 2 ;; esac
-NOT="$(printf '%s' "${2:-}" | tr 'A-Z ' 'a-z-' | tr -cd 'a-z0-9-')"   # dosya adına güvenli hale getir
-
-OPS=/opt/diyak/ops
-YEDEK_DIZIN=/yedek
-# shellcheck source=/dev/null
-source "$OPS/yedek.env"          # UZAK, IZLEME_URL_SAATLIK, IZLEME_URL_GUNLUK, ...
-
-AD="${TUR}_$(date +%Y-%m-%d_%H%M)${NOT:+_$NOT}.dump.age"
-GECICI="$(mktemp "$YEDEK_DIZIN/.yarim.XXXXXX")"
-trap 'rm -f "$GECICI"' EXIT
-
-# 1. Yedeği al ve diske hiç şifresiz yazmadan şifrele
-cd /opt/diyak
-docker compose exec -T db pg_dump -U diyak -Fc diyak | age -R "$OPS/alicilar.txt" > "$GECICI"
-[ -s "$GECICI" ] || { echo "Yedek boş çıktı" >&2; exit 1; }
-mv "$GECICI" "$YEDEK_DIZIN/$AD"
-chgrp yedek "$YEDEK_DIZIN/$AD"
-
-# 2. Uzak depo tanımlıysa sunucu dışına kopyala
-#    (Başlangıç döneminde UZAK boştur; sunucu dışındaki kopya bilgisayarlara çekilir, bölüm 7)
-if [ -n "${UZAK:-}" ]; then
-  rclone copy "$YEDEK_DIZIN/$AD" "$UZAK"
-fi
-
-# 3. Süresi dolanları sil (sunucuda ve varsa uzak depoda)
-temizle() {
-  find "$YEDEK_DIZIN" -maxdepth 1 -name "$1" -mtime "+$2" -delete
-  if [ -n "${UZAK:-}" ]; then
-    rclone delete "$UZAK" --include "$1" --min-age "${2}d"
-  fi
-}
-temizle 'saatlik_*' 2
-temizle 'gunluk_*'  14
-temizle 'elle_*'    30
-temizle 'aylik_*'   186
-
-# 4. "Yedek alındı" sinyali
-IZLEME_DEGISKENI="IZLEME_URL_${TUR^^}"
-if [ -n "${!IZLEME_DEGISKENI:-}" ]; then
-  curl -fsS -m 10 --retry 3 "${!IZLEME_DEGISKENI}" > /dev/null || true
-fi
-
-echo "Yedek hazır: $YEDEK_DIZIN/$AD"
-```
+Testi [`ops/yedekle_test.sh`](../ops/yedekle_test.sh) sahte `docker` ve `age` ile çalışır, her PR'da CI'da koşar. Betik değiştirilirse test de güncellenir.
 
 `/opt/diyak/ops/yedek.env`:
 
@@ -259,7 +215,7 @@ Betik repodadır: [`ops/yayinla.sh`](../ops/yayinla.sh). Repo sunucuda `/opt/diy
 
 1. Aynı anda ikinci bir yayın çalışıyorsa durur.
 2. Şu anki sürümü not eder, `origin/main`'e geçer, imajları derler (`web` ve `gece`).
-3. Bekleyen migration varsa planı gösterir ve `/yedek` altında son 15 dakikada alınmış, boş olmayan bir `elle_*.age` yedek arar. Yoksa **durur** (saatlik ve günlük yedekler sayılmaz).
+3. Bekleyen migration varsa planı gösterir ve `/yedek` altında son 15 dakikada alınmış, boş olmayan bir `elle_*.dump.age` veritabanı yedeği arar. Yoksa **durur** (saatlik ve günlük yedekler sayılmaz).
 4. `migrate`, ardından `docker compose up -d` (web, gece, Caddy yeni sürümle başlar).
 5. Panelin sağlık adresi 60 saniye içinde yanıt vermezse hata verir ve geri dönülecek sürümü yazar (bölüm 9-B).
 6. `check --deploy`.
@@ -278,7 +234,7 @@ Betiğin testi [`ops/yayinla_test.sh`](../ops/yayinla_test.sh) gerçek Docker ve
 
 ## 7. Yedeği geliştiricinin bilgisayarına çekmek
 
-Son yedekler bir yönetim üyesinin veya teknik sorumlunun bilgisayarına her gün çekilir.
+Son yedekler (veritabanı ve dosya arşivi) bir yönetim üyesinin veya teknik sorumlunun bilgisayarına her gün çekilir. Aşağıdaki betik `*.age` desenleriyle ikisini birlikte çeker; dosya arşivi her gün tam olduğundan bilgisayarda 14 günlük + aylık arşivler kadar yer tutar.
 
 **Başlangıç döneminde bu, sunucu dışındaki tek kopyadır** (K-19). Bilgisayar kapalı, kayıp ya da bozuk olabileceği için:
 
@@ -422,7 +378,11 @@ age -d -i ~/diyak-yedek-anahtari.age "$SON" \
 docker exec diyak-prova psql -U postgres -d diyak -c '\dt'
 docker exec diyak-prova psql -U postgres -d diyak -c 'SELECT count(*) FROM uyelik_basvuru;'
 
-# 4. Temizle: içinde kişisel veri var
+# 4. Dosya arşivi açılıyor mu? Dosya sayısı panelde yüklenenlerle uyumlu olmalı
+SON_MEDYA="${SON%.dump.age}.medya.tar.age"
+age -d -i ~/diyak-yedek-anahtari.age "$SON_MEDYA" | tar -tf - | grep -vc '/$'
+
+# 5. Temizle: içinde kişisel veri var
 docker rm -f diyak-prova
 ```
 
@@ -460,7 +420,12 @@ Tüm veritabanı geri **yüklenmez**, yoksa o andan sonraki tüm kayıtlar kaybo
 1. Yeni VPS açın (yurt içi), Docker kurun, repoyu `/opt/diyak` altına klonlayın.
 2. `secrets/db_password.txt` ve `ops/` dosyalarını yeniden oluşturun.
 3. `docker compose up -d db`
-4. En yeni yedeği geliştirici bilgisayarından (kalıcı uzak depo kurulduysa oradan) alın ve B-3'teki gibi geri yükleyin.
+4. En yeni yedeği geliştirici bilgisayarından (kalıcı uzak depo kurulduysa oradan) alın ve B-3'teki gibi geri yükleyin. Aynı tarihli dosya arşivini de `media` volume'üne açın:
+   ```bash
+   age -d -i ~/diyak-yedek-anahtari.age gunluk_2027-03-01_0300.medya.tar.age \
+     | ssh yonetici@diyak-sunucu.example \
+       'cd /opt/diyak && docker compose run --rm --no-deps -T --entrypoint tar web -C /app/media -xf -'
+   ```
 5. `docker compose up -d`, ardından DNS kaydını yeni sunucuya yönlendirin.
 6. Yedek zamanlamasını (bölüm 5) yeniden kurun.
 
