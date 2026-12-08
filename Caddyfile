@@ -94,11 +94,13 @@
 	encode zstd gzip
 	import statik
 
-	# Bu adreste yalnızca kayıt sayfaları ve formun kapak görseli; panel, API ve Admin burada yoktur.
+	# Bu adreste yalnızca kayıt sayfaları ve formun görselleri; panel, API ve Admin burada yoktur.
 	handle /kayit/* {
 		import django
 	}
-	handle /medya/formlar/kapak/* {
+	# Formun kapak görseli ve sorulara eklenen görseller (kayıt sayfasında görünür).
+	@form_gorselleri path /medya/formlar/kapak/* /medya/formlar/gorseller/*
+	handle @form_gorselleri {
 		uri strip_prefix /medya
 		root * /srv/medya
 		file_server
