@@ -349,7 +349,7 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Tarih:** 2026-12-07
 **Karar:**
 - Dışarıya yalnızca Caddy açılır (80, 443). TLS sertifikası otomatik alınır. Caddy yalnızca canlı sunucuda başlar (`COMPOSE_PROFILES=canli`); yerelde ve deneme ortamında başlamaz.
-- İki adres vardır (`.env`): `PANEL_ALANI` panel, API ve panelin statik dosyaları; `KAYIT_ALANI` yalnızca `/kayit/`, statik dosyalar ve form kapakları. Panel adresinde `/kayit/` yoktur, kayıt adresinde panel, API ve Admin yoktur. Django'nun izinli adresleri, `PANEL_ADRESI` ve `KAYIT_ADRESI` bu iki değerden üretilir.
+- İki adres vardır (`.env`): `PANEL_ALANI` panel, API ve panelin statik dosyaları; `KAYIT_ALANI` yalnızca `/kayit/`, statik dosyalar ve formun görselleri (kapak ve soru görselleri). Panel adresinde `/kayit/` yoktur, kayıt adresinde panel, API ve Admin yoktur. Django'nun izinli adresleri, `PANEL_ADRESI` ve `KAYIT_ADRESI` bu iki değerden üretilir.
 - Django Admin yalnızca `YONETIM_AGI`'ndan (VPN) açılır; tanımsızsa kimseye açılmaz.
 - `/medya/formlar/ekler/` ve `/medya/kaynaklar/belgeler/` doğrudan açılmaz (Django'nun indirme adresleri kullanılır); `/medya/duyurular/belgeler/` her zaman indirme olarak, `nosniff` ile sunulur.
 - Ziyaretçinin IP'si (yalnızca kayıt formunun istek sınırı için; saklanmaz): Caddy bağlantının IP'sini `X-Real-IP` olarak yazar ve ziyaretçinin gönderdiğini ezer; Django canlıda yalnızca bu başlığı okur. Caddy'nin önünde bir CDN olursa aralıkları `GUVENILIR_VEKILLER`'e yazılır.
