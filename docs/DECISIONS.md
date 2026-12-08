@@ -356,6 +356,14 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - `collectstatic` web konteyneri her başladığında `static` volume'üne yapılır; Caddy salt okunur bağlar. Yeni paket (WhiteNoise vb.) eklenmedi.
 **Gerekçe:** STATUS'taki "kayıt sayfası canlıya çıkarken" maddesi; `REMOTE_ADDR` Caddy arkasında herkes için aynı olduğundan istek sınırı tüm ziyaretçileri tek kişi sayardı.
 **Bedeli:**
-- `KAYIT_ALANI` sitenin alan adıysa ve site Cloudflare Pages'teyse, o adresin `/kayit/*` ve `/static/*` istekleri Caddy'ye ulaşmalıdır. Bunun nasıl yapılacağı alan adı gelince kararlaştırılır (STATUS, Bekleyen kararlar).
+- Kayıt sayfalarının adresi K-42 ile `kayit.<alan-adi>` oldu.
 - Gizli dosyalar `root:10001`, `640` olmalı (OPERASYON.md §3).
 
+### K-42 · Kendi alan adı; kayıt sayfaları `kayit.` alt adresinde
+**Tarih:** 2026-12-08
+**Karar:**
+- Topluluk kendi alan adını alır (ör. `diyak.org.tr`); üniversiteden alt alan adı istenmez.
+- Üç adres: `<alan-adi>` site (Cloudflare Pages), `panel.<alan-adi>` panel, `kayit.<alan-adi>` herkese açık form sayfaları. Paylaşılan form bağlantısı `kayit.<alan-adi>/kayit/<adres>/` olur. K-34'teki "kayıt sayfaları sitenin alan adı altındadır" maddesinin yerini alır.
+- `panel.` ve `kayit.` doğrudan sunucuyu gösterir. Alan adının DNS'i Cloudflare'de olursa bu iki kayıt "DNS only" (gri bulut) olur, Cloudflare proxy'si kullanılmaz.
+**Gerekçe:** Kullanıcı kararı (2026-12-08). Sitenin adresindeki `/kayit/` isteklerini Cloudflare üzerinden sunucuya aktarmak, form verisini (ad, e-posta) yurt dışındaki Cloudflare sunucularından geçirirdi (KVKK, yurt dışına aktarım); ayrıca ek aktarma kodu ve IP okuma karmaşası getirirdi. Ayrı alt adres kod değişikliği gerektirmez (`KAYIT_ALANI`, K-41).
+**Bedeli:** Paylaşılan bağlantı biraz daha uzun. Sitedeki "Kayıt ol" düğmeleri ve karekodlar `KAYIT_ADRESI`'nden üretildiği için ayrıca iş yok.

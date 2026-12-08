@@ -2,7 +2,7 @@
 # Alan adları ve ağlar sunucudaki .env'den gelir; bu dosyada gerçek adres, IP veya şifre yazılmaz.
 #
 #   PANEL_ALANI   panelin adresi                         ör. panel.ornek.org
-#   KAYIT_ALANI   herkese açık kayıt sayfalarının adresi  ör. ornek.org (sitenin alan adı, K-34)
+#   KAYIT_ALANI   herkese açık kayıt sayfalarının adresi  ör. kayit.ornek.org (K-42)
 #   YONETIM_AGI   Django Admin'e erişebilen ağ (VPN)      ör. 10.8.0.0/24; tanımsızsa Admin kapalı
 #   GUVENILIR_VEKILLER  Caddy'nin önünde bir vekil (CDN) varsa onun IP aralıkları; yoksa boş
 #
