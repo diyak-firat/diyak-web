@@ -2,7 +2,7 @@
 
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
-**Faz:** 1 — statik site yayında değil; Faz 2 paneli geliştiriliyor (A1–A6 bitti; sıradaki işler yayın hazırlığı ve içerik)
+**Durum:** Site ve panel yayına hazır, henüz yayında değil. Panel aşamaları (A1–A6, Kaynaklar, Blog), yedek ve yayın betikleri bitti; sıradakiler alan adı, sunucu, hesaplar ve gerçek içerik.
 **Son güncelleme:** 2026-12-08
 
 ## Şu an
@@ -33,6 +33,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
 - [ ] Panelde "Üyelik kaydı" formunu açıp yayına al: sitedeki "Üye kayıt formu" düğmesi `/kayit/uyelik-kaydi/` adresine gider (`site.ts`, `uyeKayitFormu`)
 - [ ] Örnek gündem gönderilerini ve blog yazısını (`ornek: true`) gerçek içerikle değiştir
+- [ ] Akademik danışman ve ekip üyelerinin gerçek bilgilerini (yazılı yayın onayıyla) panelin Ekip ekranından gir; `ekip.json` yer tutucu kalır
 - [ ] Kuruluş yılını ve Hakkımızda metnini yönetimle son kez gözden geçir
 
 ## Yayına hazırlanırken
@@ -50,9 +51,9 @@ Siteyi bir bağlantıyla ekibe/danışmana göstermek gerektiğinde veya alan ad
 - [ ] İngilizce sürüm (Astro i18n, `/en/` altında). Menüdeki EN bağlantısı o zaman eklenecek
 - [ ] GitHub Actions'a testleri ekle (ilk testler yazıldığında, `.github/workflows/frontend.yml`)
 
-## Faz 2 (backend)
+## Sunucu ve panel
 
-Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geçilir (K-18). Plan: [backend/README.md](backend/README.md), panel: [docs/PANEL.md](docs/PANEL.md).
+Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/README.md) · Operasyon: [docs/OPERASYON.md](docs/OPERASYON.md).
 
 - [ ] Hosting yeri kararı (KVKK — yurt içi / üniversite sunucusu / yurt dışı)
 - [ ] Veri sorumlusu: üniversitenin "Öğrenci Topluluğu Üyesi İlgili Kişi Aydınlatma Metni"nde Fırat Üniversitesi olarak geçiyor (2026-11-28). Etkinlik formları için uygun metin SKS ve kvkk@firat.edu.tr ile netleştirilecek (e-posta alanı, üye olmayan katılımcılar, saklama süresi)
@@ -74,10 +75,8 @@ Faz 1 kısa tutulur: Faz 1'de duyuru yazma aracı kurulmaz, hızla Faz 2'ye geç
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
 - [ ] Sentry ve uptime/disk izleme
 
-**Yönetim paneli** (PANEL.md §12)
+**Site ile panelin bağlanması**
 - [ ] Cloudflare Pages'te deploy hook oluştur, adresini sunucudaki `.env`'e `SITE_DERLEME_ADRESI` olarak yaz (repoya değil); Pages ortamında `DIYAK_API` ve `DIYAK_API_ZORUNLU=1` tanımla (K-38, K-39)
-- [ ] `faz1_aktar`: yalnızca gündemde gerçek Markdown gönderisi olursa gerekir (şu an hepsi `ornek: true`, aktarılacak gönderi yok)
-- [ ] A3 · Ekip sayfası: panelden yönetim, yayın onayı, fotoğraflar, `ekip.json`'dan aktarım. Akademik danışman ve ekip üyelerinin gerçek bilgileri ilk kez bu arayüzden girilecek; panelin ilk gerçek testi olur (o zamana kadar `ekip.json` yer tutucu kalır)
 
 ### Operasyon kayıtları
 
@@ -91,6 +90,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Belgeler güncellendi: README, AGENTS, ARCHITECTURE, backend README, CONTENT ve PANEL'deki "Faz 1 / Faz 2" anlatımı kaldırıldı, mimari belgesi kurulan yapıya göre yeniden yazıldı
 - [x] **Yüklenen dosyalar yedekte:** `ops/yedekle.sh` repoda; günlük, aylık ve elle yedekte `media` volume'ü de şifreli arşivlenir (`*.medya.tar.age`). Yerel tanıtım verisiyle uçtan uca denendi (yedek, açma, PostgreSQL'e geri yükleme, dosyaların birebir karşılaştırılması). Türkçe yerel ayarda saatlik yedeğin çökmesi ve yedek dosyalarının `yedekci` tarafından okunamaması düzeltildi. Testi CI'da
 - [x] **Yayın betiği** repoda (`ops/yayinla.sh`, OPERASYON.md §6): bekleyen migration varken son 15 dakikada alınmış elle yedek yoksa durur; eş zamanlı yayın kilidi, `web` ve `gece` derlemesi, yayın sonrası sağlık denetimi ve geri dönüş sürümü. Sahte docker/git ile testi CI'da (`ops betikleri`, shellcheck)
 - [x] Silinenlere taşınan dosyaları geri alma: `manage.py silinen_dosyalari_geri_al`, OPERASYON.md §9-E

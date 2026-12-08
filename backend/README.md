@@ -1,4 +1,4 @@
-# Backend (Faz 2)
+# Backend: yönetim paneli ve API
 
 Django yönetim paneli ve API. Plan ve kurallar:
 
@@ -6,7 +6,7 @@ Django yönetim paneli ve API. Plan ve kurallar:
 - Veritabanı, yedekleme, yayın ve kurtarma: [docs/OPERASYON.md](../docs/OPERASYON.md)
 - Yönetim paneli, formlar ve uygulama sırası: [docs/PANEL.md](../docs/PANEL.md)
 
-Şu an yalnızca iskelet var: ayarlar, e-posta ile giriş yapan kullanıcı modeli (`accounts.Kullanici`), Django Admin ve `/api/saglik/`. Panel ekranları PANEL.md §12'deki sırayla (A1 → A6) eklenecek.
+Panelin ekranları: duyurular ve etkinlikler, formlar ve yanıtlar, blog, ekip, kaynaklar, onay, kullanıcılar, işlem kaydı, Yardım. Herkese açık kayıt sayfaları (`/kayit/<slug>/`) ve sitenin derlemede okuduğu salt okunur API (`/api/duyurular/`, `/api/blog/`, `/api/ekip/`, `/api/kaynaklar/`, `/api/saglik/`) aynı uygulamadadır.
 
 ## Yerelde çalıştırma (Docker)
 
@@ -23,7 +23,7 @@ openssl rand -base64 48 | tr -d '\n' > secrets/django_secret_key.txt
 Sonra:
 
 ```bash
-docker compose up -d                              # PostgreSQL + Django (http://localhost:8000)
+docker compose up -d                              # PostgreSQL, Valkey, Django, gece görevleri (http://localhost:8000)
 docker compose run --rm web python manage.py migrate
 docker compose run --rm web python manage.py ilk_yonetici ben@ornek.org --bitis 2027-10-31 --eposta-gonderme
 docker compose run --rm web pytest                # testler
@@ -46,6 +46,15 @@ uv sync
 DB_HOST=127.0.0.1 DB_PASSWORD=... uv run pytest
 ```
 
+## Yerel tanıtım verisi
+
+Panelin ve sitenin bütün özelliklerini sahte içerikle görmek için (duyurular, etkinlikler, formlar ve yanıtlar, blog, kaynaklar ve ekip **silinir**; önce AGENTS.md'deki yerel yedeği alın):
+
+```bash
+docker compose run --rm web python manage.py tanitim_verisi --sil-ve-kur
+python3 araclar/yerel_site.py      # panelde yayımlananı http://localhost:4400'de gösterir
+```
+
 ## Dosyalar
 
 ```
@@ -57,17 +66,23 @@ backend/
 ├── config/api.py             /api/saglik/ (izleme servisi için)
 ├── apps/accounts/            Kullanici (e-posta ile giriş), dönemlik RolAtamasi, Davet
 │                             yetki.py: panel yetki kuralları · servisler.py: davet ve rol işlemleri
-├── apps/accounts/management/ ilk_yonetici: ilk Başkan / Teknik sorumlu daveti
-├── apps/denetim/             IslemKaydi ve kaydet() (kişisel veri yazılmaz)
-├── apps/duyurular/           Duyuru; temizle.py: gövdenin nh3 ile temizliği; servisler.py: düzenleme kuralları
-├── apps/ekip/                Dönem, Grup, Kisi, Degisiklik (onaylı donmuş hal); foto.py: Pillow işleme (K-27)
-├── apps/etkinlikler/         Etkinlik (A2'de yalın; ekranlar ve formlar A4'te)
+│   └── management/commands/  ilk_yonetici, gece_gorevleri, gece_zamanlayici,
+│                             kullanilmayan_dosyalar, silinen_dosyalari_geri_al
 ├── apps/onay/                Ortak onay akışı: onaya gönder, onayla, düzeltme iste, geri çek
+├── apps/duyurular/           Duyuru; temizle.py: gövdenin nh3 ile temizliği; servisler.py: düzenleme kuralları
+├── apps/etkinlikler/         Duyuruya bağlı etkinlik (K-31)
+├── apps/formlar/             Form, alanlar, yanıtlar; kayit.py: herkese açık form sayfası ve spam koruması
+├── apps/blog/                Blog yazıları, kod blokları (K-40)
+├── apps/ekip/                Dönem, Grup, Kisi, Degisiklik (onaylı donmuş hal); foto.py: Pillow işleme (K-27)
+├── apps/kaynaklar/           Yayın, veri kümesi, araç; sıralama ve silme istekleri (K-36)
+├── apps/denetim/             IslemKaydi ve kaydet() (kişisel veri yazılmaz)
+├── apps/panel/               Panel ekranları, giriş ve 2FA (django-otp), kilit (django-axes), Yardım;
+│                             erisim.py: her panel görünümü panel_gerekli ile sarılır
+│                             templates/panel/yardim/: Yardım anlatımları · static/panel/: stiller
+├── apps/medya_temizligi.py   Kullanılmayan yüklenmiş dosyaların bulunması ve _silinenler/'e taşınması
+├── apps/site_derleme.py      Yayın sonrası site derlemesini isteme (deploy hook, K-39)
 ├── editor/                   Panel metin editörü kaynağı (Tiptap, K-26); derlenmiş hali
 │                             apps/panel/static/panel/editor.js. Değiştirince: npm ci && npm run build
-├── apps/panel/               Giriş, 2FA (django-otp), kilit (django-axes), davet kabul, oturum süresi;
-│                             erisim.py: her panel görünümü panel_gerekli ile sarılır
-│                             kullanicilar.py: Kullanıcılar ekranı · static/panel/: stiller (README)
 ├── conftest.py               Ortak test fixture'ları (sahte kullanıcı ve roller)
 └── tests/                    Ayar ve uç nokta testleri (uygulama testleri apps/*/tests/ altında)
 ```
@@ -80,27 +95,5 @@ Repo kökündeki `docker-compose.yml` sunucuda da kullanılan servis tanımıdı
 - Ayarlar ortam değişkenlerinden okunur. Gizli bilgi kodda yer almaz; sunucuda `secrets/` altındaki dosyalardan gelir.
 - Her model değişikliği migration ile gelir. Migration dosyaları repoya eklenir. Migration içeren her yayından önce elle yedek alınır (AGENTS.md, OPERASYON.md).
 - Her yeni görünüm ve uç nokta için yetkisiz erişim testi yazılır.
-- CI (`.github/workflows/backend.yml`): eksik migration denetimi, pytest, `check --deploy`, Bandit.
-
-## Hedef yapı
-
-Uygulamalar PANEL.md'deki sırayla `apps/` altına eklenecek:
-
-| Uygulama | Sorumluluk | Aşama |
-| --- | --- | --- |
-| `accounts` | Kullanıcılar, roller, davet, 2FA (`django-otp`) | iskelet ✓, A1 |
-| `denetim` | İşlem kaydı | A1 |
-| `panel` | Yönetim paneli ekranları | A1 |
-| `duyurular` | Gündem gönderileri | A2 |
-| `ekip` | Ekip sayfası | A3 |
-| `etkinlikler`, `formlar` | Etkinlikler, kayıt formları ve yanıtlar | A4–A5 |
-| `uyelik`, `basvurular`, `dosyalar` | Üyelik, proje başvuruları, dosya yükleme | sonra |
-
-Redis, MinIO ve ClamAV, onları kullanan ilk özellikle birlikte Compose'a eklenir.
-
-## Başlamadan önce netleşmesi gerekenler
-
-- [ ] Hosting yeri (KVKK): üniversite sunucusu, yurt içi bulut veya yurt dışı + yükümlülükler
-- [ ] Veri sorumlusu: topluluk mu, üniversite mi (SKS ile yazılı)
-- [x] API katmanı: Django REST Framework (K-23)
-- [ ] Panel metin editörü bileşeni (PANEL.md A2)
+- CI (`.github/workflows/backend.yml`): eksik migration denetimi, pytest, `check --deploy`, Bandit; `ops/` betiklerinin testi ve shellcheck.
+- Panelde kullanıcıyı etkileyen her değişiklikte Yardım anlatımları güncellenir (AGENTS.md).

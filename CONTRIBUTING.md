@@ -122,4 +122,4 @@ git stash / git stash pop        # yarım işi kenara koy / geri getir
 
 ## Yayın
 
-main'e birleşen her değişiklik Cloudflare Pages üzerinden otomatik olarak yayına çıkar. Önemli sürümlerde (ör. Faz 1'in tamamlanması) GitHub'da bir sürüm etiketi açılır: `v1.0.0`.
+main'e birleşen her değişiklik Cloudflare Pages üzerinden otomatik olarak yayına çıkar. Önemli sürümlerde (ör. ilk yayın) GitHub'da bir sürüm etiketi açılır: `v1.0.0`.

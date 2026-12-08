@@ -6,11 +6,11 @@ Bu dosya, bu repoda kod yazan agent'lar (Claude Code, Codex vb.) ve yeni katıla
 
 Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu (DİYAK) web sitesi. Site Türkçedir, hedef kitlesi öğrenciler, akademisyenler ve diğer üniversitelerin topluluklarıdır.
 
-- **Faz 1 (şu an):** `frontend/` altında statik Astro sitesi. İçerik `frontend/src/content/` ve `frontend/src/data/` altındaki Markdown/JSON dosyalarında.
-- **Faz 2 (geliştiriliyor):** `backend/` altında Django + PostgreSQL; yönetim paneli ve API. Kurulum ve yapı [backend/README.md](backend/README.md) dosyasında, aşamalar PANEL.md §12'de.
+- **Site:** `frontend/` altında statik Astro sitesi (Cloudflare Pages). Gündem, blog, ekip ve kaynaklar derleme sırasında panelin API'sinden okunur (K-38); API yoksa `frontend/src/content/` ve `frontend/src/data/` altındaki örnek dosyalar kullanılır.
+- **Panel:** `backend/` altında Django + PostgreSQL; yönetim paneli (`panel.<alan-adi>`), kayıt formlarının sayfaları (`form.<alan-adi>`) ve API. Kurulum ve yapı [backend/README.md](backend/README.md) dosyasında.
 
 Mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Kararlar: [docs/DECISIONS.md](docs/DECISIONS.md) · Tasarım: [docs/DESIGN.md](docs/DESIGN.md)
-Faz 2: Yönetim paneli ve formlar [docs/PANEL.md](docs/PANEL.md) · Kullanım rehberi [docs/PANEL-KULLANIM.md](docs/PANEL-KULLANIM.md) · Operasyon [docs/OPERASYON.md](docs/OPERASYON.md)
+Panel ve formlar [docs/PANEL.md](docs/PANEL.md) · Kullanım rehberi [docs/PANEL-KULLANIM.md](docs/PANEL-KULLANIM.md) · Operasyon [docs/OPERASYON.md](docs/OPERASYON.md)
 
 ## Komutlar
 
@@ -24,10 +24,10 @@ npm run build     # üretim derlemesi — her işin sonunda çalıştır
 npm run format    # Prettier
 ```
 
-Backend (Faz 2) komutları repo kökünde çalışır; kurulum `backend/README.md` dosyasında:
+Backend komutları repo kökünde çalışır; kurulum `backend/README.md` dosyasında:
 
 ```bash
-docker compose up -d                                  # PostgreSQL + Django, http://localhost:8000
+docker compose up -d                                  # PostgreSQL, Valkey, Django; http://localhost:8000
 docker compose run --rm web pytest                    # testler — backend işinin sonunda çalıştır
 docker compose run --rm web python manage.py makemigrations
 ```
@@ -78,8 +78,7 @@ Türler: `feat` yeni özellik, `fix` hata düzeltme, `docs` doküman, `style` g�
 ## Güvenlik ve KVKK
 
 - Şifre, token, API anahtarı asla repoya girmez. `.env` dosyaları `.gitignore`'da. Örnek değerler `.env.example` dosyasına yazılır.
-- Sitede form ile kişisel veri toplanmaz (Faz 1). Üyelik başvurusu PDF form ile yapılır.
-- Faz 2'de kişisel veri işleyen her özellik için `docs/ARCHITECTURE.md` dosyasındaki güvenlik ve KVKK bölümü geçerlidir.
+- Statik site kişisel veri toplamaz. Kişisel veri yalnızca paneldeki formlarla (`form.<alan-adi>`) toplanır; bunlar için PANEL.md §9 ve `docs/ARCHITECTURE.md` dosyasındaki güvenlik ve KVKK bölümü geçerlidir.
 
 **Bu repo herkese açık.** Şunlar hiçbir dosyaya, commit mesajına, PR'a veya ekran görüntüsüne girmez:
 - Şifreler, token'lar, davet bağlantıları, 2FA karekodları ve kurtarma kodları
@@ -118,7 +117,7 @@ docker compose exec -T db pg_dump -U diyak -Fc diyak > yerel_yedek_$(date +%Y%m%
 
 Bu yerel yedek dosyası repoya girmez (`.gitignore`'da).
 
-## Panel ve formlar (Faz 2)
+## Panel ve formlar
 
 Panel üzerinde çalışırken [docs/PANEL.md](docs/PANEL.md) tek kaynaktır.
 
@@ -135,7 +134,6 @@ Panel üzerinde çalışırken [docs/PANEL.md](docs/PANEL.md) tek kaynaktır.
 - Yeni bir npm/pip bağımlılığı eklemek
 - Mimariyi, klasör yapısını veya teknoloji seçimini değiştirmek
 - Tasarım sistemine (renk, yazı tipi, ana bileşen) dokunmak
-- Backend (Faz 2) koduna başlamak
 - Dosya silmek veya toplu yeniden adlandırma yapmak
 - Veri silen veya dönüştüren bir migration yazmak
 - Yukarıda sayılan geri dönüşsüz veritabanı komutlarını çalıştırmak
