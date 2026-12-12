@@ -52,7 +52,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 **Gerçek içerik ve görseller**
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
-- [ ] Panelde "Üyelik kaydı" formunu açıp yayına al: sitedeki "Üye kayıt formu" düğmesi `/kayit/uyelik-kaydi/` adresine gider (`site.ts`, `uyeKayitFormu`)
+- [ ] **Canlıya geçerken üyelik formu:** panelde başlığı tam olarak "Üyelik kaydı" olan formu aç ve yayına al (adres başlıktan üretilir: `form.<alan-adi>/kayit/uyelik-kaydi/`; sitedeki "Üye kayıt formu" düğmesi buraya gider, `site.ts`, `uyeKayitFormu`). Sınıf sorusunda Mezun seçeneği olmaz (tüzük: mezunlar üye olamaz); aydınlatma metni üniversitenin üye metniyle
 - [ ] Örnek gündem gönderilerini ve blog yazısını (`ornek: true`) gerçek içerikle değiştir
 - [ ] Akademik danışman ve ekip üyelerinin gerçek bilgilerini (yazılı yayın onayıyla) panelin Ekip ekranından gir; `ekip.json` yer tutucu kalır
 - [ ] Kuruluş yılını ve Hakkımızda metnini yönetimle son kez gözden geçir
