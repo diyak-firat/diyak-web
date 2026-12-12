@@ -34,7 +34,7 @@ Tüm renkler `frontend/src/styles/tokens.css` içinde tanımlıdır. Kodda sabit
 
 ### Koyu tema
 
-Ziyaretçinin sistemi koyu temadaysa site koyu açılır (`prefers-color-scheme`, K-44). Sitede tema seçme düğmesi yoktur. Değişken adları aynıdır, yalnızca değerleri değişir; bileşenlerde ayrı koyu tema kuralı yazılmaz.
+Ziyaretçinin sistemi koyu temadaysa site koyu açılır (`prefers-color-scheme`, K-44). Değerler `frontend/src/styles/tokens-koyu.css` dosyasındadır; panel bu dosyayı kullanmaz. Sitede tema seçme düğmesi yoktur. Değişken adları aynıdır, yalnızca değerleri değişir; bileşenlerde ayrı koyu tema kuralı yazılmaz.
 
 | Değişken | Koyu temada | Not |
 | --- | --- | --- |

@@ -3,6 +3,7 @@
  * Bileşene özgü stiller ilgili .astro dosyasının <style> bloğundadır.
  */
 @import './tokens.css';
+@import './tokens-koyu.css';
 
 *,
 *::before,

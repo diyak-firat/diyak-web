@@ -2,13 +2,12 @@
  * DİYAK tasarım değişkenleri. Tüm renk ve yazı tipleri buradan gelir.
  * Yeni renk eklemeden önce docs/DESIGN.md dosyasına bakın.
  *
- * Koyu tema (K-44) sistemin ayarından gelir (prefers-color-scheme); sitede elle seçim düğmesi yoktur.
- * Değişkenlerin adı aynı kalır, değerleri değişir: --paper sayfa zemini, --navy başlık ve bağlantı rengi
- * olarak koyu temada açık tona döner. Lacivert zeminli bloklar (Hakkımızda, alt bilgi) .koyu-zemin
- * sınıfını taşır; içlerinde açık temanın değerleri geçerli kalır, böylece iki temada da aynı görünürler.
+ * Bu dosyanın bir kopyası panelde de kullanılır (backend/apps/panel/static/panel/tokens.css).
+ * Sitenin koyu tema değerleri ayrı dosyadadır: tokens-koyu.css (K-44); panel açık temada kalır.
+ * .koyu-zemin: lacivert zeminli bloklar, koyu temada da bu açık tema değerlerini korur.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 :root,
@@ -39,33 +38,6 @@
   /* Vurgu — az kullanılır */
   --accent: #e5533a;
   --hover: #c2412b;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Lacivert aile: başlık, bağlantı ve birincil düğme zemini açık tona döner */
-    --navy: #d5d8f2;
-    --navy-2: #b9bde6;
-    --navy-3: #161935;
-    /* Koyu temada yalnızca kod bloğundaki dizgi rengi olarak kullanılır */
-    --navy-line: #a8b0e2;
-
-    /* Metin */
-    --ink: #ececf4;
-    --text: #c5c7d8;
-    --muted: #9a9db7;
-
-    /* Çizgi ve zeminler */
-    --line: #2a2d4a;
-    --line-strong: #41456a;
-    --tint: #171a32;
-    --chip: #23264a;
-    --paper: #0f1124;
-    --placeholder: #6e7190;
-
-    /* Vurgu: bağlantı üzerine gelme rengi koyu zeminde 4.5:1 için açılır */
-    --hover: #f2846f;
-  }
 }
 
 :root {
