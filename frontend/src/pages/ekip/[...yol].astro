@@ -1,10 +1,19 @@
 ---
-// Ekip sayfası. Veriler panelden (/api/ekip/) veya src/data/ekip.json dosyasından gelir (lib/ekip.ts).
+// Ekip sayfası (/ekip/). Veriler panelden (/api/ekip/) veya src/data/ekip.json dosyasından gelir (lib/ekip.ts).
 // Açıklama metni, birim görev tanımları ve yol gösterici bilinçli olarak yok (docs/DESIGN.md).
-import BaseLayout from '../layouts/BaseLayout.astro';
-import DanismanKarti from '../components/ekip/DanismanKarti.astro';
-import KisiKarti from '../components/ekip/KisiKarti.astro';
-import { ekip } from '../lib/ekip';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DanismanKarti from '../../components/ekip/DanismanKarti.astro';
+import KisiKarti from '../../components/ekip/KisiKarti.astro';
+import { bolumSayfasi } from '../../lib/bolumler';
+import { ekip as yayindakiEkip } from '../../lib/ekip';
+
+// Ekipte kimse yoksa sayfa üretilmez (K-43).
+export function getStaticPaths() {
+  return bolumSayfasi('ekip');
+}
+
+// getStaticPaths yalnızca ekip varken yol ürettiği için burada null olamaz.
+const ekip = yayindakiEkip!;
 
 const no = (i: number) => String(i).padStart(2, '0');
 const ilkNo = ekip.danisman ? 2 : 1;

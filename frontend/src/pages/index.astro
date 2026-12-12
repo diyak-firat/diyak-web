@@ -5,12 +5,13 @@ import GundemBolumu from '../components/home/GundemBolumu.astro';
 import Arastirma from '../components/home/Arastirma.astro';
 import Kaynaklar from '../components/home/Kaynaklar.astro';
 import Hakkimizda from '../components/home/Hakkimizda.astro';
+import { bolumler } from '../lib/bolumler';
 ---
 
 <BaseLayout sayfa="ana">
   <Hero />
-  <GundemBolumu />
+  {bolumler.gundem && <GundemBolumu />}
   <Arastirma />
-  <Kaynaklar />
+  {bolumler.kaynaklar && <Kaynaklar />}
   <Hakkimizda />
 </BaseLayout>

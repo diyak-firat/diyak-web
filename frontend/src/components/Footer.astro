@@ -2,6 +2,7 @@
 import { dolu } from '../lib/baglanti';
 const sosyal = site.sosyal.filter((s) => dolu(s.url));
 import { site } from '../config/site';
+import { bolumler } from '../lib/bolumler';
 import { ekip } from '../lib/ekip';
 
 const yil = new Date().getFullYear();
@@ -20,12 +21,12 @@ const yil = new Date().getFullYear();
         <div class="footer-col">
           <span class="head">Topluluk</span>
           <a href="/#hakkimizda">Hakkımızda</a>
-          <a href="/gundem/">Gündem</a>
-          <a href="/blog/">Blog</a>
-          <a href="/ekip/">Ekip</a>
+          {bolumler.gundem && <a href="/gundem/">Gündem</a>}
+          {bolumler.blog && <a href="/blog/">Blog</a>}
+          {bolumler.ekip && <a href="/ekip/">Ekip</a>}
           <a href={site.belgeler.tuzuk}>Tüzük</a>
-          <a href="/gundem/rss.xml">Gündem RSS</a>
-          <a href="/blog/rss.xml">Blog RSS</a>
+          {bolumler.gundem && <a href="/gundem/rss.xml">Gündem RSS</a>}
+          {bolumler.blog && <a href="/blog/rss.xml">Blog RSS</a>}
         </div>
         {sosyal.length > 0 && (
           <div class="footer-col">
@@ -38,7 +39,7 @@ const yil = new Date().getFullYear();
         <div class="footer-col">
           <span class="head">İletişim</span>
           {dolu(site.eposta) && <a href={`mailto:${site.eposta}`}>{site.eposta}</a>}
-          {ekip.danisman && (
+          {ekip?.danisman && (
             <span>
               Akademik Danışman:
               <br />

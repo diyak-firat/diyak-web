@@ -3,12 +3,14 @@
 // 900px altında bağlantılar menü düğmesine toplanır.
 import Logo from './Logo.astro';
 import { menu, site, type Sayfa } from '../config/site';
+import { bolumler } from '../lib/bolumler';
 
 interface Props {
   sayfa: Sayfa;
 }
 const { sayfa } = Astro.props;
 const aktifMi = (s: string | null) => s !== null && s === sayfa;
+const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
 ---
 
 <header class="site-header" data-header>
@@ -23,7 +25,7 @@ const aktifMi = (s: string | null) => s !== null && s === sayfa;
 
     <div class="header-right">
       <nav class="nav-desktop" aria-label="Ana menü">
-        {menu.map((m) => (
+        {gorunenMenu.map((m) => (
           <a href={m.href} aria-current={aktifMi(m.sayfa) ? 'page' : undefined}>
             {m.ad}
           </a>
@@ -94,7 +96,7 @@ const aktifMi = (s: string | null) => s !== null && s === sayfa;
   </div>
 
   <nav class="nav-mobile wrap" id="nav-mobile" aria-label="Mobil menü" hidden>
-    {menu.map((m) => (
+    {gorunenMenu.map((m) => (
       <a href={m.href} aria-current={aktifMi(m.sayfa) ? 'page' : undefined}>
         {m.ad}
       </a>

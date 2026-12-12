@@ -1,7 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GundemListesi from '../../components/gundem/GundemListesi.astro';
+import { bolumSayfasi } from '../../lib/bolumler';
 import { gonderiler } from '../../lib/gundem';
+
+// Gündem listesi (/gundem/). Gönderi yoksa sayfa üretilmez (K-43).
+export function getStaticPaths() {
+  return bolumSayfasi('gundem');
+}
 
 const hepsi = await gonderiler();
 ---

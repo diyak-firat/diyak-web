@@ -1,5 +1,7 @@
 // Ekip verisi. DIYAK_API tanımlıysa panelde en son onaylanan ekip sayfası /api/ekip/'ten okunur
-// (yalnızca yazılı yayın onayı olan kişiler); yoksa veya panelde yayımlanmış ekip yoksa ekip.json.
+// (yalnızca yazılı yayın onayı olan kişiler); API tanımlı değilse veya ulaşılamazsa ekip.json.
+// Panelde yayımlanmış ekip yoksa ya da kimse yoksa `ekip` null olur ve Ekip bölümü sitede hiç görünmez
+// (K-43); ekip.json'daki yer tutuculara dönülmez.
 // Veri her iki durumda da derleme sırasında doğrulanır; hatalı alan varsa site derlenmez.
 import { z } from 'astro/zod';
 import veri from '../data/ekip.json';
@@ -84,5 +86,12 @@ function apidenEkip(api: { donem: string; gruplar: ApiGrup[] }) {
   };
 }
 
+type Ekip = z.infer<typeof ekipSemasi>;
+
 const api = await apiAl('/api/ekip/');
-export const ekip = ekipSemasi.parse(api?.donem ? apidenEkip(api) : veri);
+const ham = api === null ? veri : api.donem ? apidenEkip(api) : null;
+const okunan: Ekip | null = ham === null ? null : ekipSemasi.parse(ham);
+const kimseVarMi = (e: Ekip) =>
+  Boolean(e.danisman) || e.yonetim.length > 0 || e.birimler.some((b) => b.uyeler.length > 0);
+
+export const ekip: Ekip | null = okunan && kimseVarMi(okunan) ? okunan : null;
