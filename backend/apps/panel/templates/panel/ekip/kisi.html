@@ -37,7 +37,7 @@
     <p class="form-yardim">{{ form.yayin_onayi.help_text }}{% if kisi.yayin_onayi_tarihi %} İlk işaretlenme: {{ kisi.yayin_onayi_tarihi|date:"d.m.Y" }}.{% endif %}</p>
   </fieldset>
 
-  <div class="dugmeler">
+  <div class="dugmeler dugmeler-sabit">
     <button type="submit">Kaydet</button>
     <a href="{% url 'panel:ekip' %}">Vazgeç</a>
     {% if kisi %}<a href="{% url 'panel:ekip_kisi_sil' kisi.pk %}">Kişiyi sil</a>{% endif %}

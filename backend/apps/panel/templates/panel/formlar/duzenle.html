@@ -125,7 +125,7 @@
       {# Kaydetme ve onaya gönderme yalnızca bu adımda: iki adımdaki her şey birlikte kaydedilir. #}
       <div class="adim-gecisi">
         <button type="button" class="dugme-ikincil" data-adim-git="sekme-dugme-sorular" data-adim-gecisi hidden>← Önceki</button>
-        <div class="dugmeler">
+        <div class="dugmeler dugmeler-sabit">
           {% if not form or form.durum == 'taslak' %}
           <button type="submit" name="islem" value="kaydet" class="dugme-ikincil">Taslak olarak kaydet</button>
           <button type="submit" name="islem" value="onaya_gonder">Onaya gönder</button>

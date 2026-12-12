@@ -12,6 +12,7 @@
     <li><strong>Form yanıtları kişisel veridir.</strong> Ekran görüntüsü almayın, CSV dosyasını işiniz bitince silin, kimseyle paylaşmayın.</li>
     <li><strong>Telefonunuz kaybolduysa veya değiştiyse</strong> giriş kodu üretemezsiniz: teknik sorumluya yazın, iki adımlı doğrulamanızı sıfırlar ve yeniden kurarsınız.</li>
     <li><strong>Kaydetmeden çıkmayın:</strong> değişiklik varken başka sayfaya geçerseniz panel uyarır.</li>
+    <li><strong>Telefonda:</strong> menü sağ üstteki düğmeyle açılır. Tablolar kart olarak görünür. Kaydet ve Onaya gönder düğmeleri ekranın altında durur.</li>
   </ul>
 </section>
 
@@ -30,6 +31,6 @@
 
 <section class="bolum" aria-labelledby="sorun">
   <h2 id="sorun">Bir şey çalışmıyor mu?</h2>
-  <p>Sol menünün altındaki <a href="{% url 'panel:sorun_bildir' %}?sayfa={{ request.path|urlencode }}">Sorun bildir</a> ile teknik sorumluya yazın.</p>
+  <p>Menünün altındaki <a href="{% url 'panel:sorun_bildir' %}?sayfa={{ request.path|urlencode }}">Sorun bildir</a> ile teknik sorumluya yazın.</p>
 </section>
 {% endblock %}

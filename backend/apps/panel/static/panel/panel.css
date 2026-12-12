@@ -69,6 +69,11 @@ code {
 [hidden] {
   display: none !important;
 }
+/* Tarayıcılar fieldset'i içindeki en geniş öğe kadar genişletir (min-width: min-content); uzun kod
+   satırı veya geniş soru kartı telefonda sayfayı taşırırdı. */
+fieldset {
+  min-width: 0;
+}
 input[type='checkbox'],
 input[type='radio'] {
   accent-color: var(--navy);
@@ -405,6 +410,8 @@ button:disabled:hover {
 
 .form-alan {
   display: grid;
+  /* Sütun içeriğin en geniş satırına (ör. uzun kod satırı) göre büyümesin; alan genişliğinde kalsın. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin-bottom: 20px;
   max-width: 480px;
@@ -730,6 +737,29 @@ td.tarih {
 .dugmeler-sik {
   margin-top: 0;
 }
+/* Telefonda düzenleme ekranlarının ana düğmeleri (Kaydet, Onaya gönder) ekranın altında sabit durur;
+   form bitince yerine oturur (sticky). */
+@media (max-width: 700px) {
+  .dugmeler-sabit {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-inline: -20px;
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 8px 12px;
+    background: var(--paper);
+    border-top: 1px solid var(--line-strong);
+  }
+  .dugmeler-sabit > button {
+    flex: 1 1 auto;
+  }
+  .dugmeler-sabit > a {
+    font-size: 14px;
+  }
+  .dugmeler-sabit > a .ikincil {
+    display: none;
+  }
+}
 
 /* ---------- Filtre ve sayfalama ---------- */
 
@@ -847,6 +877,20 @@ fieldset.etkinlik-alanlari legend {
 }
 .editor-cubuk button:disabled:hover {
   background: transparent;
+}
+/* Telefonda araç çubuğu tek satır, yana kaydırılır (beş satır yer kaplamasın). */
+@media (max-width: 700px) {
+  .editor-cubuk {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .editor-cubuk > * {
+    flex: none;
+  }
+  .editor-cubuk button {
+    min-height: 44px;
+  }
 }
 .editor-ayrac {
   width: 1px;
@@ -1591,6 +1635,82 @@ fieldset.kume legend {
 }
 .soru-kart-govde {
   padding: 12px 12px 4px;
+}
+/* Soru özeti (başlık) yalnızca telefonda görünür; masaüstünde kartlar her zaman açık. */
+.soru-ozet {
+  display: none;
+}
+@media (max-width: 700px) {
+  .soru-kart-ust {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 4px 8px 8px;
+  }
+  .soru-kart-ust .bosluk {
+    display: none;
+  }
+  .soru-kart-ust select {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 2;
+  }
+  .soru-kart-ust .metin-dugme {
+    order: 3;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .soru-ozet {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .soru-ozet-metin {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Aşağı bakan ok; kart açıkken yukarı döner. */
+  .soru-ok {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin: 0 6px 4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+  .soru-ozet[aria-expanded='true'] .soru-ok {
+    transform: rotate(-135deg);
+    margin-bottom: -4px;
+  }
+  .soru-kart:not(.acik) .soru-kart-ust {
+    border-bottom: 0;
+  }
+  .soru-kart:not(.acik) .soru-kart-govde {
+    display: none;
+  }
+  .soru-kart:not(.acik) .soru-kart-ust select {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soru-ok {
+    transition: none;
+  }
 }
 .soru-ekle {
   margin-bottom: 8px;

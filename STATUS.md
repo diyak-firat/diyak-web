@@ -21,8 +21,9 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
     - [x] Tablolar telefonda kartlara döner (başlık üstte, diğer sütunlar "ETİKET değer"); JS kapalıyken yana kayar
   - **Panel, ekran ekran**
     - [x] Yanıt tablosu: her yanıt bir kart, bütün sütunlar ve durum/katılım seçimleri görünür
-    - [ ] Form oluşturucu: soru kartları sağdan 30px taşıyor, "Sil" bağlantısı kesik
-    - [ ] Duyuru ve blog editörü: araç çubuğu tek satırda kalıyor, sağdan taşıyor
+    - [x] Form oluşturucu: taşma giderildi; telefonda sorular kapalı gelir (tek satır: ad, ok, Yukarı/Aşağı/Sil), dokununca açılır
+    - [x] Duyuru ve blog editörü: taşma giderildi (uzun kod satırı alanı genişletiyordu); araç çubuğu telefonda tek satırda kayar
+    - [x] Kaydet / Onaya gönder telefonda ekranın altında sabit (duyuru, blog, kaynak, form, ekip kişisi, yanıt tablosu)
     - [x] Hesabım: rol etiketi satıra sığıyor
     - [ ] Ekip: kişi satırlarında Yukarı/Aşağı bağlantıları kesiliyor, grup başlığı ve etiket sıkışıyor
     - [x] Süzgeçler: açılır kutular ikişer yan yana, düğme tam genişlik
