@@ -265,8 +265,10 @@ input[type='radio'] {
 }
 
 @media (max-width: 900px) {
+  /* Boş kalan yükseklik içeriğe gitsin; menü çubuğu kısa sayfalarda uzayıp içeriği aşağı itmesin. */
   .panel {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
   /* JavaScript açıkken (menu.js, .acilir): üstte ince çubuk, menü düğmeyle yukarıdan kayarak açılır. */
   .menu.acilir {
@@ -625,8 +627,115 @@ td.tarih {
   table.kartli td.bos-durum {
     padding: 16px 0;
   }
+  /* Yanıt kartı (yanit_inceleme.js): başta ad, altında no ve zaman, seçimler yan yana; cevaplar
+     düğmeyle açılır, soru metni üstte, cevap altında tam genişlikte. */
+  .yanit-tablosu.kartli tr {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+    padding: 18px 0;
+  }
+  .yanit-tablosu.kartli td {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .yanit-tablosu.kartli td.yanit-kart-basi {
+    display: block;
+    order: -3;
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--navy);
+    overflow-wrap: anywhere;
+  }
+  .yanit-tablosu.kartli td.yanit-no,
+  .yanit-tablosu.kartli td.yanit-zaman {
+    display: block;
+    order: -2;
+    flex: 0 0 auto;
+    padding-left: 0;
+    margin-top: -6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  /* Zaman satırın kalanını doldurur; seçimler bir alt satırda yan yana başlar. */
+  .yanit-tablosu.kartli td.yanit-zaman {
+    flex: 1 1 60%;
+  }
+  .yanit-tablosu.kartli td.yanit-no::before,
+  .yanit-tablosu.kartli td.yanit-zaman::before,
+  .yanit-tablosu.kartli td.yanit-islem::before {
+    content: none;
+  }
+  .yanit-tablosu.kartli td.yanit-no br {
+    display: none;
+  }
+  .yanit-tablosu.kartli td.yanit-no .etiket {
+    margin-left: 6px;
+  }
+  .yanit-tablosu.kartli td.yanit-secim {
+    display: grid;
+    order: -1;
+    flex: 1 1 calc(50% - 6px);
+    gap: 4px;
+    padding-left: 0;
+  }
+  .yanit-tablosu.kartli td.yanit-secim::before {
+    width: auto;
+    margin: 0;
+  }
+  .yanit-tablosu.kartli td.yanit-secim select {
+    width: 100%;
+  }
+  .yanit-tablosu.kartli td.yanit-hucresi {
+    display: none;
+  }
+  .yanit-tablosu.kartli tr.cevaplar-acik td.yanit-hucresi {
+    display: grid;
+    gap: 2px;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    cursor: default;
+  }
+  .yanit-tablosu.kartli tr.cevaplar-acik td.yanit-hucresi:hover {
+    background: none;
+  }
+  .yanit-tablosu.kartli td.yanit-hucresi::before {
+    width: auto;
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .yanit-tablosu.kartli td.yanit-ac-kapa {
+    display: block;
+    order: 1;
+    flex: 1 1 auto;
+  }
+  .yanit-tablosu.kartli td.yanit-ac-kapa button {
+    width: 100%;
+  }
+  .yanit-tablosu.kartli td.yanit-islem {
+    display: flex;
+    align-items: center;
+    order: 2;
+    flex: 0 0 auto;
+    padding-left: 0;
+    min-height: 44px;
+  }
+  .yanit-tablosu.kartli tr.cevaplar-acik td.yanit-ac-kapa {
+    order: 3;
+  }
+  .yanit-tablosu.kartli tr.cevaplar-acik td.yanit-islem {
+    order: 4;
+  }
+  .inceleme {
+    display: none !important;
+  }
   /* Yanıt tablosundaki kısaltma (tek satır, "…") kartta kapalı: değer tam okunur. */
-  .kisalt table.kartli .yanit-hucresi {
+  table.kisalt.kartli .yanit-hucresi {
     max-width: none;
     overflow: visible;
     white-space: normal;
@@ -1638,6 +1747,11 @@ fieldset.kume legend {
 }
 /* Soru özeti (başlık) yalnızca telefonda görünür; masaüstünde kartlar her zaman açık. */
 .soru-ozet {
+  display: none;
+}
+/* Yanıt kartının başı ve aç/kapa düğmesi (yanit_inceleme.js) yalnızca telefonda. */
+.yanit-kart-basi,
+.yanit-ac-kapa {
   display: none;
 }
 @media (max-width: 700px) {

@@ -49,7 +49,7 @@ Tablo yana kayarken de görünür kalsın diye sayfanın üstüne yapışır.{% 
 <form method="post" id="isaretle-formu" data-kaydedilmemis-uyari>
   {% csrf_token %}
   <div class="tablo-kutu">
-    <table class="yanit-tablosu" data-yanit-tablosu>
+    <table class="yanit-tablosu" data-yanit-tablosu data-kart-baslik="yok">
       <thead>
         <tr>
           <th scope="col">No</th>
@@ -64,16 +64,16 @@ Tablo yana kayarken de görünür kalsın diye sayfanın üstüne yapışır.{% 
       <tbody>
         {% for s in satirlar %}{% with y=s.yanit %}
         <tr{% if s.eski %} class="eski-yanit"{% endif %}>
-          <td class="tarih">#{{ y.sira }}
+          <td class="tarih yanit-no">#{{ y.sira }}
             {% if s.eski %}<br><span class="etiket etiket-cizgi" title="Bu kişinin daha yeni bir yanıtı var; geçerli olan en son yanıttır.">eski yanıt</span>{% endif %}
             {% if s.katilmama %}<br><span class="etiket not-etiketi">Daha önce {{ s.katilmama }} etkinliğe kayıt olup katılmadı</span>{% endif %}
           </td>
-          <td class="tarih">{{ y.gonderim|date:"d.m.Y H:i" }}</td>
-          {% if durum_secenekleri %}<td>{% if yonetebilir %}<select name="durum_{{ y.pk }}" aria-label="#{{ y.sira }} durum">{% for d, ad in durum_secenekleri %}<option value="{{ d }}"{% if d == y.durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_durum_display }}{% endif %}</td>{% endif %}
-          {% if form.etkinlik %}<td>{% if yonetebilir %}<select name="katilim_{{ y.pk }}" aria-label="#{{ y.sira }} katılım">{% for d, ad in katilim_secenekleri %}<option value="{{ d }}"{% if d == y.katilim %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_katilim_display }}{% endif %}</td>{% endif %}
+          <td class="tarih yanit-zaman">{{ y.gonderim|date:"d.m.Y H:i" }}</td>
+          {% if durum_secenekleri %}<td class="yanit-secim">{% if yonetebilir %}<select name="durum_{{ y.pk }}" aria-label="#{{ y.sira }} durum">{% for d, ad in durum_secenekleri %}<option value="{{ d }}"{% if d == y.durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_durum_display }}{% endif %}</td>{% endif %}
+          {% if form.etkinlik %}<td class="yanit-secim">{% if yonetebilir %}<select name="katilim_{{ y.pk }}" aria-label="#{{ y.sira }} katılım">{% for d, ad in katilim_secenekleri %}<option value="{{ d }}"{% if d == y.katilim %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select>{% else %}{{ y.get_katilim_display }}{% endif %}</td>{% endif %}
           {% for h in s.hucreler %}<td class="yanit-hucresi" data-sutun="{{ forloop.counter0 }}" data-satir="#{{ y.sira }}"{% if h %} title="{{ h|truncatechars:300 }}"{% endif %}>{{ h|default:"—" }}</td>{% endfor %}
           {% if form.acik_riza_gerekli %}<td>{{ y.acik_riza|yesno:"Evet,Hayır" }}</td>{% endif %}
-          {% if silebilir %}<td><button type="submit" form="sil-{{ y.pk }}" class="metin-dugme">Sil</button></td>{% endif %}
+          {% if silebilir %}<td class="yanit-islem"><button type="submit" form="sil-{{ y.pk }}" class="metin-dugme">Sil</button></td>{% endif %}
         </tr>
         {% endwith %}{% empty %}
         <tr><td colspan="99" class="bos-durum">{% if ara or secili_durum %}Aramaya uyan yanıt yok.{% else %}Henüz yanıt yok.{% endif %}</td></tr>

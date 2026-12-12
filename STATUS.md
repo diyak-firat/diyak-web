@@ -20,7 +20,8 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
     - [x] Sol menü telefonda üstte ince çubuk; menü düğmesiyle yukarıdan kayarak açılır (JS kapalıyken eskisi gibi açık)
     - [x] Tablolar telefonda kartlara döner (başlık üstte, diğer sütunlar "ETİKET değer"); JS kapalıyken yana kayar
   - **Panel, ekran ekran**
-    - [x] Yanıt tablosu: her yanıt bir kart, bütün sütunlar ve durum/katılım seçimleri görünür
+    - [x] Yanıt tablosu: her yanıt bir kart (ad soyad, no ve zaman, durum/katılım yan yana); cevaplar "Cevapları göster" ile tam metin açılır, telefonda inceleme alanı yok
+    - [x] Kısa sayfalarda (ör. Blog) menü çubuğu uzayıp içeriği ekranın ortasına itiyordu
     - [x] Form oluşturucu: taşma giderildi; telefonda sorular kapalı gelir (tek satır: ad, ok, Yukarı/Aşağı/Sil), dokununca açılır
     - [x] Duyuru ve blog editörü: taşma giderildi (uzun kod satırı alanı genişletiyordu); araç çubuğu telefonda tek satırda kayar
     - [x] Kaydet / Onaya gönder telefonda ekranın altında sabit (duyuru, blog, kaynak, form, ekip kişisi, yanıt tablosu)
