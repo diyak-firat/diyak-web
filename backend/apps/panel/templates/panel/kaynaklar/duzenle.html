@@ -53,7 +53,7 @@
 
     {% with a=form.bibtex %}{% include "panel/_alan.html" %}{% endwith %}
 
-    <div class="dugmeler">
+    <div class="dugmeler dugmeler-sabit">
       <button type="submit" name="islem" value="kaydet" class="dugme-ikincil">Kaydet</button>
       {% if not kaynak or kaynak.durum == 'taslak' or kaynak.durum == 'kaldirildi' %}
       <button type="submit" name="islem" value="onaya_gonder">Onaya gönder</button>

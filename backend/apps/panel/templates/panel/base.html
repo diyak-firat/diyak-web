@@ -14,7 +14,14 @@
   {% block govde %}
   <div class="panel">
     <nav class="menu" aria-label="Panel menüsü">
-      <a class="menu-marka" href="{% url 'panel:ana' %}">DİYAK <span>Yönetim paneli</span></a>
+      <div class="menu-ust">
+        <a class="menu-marka" href="{% url 'panel:ana' %}">DİYAK <span>Yönetim paneli</span></a>
+        <button type="button" class="menu-dugme" data-menu-dugme aria-expanded="false" aria-controls="menu-icerik" aria-label="Menüyü aç" hidden>
+          <svg class="menu-simge-ac" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="menu-simge-kapa" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="menu-icerik" id="menu-icerik">
       <ul>
         {% for oge in panel_menu %}
         <li><a href="{% url oge.adres %}"{% if oge.aktif %} aria-current="page"{% endif %}>{{ oge.ad }}</a></li>
@@ -24,6 +31,7 @@
         <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
         <a class="menu-sorun" href="{% url 'panel:sorun_bildir' %}?sayfa={{ request.path|urlencode }}">Sorun bildir</a>
         <form method="post" action="{% url 'panel:cikis' %}">{% csrf_token %}<button type="submit" class="metin-dugme">Çıkış yap</button></form>
+      </div>
       </div>
     </nav>
     <main id="icerik" class="icerik">
@@ -37,5 +45,7 @@
   </div>
   {% endblock %}
   <script src="{% static 'panel/dosya.js' %}" defer></script>
+  <script src="{% static 'panel/menu.js' %}" defer></script>
+  <script src="{% static 'panel/tablo.js' %}" defer></script>
 </body>
 </html>

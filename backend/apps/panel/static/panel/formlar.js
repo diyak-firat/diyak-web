@@ -18,6 +18,9 @@
   const kilitli = new Set(sabit.kilitli);
   const SECIMLI = new Set(sabit.secimli);
   const TEKIL_OLABILEN = new Set(['eposta', 'kisa_metin']);
+  // Telefonda (700px ve altı) soru kartları kapalı gelir, başlığa dokununca açılır; masaüstünde
+  // gövde her zaman açıktır (panel.css). Açık kartlar yeniden çizimde (taşıma, tür değişimi) korunur.
+  const acikKartlar = new Set();
 
   let tanim;
   try {
@@ -115,10 +118,26 @@
       ciz();
       liste.querySelectorAll('.soru-kart')[hedef]?.querySelector(`[data-tasi="${yon}"]`)?.focus();
     };
+    const govdeId = `soru-govde-${alan.id}`;
+    const acik = acikKartlar.has(alan.id);
+    const ozet = oge(
+      'button',
+      { type: 'button', class: 'soru-ozet', 'aria-expanded': String(acik), 'aria-controls': govdeId },
+      oge('span', { class: 'soru-ozet-metin', metin: alan.etiket || 'Adsız soru' }),
+      oge('span', { class: 'soru-ok', 'aria-hidden': 'true' }),
+    );
+    ozet.addEventListener('click', () => {
+      const simdi = !acikKartlar.has(alan.id);
+      if (simdi) acikKartlar.add(alan.id);
+      else acikKartlar.delete(alan.id);
+      ozet.setAttribute('aria-expanded', String(simdi));
+      ozet.closest('.soru-kart').classList.toggle('acik', simdi);
+    });
     const ust = oge(
       'div',
       { class: 'soru-kart-ust' },
       oge('span', { class: 'soru-no', metin: `${sira + 1}.` }),
+      ozet,
       turSecimi,
       oge('span', { class: 'bosluk' }),
       oge('button', { type: 'button', class: 'metin-dugme', 'data-tasi': '-1', disabled: sira === 0, metin: 'Yukarı', 'aria-label': `${sira + 1}. soruyu yukarı taşı` }),
@@ -135,9 +154,12 @@
       ciz();
     });
 
-    const govde = oge('div', { class: 'soru-kart-govde' });
+    const govde = oge('div', { class: 'soru-kart-govde', id: govdeId });
     govde.append(
-      alanKutusu('Soru', metinGirdisi(alan.etiket, (v) => guncelle('etiket', v), { maxlength: 200 })),
+      alanKutusu('Soru', metinGirdisi(alan.etiket, (v) => {
+        guncelle('etiket', v);
+        ozet.querySelector('.soru-ozet-metin').textContent = v || 'Adsız soru';
+      }, { maxlength: 200 })),
       alanKutusu('Açıklama (isteğe bağlı)', metinGirdisi(alan.aciklama, (v) => guncelle('aciklama', v), { maxlength: 500 })),
       onayKutusu('Zorunlu', !!alan.zorunlu, (v) => { alan.zorunlu = v; kaydet(); }),
     );
@@ -190,7 +212,7 @@
     }
     if (alan.tur === 'onay') govde.append(belgeSecimi(alan));
     govde.append(gorselAlani(alan));
-    return oge('div', { class: 'soru-kart' }, ust, govde);
+    return oge('div', { class: acik ? 'soru-kart acik' : 'soru-kart' }, ust, govde);
   }
 
   function gorselAlani(alan) {
@@ -453,7 +475,9 @@
   ekle.hidden = false;
   ekle.querySelector('[data-soru-ekle-dugme]').addEventListener('click', () => {
     const tur = ekle.querySelector('select').value;
-    tanim.alanlar.push({ id: yeniId(), tur, etiket: '', zorunlu: false, ...turAyarlari(tur) });
+    const id = yeniId();
+    tanim.alanlar.push({ id, tur, etiket: '', zorunlu: false, ...turAyarlari(tur) });
+    acikKartlar.add(id);
     ciz();
     const kartlar = liste.querySelectorAll('.soru-kart');
     kartlar[kartlar.length - 1].querySelector('input[type="text"]').focus();

@@ -17,15 +17,18 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
     - [x] Ana sayfa gündemi telefonda 3 gönderi, süzgeç gizli
     - [x] Menü yukarıdan kayarak açılır ve kapanır, içeriği aşağı itmez
   - **Panel, tüm ekranlar**
-    - [ ] Sol menü telefonda ekranın üstünde açık duruyor: 10 bağlantı, kişi adı, Sorun bildir ve Çıkış ilk ekranı tamamen kaplıyor. Menü düğmesiyle açılan bir menüye dönmeli
-    - [ ] Tablolar dar sütunlara sıkışıyor: başlıklar ve hücreler üst üste biniyor (ana ekranda Onay bekleyenler, Açık formlar), sağdaki sütunlar kesiliyor (Duyurular "Etkinlik tarihi", Formlar "Yanıt", İşlem kaydı "Nesne", Kullanıcılar "Etkin roller")
+    - [x] Sol menü telefonda üstte ince çubuk; menü düğmesiyle yukarıdan kayarak açılır (JS kapalıyken eskisi gibi açık)
+    - [x] Tablolar telefonda kartlara döner (başlık üstte, diğer sütunlar "ETİKET değer"); JS kapalıyken yana kayar
   - **Panel, ekran ekran**
-    - [ ] Yanıt tablosu: ad, e-posta ve katılım sütunları görünmüyor; yalnızca no, gönderim ve durum sığıyor
-    - [ ] Form oluşturucu: soru kartları sağdan 30px taşıyor, "Sil" bağlantısı kesik
-    - [ ] Duyuru ve blog editörü: araç çubuğu tek satırda kalıyor, sağdan taşıyor
-    - [ ] Hesabım: rol etiketi ("Yönetim Kurulu · Başkan · bitiş …") taşıyor
+    - [x] Yanıt tablosu: her yanıt bir kart (ad soyad, no ve zaman, durum/katılım yan yana); cevaplar "Cevapları göster" ile tam metin açılır, telefonda inceleme alanı yok
+    - [x] Kısa sayfalarda (ör. Blog) menü çubuğu uzayıp içeriği ekranın ortasına itiyordu
+    - [x] Form oluşturucu: taşma giderildi; telefonda sorular kapalı gelir (tek satır: ad, ok, Yukarı/Aşağı/Sil), dokununca açılır
+    - [x] Duyuru ve blog editörü: taşma giderildi (uzun kod satırı alanı genişletiyordu); araç çubuğu telefonda tek satırda kayar
+    - [x] Kaydet / Onaya gönder telefonda ekranın altında sabit (duyuru, blog, kaynak, form, ekip kişisi, yanıt tablosu)
+    - [x] Hesabım: rol etiketi satıra sığıyor
     - [ ] Ekip: kişi satırlarında Yukarı/Aşağı bağlantıları kesiliyor, grup başlığı ve etiket sıkışıyor
-    - [ ] Süzgeç formlarında açılır kutular ve "Filtrele" düğmesi alt alta değil, dağınık hizalanıyor
+    - [x] Süzgeçler: açılır kutular ikişer yan yana, düğme tam genişlik
+    - [x] Giriş ekranları dikey ve yatay ortalı
   - **Kayıt sayfası** (`form.` adresi; telefonda en çok bu açılacak): düzgün. Yalnızca radyo ve onay kutularının satır yüksekliği 44px'e çıkarılacak
 - [ ] **İngilizce sürüm** (`/en/`): yalnızca sabit sayfalar (ana sayfa, ekip, kaynaklar, menü, alt bilgi); gündem, blog ve panel Türkçe kalır. Çeviri kelime kelime değil, İngilizcenin doğal diliyle
 - [x] **Blog** (K-40): panelde `blog` uygulaması, Blog ekranı, kod bloklu editör, `/api/blog/`, Yardım; sitede `/blog` listesi (konu süzgeci), yazı sayfası (makale künyesi, yazar), kod renklendirme ve Kopyala düğmesi, menü, `/blog/rss.xml`

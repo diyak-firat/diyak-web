@@ -69,6 +69,11 @@ code {
 [hidden] {
   display: none !important;
 }
+/* Tarayıcılar fieldset'i içindeki en geniş öğe kadar genişletir (min-width: min-content); uzun kod
+   satırı veya geniş soru kartı telefonda sayfayı taşırırdı. */
+fieldset {
+  min-width: 0;
+}
 input[type='checkbox'],
 input[type='radio'] {
   accent-color: var(--navy);
@@ -121,6 +126,38 @@ input[type='radio'] {
     top: 0;
     height: 100vh;
     overflow-y: auto;
+  }
+}
+
+.menu-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.menu-dugme {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--navy);
+  cursor: pointer;
+}
+.menu-dugme .menu-simge-kapa,
+.menu-dugme[aria-expanded='true'] .menu-simge-ac {
+  display: none;
+}
+.menu-dugme[aria-expanded='true'] .menu-simge-kapa {
+  display: block;
+}
+@media (min-width: 901px) {
+  /* Masaüstünde sarmalayıcı yokmuş gibi davranır; menü düzeni değişmez. */
+  .menu-icerik {
+    display: contents;
   }
 }
 
@@ -228,8 +265,64 @@ input[type='radio'] {
 }
 
 @media (max-width: 900px) {
+  /* Boş kalan yükseklik içeriğe gitsin; menü çubuğu kısa sayfalarda uzayıp içeriği aşağı itmesin. */
   .panel {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  /* JavaScript açıkken (menu.js, .acilir): üstte ince çubuk, menü düğmeyle yukarıdan kayarak açılır. */
+  .menu.acilir {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 0;
+    gap: 0;
+  }
+  .menu.acilir .menu-ust {
+    min-height: 64px;
+    padding: 10px 16px 10px 0;
+  }
+  .menu.acilir .menu-marka {
+    padding-left: 16px;
+  }
+  .menu.acilir .menu-dugme {
+    display: inline-grid;
+  }
+  .menu.acilir .menu-icerik {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    background: var(--tint);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 16px;
+    animation: menu-ac 220ms ease-out;
+  }
+  .menu.acilir.acik .menu-icerik {
+    display: block;
+  }
+  .menu.acilir .menu-icerik.kapaniyor {
+    animation: menu-kapa 180ms ease-in forwards;
+  }
+  .menu.acilir .menu-icerik ul {
+    display: block;
+  }
+  .menu.acilir .menu-icerik li a {
+    min-height: 48px;
+    padding: 0 16px 0 13px;
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+  }
+  .menu.acilir .menu-icerik li a[aria-current='page'] {
+    border-left-color: var(--accent);
+  }
+  .menu.acilir .menu-alt {
+    margin-top: 8px;
+    padding: 12px 16px 0;
   }
   .menu {
     border-right: 0;
@@ -319,6 +412,8 @@ button:disabled:hover {
 
 .form-alan {
   display: grid;
+  /* Sütun içeriğin en geniş satırına (ör. uzun kod satırı) göre büyümesin; alan genişliğinde kalsın. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin-bottom: 20px;
   max-width: 480px;
@@ -383,6 +478,12 @@ div.form-hata {
   text-transform: uppercase;
   white-space: nowrap;
 }
+@media (max-width: 700px) {
+  /* Uzun rol etiketleri (ör. "Yönetim Kurulu · Başkan · bitiş …") taşmasın, satıra sığsın. */
+  .etiket {
+    white-space: normal;
+  }
+}
 .etiket-koyu {
   background: var(--navy);
   color: var(--paper);
@@ -396,6 +497,32 @@ div.form-hata {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+@keyframes menu-ac {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes menu-kapa {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu.acilir .menu-icerik,
+  .menu.acilir .menu-icerik.kapaniyor {
+    animation: none;
+  }
 }
 
 /* ---------- Tablolar: satır çizgileri, kart yok ---------- */
@@ -436,6 +563,190 @@ td.tarih {
   border-bottom: 1px solid var(--line);
 }
 
+/* Telefonda tablo satırları kart olur (tablo.js): başlık hücresi üstte, diğerleri "ETİKET  değer". */
+@media (max-width: 700px) {
+  /* JavaScript kapalıyken sütunlar üst üste binmesin; tablo yana kayar. */
+  .tablo-kutu > table:not(.kartli) {
+    min-width: 640px;
+    table-layout: auto;
+  }
+  table.kartli,
+  table.kartli tbody,
+  table.kartli tr,
+  table.kartli td {
+    display: block;
+    width: auto;
+  }
+  table.kartli {
+    table-layout: auto;
+  }
+  table.kartli colgroup,
+  table.kartli thead {
+    display: none;
+  }
+  table.kartli tr {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  table.kartli td {
+    padding: 0;
+    border: 0;
+  }
+  table.kartli td.tarih {
+    white-space: normal;
+  }
+  table.kartli td.kart-baslik {
+    order: -1;
+    margin-bottom: 4px;
+    font-weight: 500;
+    font-size: 16px;
+  }
+  /* Etiket solda sabit genişlikte; hücrenin içeriği (birden çok parça olabilir) sağında akar. */
+  table.kartli td[data-etiket] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding-left: 124px;
+  }
+  table.kartli td[data-etiket]::before {
+    content: attr(data-etiket);
+    flex: none;
+    width: 112px;
+    margin-left: -124px;
+    margin-right: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  table.kartli td.bos-durum {
+    padding: 16px 0;
+  }
+  /* Yanıt kartı (yanit_inceleme.js): başta ad, altında no ve zaman, seçimler yan yana; cevaplar
+     düğmeyle açılır, soru metni üstte, cevap altında tam genişlikte. */
+  .yanit-tablosu.kartli tr {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+    padding: 18px 0;
+  }
+  .yanit-tablosu.kartli td {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .yanit-tablosu.kartli td.yanit-kart-basi {
+    display: block;
+    order: -3;
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--navy);
+    overflow-wrap: anywhere;
+  }
+  .yanit-tablosu.kartli td.yanit-no,
+  .yanit-tablosu.kartli td.yanit-zaman {
+    display: block;
+    order: -2;
+    flex: 0 0 auto;
+    padding-left: 0;
+    margin-top: -6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  /* Zaman satırın kalanını doldurur; seçimler bir alt satırda yan yana başlar. */
+  .yanit-tablosu.kartli td.yanit-zaman {
+    flex: 1 1 60%;
+  }
+  .yanit-tablosu.kartli td.yanit-no::before,
+  .yanit-tablosu.kartli td.yanit-zaman::before,
+  .yanit-tablosu.kartli td.yanit-islem::before {
+    content: none;
+  }
+  .yanit-tablosu.kartli td.yanit-no br {
+    display: none;
+  }
+  .yanit-tablosu.kartli td.yanit-no .etiket {
+    margin-left: 6px;
+  }
+  .yanit-tablosu.kartli td.yanit-secim {
+    display: grid;
+    order: -1;
+    flex: 1 1 calc(50% - 6px);
+    gap: 4px;
+    padding-left: 0;
+  }
+  .yanit-tablosu.kartli td.yanit-secim::before {
+    width: auto;
+    margin: 0;
+  }
+  .yanit-tablosu.kartli td.yanit-secim select {
+    width: 100%;
+  }
+  .yanit-tablosu.kartli td.yanit-hucresi {
+    display: none;
+  }
+  .yanit-tablosu.kartli tr.cevaplar-acik td.yanit-hucresi {
+    display: grid;
+    gap: 2px;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    cursor: default;
+  }
+  .yanit-tablosu.kartli tr.cevaplar-acik td.yanit-hucresi:hover {
+    background: none;
+  }
+  .yanit-tablosu.kartli td.yanit-hucresi::before {
+    width: auto;
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .yanit-tablosu.kartli td.yanit-ac-kapa {
+    display: block;
+    order: 1;
+    flex: 1 1 auto;
+  }
+  .yanit-tablosu.kartli td.yanit-ac-kapa button {
+    width: 100%;
+  }
+  .yanit-tablosu.kartli td.yanit-islem {
+    display: flex;
+    align-items: center;
+    order: 2;
+    flex: 0 0 auto;
+    padding-left: 0;
+    min-height: 44px;
+  }
+  .yanit-tablosu.kartli tr.cevaplar-acik td.yanit-ac-kapa {
+    order: 3;
+  }
+  .yanit-tablosu.kartli tr.cevaplar-acik td.yanit-islem {
+    order: 4;
+  }
+  .inceleme {
+    display: none !important;
+  }
+  /* Yanıt tablosundaki kısaltma (tek satır, "…") kartta kapalı: değer tam okunur. */
+  table.kisalt.kartli .yanit-hucresi {
+    max-width: none;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  table.kartli tr:has(> td.bos-durum) {
+    padding: 0;
+    border: 0;
+  }
+}
+
 /* ---------- Tanım listesi ---------- */
 
 .bilgiler {
@@ -474,11 +785,16 @@ td.tarih {
 
 .giris-sayfasi {
   background: var(--tint);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
 }
+/* Giriş kutusu ekranın ortasında (yatay ve dikey); kısa ekranda üstten başlar ve kayar. */
 .giris-kutusu {
-  max-width: 440px;
+  width: min(440px, 100%);
   margin: 0 auto;
-  padding: 64px 20px;
+  padding: 40px 20px;
 }
 .giris-kutusu > * + * {
   margin-top: 16px;
@@ -530,6 +846,29 @@ td.tarih {
 .dugmeler-sik {
   margin-top: 0;
 }
+/* Telefonda düzenleme ekranlarının ana düğmeleri (Kaydet, Onaya gönder) ekranın altında sabit durur;
+   form bitince yerine oturur (sticky). */
+@media (max-width: 700px) {
+  .dugmeler-sabit {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-inline: -20px;
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 8px 12px;
+    background: var(--paper);
+    border-top: 1px solid var(--line-strong);
+  }
+  .dugmeler-sabit > button {
+    flex: 1 1 auto;
+  }
+  .dugmeler-sabit > a {
+    font-size: 14px;
+  }
+  .dugmeler-sabit > a .ikincil {
+    display: none;
+  }
+}
 
 /* ---------- Filtre ve sayfalama ---------- */
 
@@ -543,6 +882,25 @@ td.tarih {
 .filtre .form-alan {
   min-width: 220px;
   margin-bottom: 0;
+}
+/* Telefonda açılır kutular ikişer yan yana, arama kutusu ve "Filtrele" düğmesi tam genişlik. */
+@media (max-width: 700px) {
+  .filtre {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .filtre > :not(.form-alan:has(select)) {
+    grid-column: 1 / -1;
+  }
+  .filtre .form-alan {
+    min-width: 0;
+  }
+  .filtre select,
+  .filtre input,
+  .filtre button {
+    width: 100%;
+  }
 }
 .sayfalama {
   display: flex;
@@ -628,6 +986,20 @@ fieldset.etkinlik-alanlari legend {
 }
 .editor-cubuk button:disabled:hover {
   background: transparent;
+}
+/* Telefonda araç çubuğu tek satır, yana kaydırılır (beş satır yer kaplamasın). */
+@media (max-width: 700px) {
+  .editor-cubuk {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .editor-cubuk > * {
+    flex: none;
+  }
+  .editor-cubuk button {
+    min-height: 44px;
+  }
 }
 .editor-ayrac {
   width: 1px;
@@ -1372,6 +1744,87 @@ fieldset.kume legend {
 }
 .soru-kart-govde {
   padding: 12px 12px 4px;
+}
+/* Soru özeti (başlık) yalnızca telefonda görünür; masaüstünde kartlar her zaman açık. */
+.soru-ozet {
+  display: none;
+}
+/* Yanıt kartının başı ve aç/kapa düğmesi (yanit_inceleme.js) yalnızca telefonda. */
+.yanit-kart-basi,
+.yanit-ac-kapa {
+  display: none;
+}
+@media (max-width: 700px) {
+  .soru-kart-ust {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 4px 8px 8px;
+  }
+  .soru-kart-ust .bosluk {
+    display: none;
+  }
+  .soru-kart-ust select {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 2;
+  }
+  .soru-kart-ust .metin-dugme {
+    order: 3;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .soru-ozet {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .soru-ozet-metin {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Aşağı bakan ok; kart açıkken yukarı döner. */
+  .soru-ok {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin: 0 6px 4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+  .soru-ozet[aria-expanded='true'] .soru-ok {
+    transform: rotate(-135deg);
+    margin-bottom: -4px;
+  }
+  .soru-kart:not(.acik) .soru-kart-ust {
+    border-bottom: 0;
+  }
+  .soru-kart:not(.acik) .soru-kart-govde {
+    display: none;
+  }
+  .soru-kart:not(.acik) .soru-kart-ust select {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soru-ok {
+    transition: none;
+  }
 }
 .soru-ekle {
   margin-bottom: 8px;
