@@ -1,33 +1,37 @@
 ---
 // Giriş bölümü: topluluk adı ve "anlayamadıklarımız" biçimbirim ayrıştırması.
+import { metinler } from '../../i18n';
 import { bolumler } from '../../lib/bolumler';
+
+const t = metinler(Astro.currentLocale);
+const h = t.hero;
+const b = h.bicimbirimler;
+const ikinci = h.ikinciDugme.bolum === null || bolumler[h.ikinciDugme.bolum] ? h.ikinciDugme : null;
 const satirlar = [
   [
-    { parca: 'anla', ad: 'kök', kok: true },
-    { parca: 'ya', ad: 'yeterlik' },
-    { parca: 'ma', ad: 'olumsuz' },
-    { parca: 'dık-', ad: 'sıfat-fiil' },
+    { parca: 'anla', ad: b.kok, kok: true },
+    { parca: 'ya', ad: b.yeterlik },
+    { parca: 'ma', ad: b.olumsuz },
+    { parca: 'dık-', ad: b.sifatFiil },
   ],
   [
-    { parca: 'lar', ad: 'çoğul' },
-    { parca: 'ımız', ad: 'iyelik' },
+    { parca: 'lar', ad: b.cogul },
+    { parca: 'ımız', ad: b.iyelik },
   ],
 ];
 // Telefonda üçer biçimbirimlik iki satır; her satır genişliği tam doldurur (kenarda boşluk kalmaz).
 const satirlarMobil = [
   [
-    { parca: 'anla', ad: 'kök', kok: true },
-    { parca: 'ya', ad: 'yeterlik' },
-    { parca: 'ma-', ad: 'olumsuz' },
+    { parca: 'anla', ad: b.kok, kok: true },
+    { parca: 'ya', ad: b.yeterlik },
+    { parca: 'ma-', ad: b.olumsuz },
   ],
   [
-    { parca: 'dık', ad: 'sıfat-fiil' },
-    { parca: 'lar', ad: 'çoğul' },
-    { parca: 'ımız', ad: 'iyelik' },
+    { parca: 'dık', ad: b.sifatFiil },
+    { parca: 'lar', ad: b.cogul },
+    { parca: 'ımız', ad: b.iyelik },
   ],
 ];
-const ayristirma =
-  'anlayamadıklarımız sözcüğünün biçimbirimleri: anla (kök), ya (yeterlik), ma (olumsuz), dık (sıfat-fiil), lar (çoğul), ımız (iyelik)';
 const duzenler = [
   { sinif: 'masaustu', satirlar },
   { sinif: 'mobil', satirlar: satirlarMobil },
@@ -36,20 +40,16 @@ const duzenler = [
 
 <div class="wrap hero">
   <div class="hero-copy">
-    <p class="eyebrow">Öğrenci Topluluğu · Bilim</p>
-    <h1>Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu</h1>
-    <p class="hero-lead">
-      Hesaplamalı dilbilim, doğal dil işleme ve büyük dil modelleri üzerine çalışıyoruz.
-      Önceliğimiz, kaynak bakımından kısıtlı bir dil olan Türkçe için açık veri kümeleri, modeller
-      ve araçlar üretmek.
-    </p>
+    <p class="eyebrow">{h.ust}</p>
+    <h1>{h.baslik}</h1>
+    <p class="hero-lead">{h.giris}</p>
     <div class="btn-row">
       <a href="#uyelik" class="btn btn-primary">
-        Üye ol
+        {t.genel.uyeOl}
       </a>
-      {bolumler.gundem && (
-        <a href="#gundem" class="btn btn-ghost">
-          Gündeme göz at
+      {ikinci && (
+        <a href={ikinci.href} class="btn btn-ghost">
+          {ikinci.ad}
         </a>
       )}
     </div>
@@ -58,12 +58,12 @@ const duzenler = [
   <figure class="morph">
     {/* İki düzenden yalnızca biri görünür (display: none olan ekran okuyucuda da okunmaz). */}
     {duzenler.map((d) => (
-      <div class:list={['morph-rows', d.sinif]} role="img" aria-label={ayristirma}>
+      <div class:list={['morph-rows', d.sinif]} role="img" aria-label={h.ayristirma}>
         {d.satirlar.map((satir) => (
           <div class="morph-row">
             {satir.map((b) => (
               <div class:list={['morph-unit', { root: b.kok }]}>
-                <b>{b.parca}</b>
+                <b lang="tr">{b.parca}</b>
                 <i />
                 <small>{b.ad}</small>
               </div>
@@ -72,10 +72,7 @@ const duzenler = [
         ))}
       </div>
     ))}
-    <figcaption>
-      Tek sözcük, altı biçimbirim. Sondan eklemeli yapısıyla Türkçe, dil modelleri için hâlâ zorlu
-      bir dil.
-    </figcaption>
+    <figcaption>{h.altYazi}</figcaption>
   </figure>
 </div>
 

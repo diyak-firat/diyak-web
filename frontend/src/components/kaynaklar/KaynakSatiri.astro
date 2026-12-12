@@ -3,6 +3,7 @@ import { dolu } from '../../lib/baglanti';
 // Tek bir yayın, veri kümesi veya araç satırı. Ana sayfada ve /kaynaklar sayfasında kullanılır.
 // BibTeX <details> içinde durur: JS kapalıyken de açılıp okunabilir, JS açıkken "Kopyala" düğmesi görünür.
 import type { CollectionEntry } from 'astro:content';
+import { metinler } from '../../i18n';
 
 interface Props {
   kaynak: CollectionEntry<'kaynaklar'>;
@@ -13,6 +14,7 @@ interface Props {
 }
 const { kaynak, turGoster = true, aciklamaGoster = false } = Astro.props;
 const { data } = kaynak;
+const k = metinler(Astro.currentLocale).kaynaklar;
 const baglantilar = data.baglantilar.filter((b) => dolu(b.url));
 const paragraflar = aciklamaGoster
   ? (data.aciklama ?? '')
@@ -23,7 +25,7 @@ const paragraflar = aciklamaGoster
 ---
 
 <div class="row">
-  {turGoster && <p class="row-meta kind">{data.tur}</p>}
+  {turGoster && <p class="row-meta kind">{k.turler[data.tur].ad}</p>}
   <div class="row-body">
     <p class="res-title">{data.baslik}</p>
     <p class="res-sub">{data.alt}</p>
@@ -61,8 +63,15 @@ const paragraflar = aciklamaGoster
         </summary>
         <div class="bibtex-body">
           <pre><code data-bibtex>{data.bibtex.trim()}</code></pre>
-          <button type="button" class="copy" data-kopyala hidden>
-            Kopyala
+          <button
+            type="button"
+            class="copy"
+            data-kopyala
+            data-tamam={k.kopyalandi}
+            data-secildi={k.secildi}
+            hidden
+          >
+            {k.kopyala}
           </button>
           <span class="copy-status" role="status" data-kopyala-durum></span>
         </div>
@@ -83,7 +92,7 @@ const paragraflar = aciklamaGoster
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(kod.textContent ?? '');
-        durum.textContent = 'Kopyalandı';
+        durum.textContent = btn.dataset.tamam ?? '';
       } catch {
         // Pano izni yoksa metni seçili bırak; kullanıcı elle kopyalayabilir.
         const secim = window.getSelection();
@@ -91,7 +100,7 @@ const paragraflar = aciklamaGoster
         aralik.selectNodeContents(kod);
         secim?.removeAllRanges();
         secim?.addRange(aralik);
-        durum.textContent = 'Metin seçildi, Ctrl+C ile kopyalayın';
+        durum.textContent = btn.dataset.secildi ?? '';
       }
       window.clearTimeout(zamanlayici);
       zamanlayici = window.setTimeout(() => (durum.textContent = ''), 3000);

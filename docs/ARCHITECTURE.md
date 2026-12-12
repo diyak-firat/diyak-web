@@ -53,7 +53,8 @@ frontend/
 │   ├── belgeler/           Tüzük (PDF)
 │   └── logolar/            FÜ logosu
 └── src/
-    ├── config/site.ts      Site adı, iletişim, sosyal bağlantılar, menü, üye kayıt formu adresi
+    ├── config/site.ts      Site adı, iletişim, sosyal bağlantılar, üye kayıt formu adresi
+    ├── i18n/               tr.ts, en.ts: sabit metinler ve menü; index.ts: dil ve sayfa eşleri (K-45)
     ├── content.config.ts   İçerik koleksiyonları ve şemaları (API veya dosya)
     ├── content/            gundem/, blog/: örnek Markdown dosyaları
     ├── data/               ekip.json, kaynaklar.json: örnek dosyalar
@@ -61,7 +62,9 @@ frontend/
     ├── styles/             tokens.css, global.css
     ├── layouts/            BaseLayout.astro
     ├── components/         Header, Footer, Logo ve bölüm bileşenleri (home, gundem, blog, ekip, kaynaklar)
-    └── pages/              index, gundem/, blog/ (RSS dahil), ekip/, kaynaklar/, 404
+    ├── components/sayfalar/ Ekip ve Kaynaklar sayfalarının iki dilde ortak gövdesi
+    └── pages/              index, gundem/, blog/ (RSS dahil), ekip/, kaynaklar/, 404;
+                            en/: index, team/, resources/ (İngilizce sürüm)
 ```
 
 ### Neden statik site

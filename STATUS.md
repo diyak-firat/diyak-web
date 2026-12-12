@@ -7,30 +7,6 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ## Şu an
 
-- [ ] **Mobil görünümü toparla** (K-20): site ve panel. Önce sorunlar sayfa sayfa buraya listelenir, sonra site ve panel için ayrı PR. Kontrol tarayıcının cihaz görünümüyle (390px) yapılır
-  Tarama 2026-12-12, 390px. Site taşmıyor; sorunların çoğu panelde.
-  - **Site**
-    - [x] Alt bilgi bağlantıları 44px; süzgeç düğmeleri tek satırda yatay kayar
-    - [x] Ana sayfa: ayrıştırma bloğu küçüldü; Araştırma ve İlkeler'de numara solda, metin sağda
-    - [x] Bölüm boşlukları ve başlıklar telefonda sıkılaştı
-    - [x] Ekip: telefonda iki sütun; her birim başlığında ok düğmesi, üyeler kayarak gizlenir veya gösterilir (sayfa açık başlar); e-posta ve profil bağlantıları simge (marka logosu yok, Tüzük 9/8)
-    - [x] Ana sayfa gündemi telefonda 3 gönderi, süzgeç gizli
-    - [x] Menü yukarıdan kayarak açılır ve kapanır, içeriği aşağı itmez
-  - **Panel, tüm ekranlar**
-    - [x] Sol menü telefonda üstte ince çubuk; menü düğmesiyle yukarıdan kayarak açılır (JS kapalıyken eskisi gibi açık)
-    - [x] Tablolar telefonda kartlara döner (başlık üstte, diğer sütunlar "ETİKET değer"); JS kapalıyken yana kayar
-  - **Panel, ekran ekran**
-    - [x] Yanıt tablosu: her yanıt bir kart (ad soyad, no ve zaman, durum/katılım yan yana); cevaplar "Cevapları göster" ile tam metin açılır, telefonda inceleme alanı yok
-    - [x] Kısa sayfalarda (ör. Blog) menü çubuğu uzayıp içeriği ekranın ortasına itiyordu
-    - [x] Form oluşturucu: taşma giderildi; telefonda sorular kapalı gelir (tek satır: ad, ok, Yukarı/Aşağı/Sil), dokununca açılır
-    - [x] Duyuru ve blog editörü: taşma giderildi (uzun kod satırı alanı genişletiyordu); araç çubuğu telefonda tek satırda kayar
-    - [x] Kaydet / Onaya gönder telefonda ekranın altında sabit (duyuru, blog, kaynak, form, ekip kişisi, yanıt tablosu)
-    - [x] Hesabım: rol etiketi satıra sığıyor
-    - [ ] Ekip: kişi satırlarında Yukarı/Aşağı bağlantıları kesiliyor, grup başlığı ve etiket sıkışıyor
-    - [x] Süzgeçler: açılır kutular ikişer yan yana, düğme tam genişlik
-    - [x] Giriş ekranları dikey ve yatay ortalı
-  - **Kayıt sayfası** (`form.` adresi; telefonda en çok bu açılacak): düzgün. Yalnızca radyo ve onay kutularının satır yüksekliği 44px'e çıkarılacak
-- [ ] **İngilizce sürüm** (`/en/`): yalnızca sabit sayfalar (ana sayfa, ekip, kaynaklar, menü, alt bilgi); gündem, blog ve panel Türkçe kalır. Çeviri kelime kelime değil, İngilizcenin doğal diliyle
 - [x] **Blog** (K-40): panelde `blog` uygulaması, Blog ekranı, kod bloklu editör, `/api/blog/`, Yardım; sitede `/blog` listesi (konu süzgeci), yazı sayfası (makale künyesi, yazar), kod renklendirme ve Kopyala düğmesi, menü, `/blog/rss.xml`
 - [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası
 - [x] **A5 · Yanıtlar ve saklama**: yanıt tablosu (arama, durum süzgeci, sayfalama), durum ve katılım işaretleme, katılmama notu, CSV (formül enjeksiyonu korumalı, BOM), tek yanıt silme (YK, onay penceresi), görüntüleme / CSV / silme işlem kaydında; gece görevi: kapanışı geçen formu kapatma, silinme tarihi gelen yanıtları silme ve arşivleme, kapanışsız formda yanıt başına saklama
@@ -54,6 +30,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Görev devrinde (dönem sonu): ayrılan kişinin servis yetkileri kaldırılır, parola yöneticisindeki ortak şifreler ve kurtarma kodları yenilenir
 
 **Gerçek içerik ve görseller**
+- [ ] Topluluğun İngilizce adını yönetimle netleştir (şu an "Natural Language Processing and Artificial Intelligence Research Society"; `frontend/src/i18n/en.ts`) ve İngilizce metinleri bir kez daha gözden geçir
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
 - [ ] **Canlıya geçerken üyelik formu:** panelde başlığı tam olarak "Üyelik kaydı" olan formu aç ve yayına al (adres başlıktan üretilir: `form.<alan-adi>/kayit/uyelik-kaydi/`; sitedeki "Üye kayıt formu" düğmesi buraya gider, `site.ts`, `uyeKayitFormu`). Sınıf sorusunda Mezun seçeneği olmaz (tüzük: mezunlar üye olamaz); aydınlatma metni üniversitenin üye metniyle
 - [ ] Örnek gündem gönderilerini ve blog yazısını (`ornek: true`) gerçek içerikle değiştir
@@ -109,6 +86,8 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Mobil görünüm** (K-20; #84 site, #86 panel): 390px'te site ve panel taranıp düzeltildi (menüler, tablolar kart, form oluşturucu, editörler, sabit Kaydet düğmeleri, ekip birimleri açılır kapanır); kayıt sayfasının seçenek satırları zaten 44px
+- [x] **İngilizce sürüm** (K-45): `/en/`, `/en/team/`, `/en/resources/`; metinler `src/i18n/`, görev ve birim adları sözlükle, menüde dil geçişi ve `hreflang`; gündem, blog ve üyelik formu Türkçe kalır ("(in Turkish)" notu)
 - [x] **Koyu tema** (K-44): site, sistemin ayarı koyuysa koyu açılır (elle seçim yok); renkler `tokens.css`'te, lacivert bloklar `koyu-zemin` ile aynı kalır. Panel ve kayıt sayfası açık temada
 - [x] Üye kayıt formu düğmesi 404 veriyordu: kayıt bağlantılarının kökü artık `DIYAK_API`'den (`panel.` → `form.`) üretiliyor, yoksa yerel panel. Formların hazır Sınıf sorusundan "Mezun" çıkarıldı (tüzük: mezunlar üye olamaz)
 - [x] **İçeriği olmayan bölüm görünmez** (K-43): gündem, blog, kaynaklar veya ekip boşsa sayfası, RSS'i ve menü, alt bilgi, ana sayfa, 404 bağlantıları üretilmez. Panelde ekip yayımlanmamışken sitenin `ekip.json` yer tutucularını göstermesi düzeltildi

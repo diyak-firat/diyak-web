@@ -5,6 +5,7 @@
 import { dolu } from '../../lib/baglanti';
 import Foto from './Foto.astro';
 import { baglantiRozeti, type Kisi } from '../../lib/ekip';
+import { metinler } from '../../i18n';
 
 interface Props {
   kisi: Kisi;
@@ -12,9 +13,12 @@ interface Props {
   vurgulu?: boolean;
 }
 const { kisi, vurgulu = false } = Astro.props;
+const e = metinler(Astro.currentLocale).ekip;
+// Rozeti olmayan bağlantı kişisel sayfadır (küre simgesi); adı sayfanın dilinde okunur.
 const baglantilar = Object.entries(kisi.baglantilar ?? {})
   .filter(([, url]) => dolu(url))
-  .map(([anahtar, url]) => ({ url, ...baglantiRozeti(anahtar) }));
+  .map(([anahtar, url]) => ({ url, ...baglantiRozeti(anahtar) }))
+  .map((b) => (b.kisa ? b : { ...b, ad: e.kisiselSayfa }));
 const eposta = kisi.eposta && dolu(kisi.eposta) ? kisi.eposta : null;
 ---
 
@@ -23,10 +27,10 @@ const eposta = kisi.eposta && dolu(kisi.eposta) ? kisi.eposta : null;
   <p class:list={['role', { lead: vurgulu }]}>{kisi.rol}</p>
   <p class="name">{kisi.ad}</p>
   {(eposta || baglantilar.length > 0) && (
-    <ul class="links" aria-label={`${kisi.ad}: iletişim ve profiller`}>
+    <ul class="links" aria-label={e.iletisim(kisi.ad)}>
       {eposta && (
         <li>
-          <a href={`mailto:${eposta}`} aria-label={`E-posta: ${eposta}`} title={eposta}>
+          <a href={`mailto:${eposta}`} aria-label={`${e.eposta}: ${eposta}`} title={eposta}>
             <svg
               width="18"
               height="18"

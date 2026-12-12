@@ -12,7 +12,8 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import { bolumler } from '../lib/bolumler';
 import Footer from '../components/Footer.astro';
-import { site, type Sayfa } from '../config/site';
+import { site } from '../config/site';
+import { dilAl, metinler, obirDil, type Sayfa } from '../i18n';
 
 interface Props {
   /** Sekme başlığı. Verilmezse yalnızca site adı kullanılır. */
@@ -21,14 +22,18 @@ interface Props {
   sayfa?: Sayfa;
 }
 
-const { baslik, aciklama = site.aciklama, sayfa = 'diger' } = Astro.props;
-const tamBaslik = baslik ? `${baslik} · ${site.kisaAd}` : `${site.kisaAd} · ${site.universite}`;
+const t = metinler(Astro.currentLocale);
+const dil = dilAl(Astro.currentLocale);
+const { baslik, aciklama = t.site.aciklama, sayfa = 'diger' } = Astro.props;
+const tamBaslik = baslik ? `${baslik} · ${site.kisaAd}` : `${site.kisaAd} · ${t.site.universite}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogGorsel = new URL('/og.png', Astro.site);
+// Sayfa iki dilde de varsa arama motorlarına öbür dildeki karşılığı bildirilir.
+const { es } = obirDil(Astro.url.pathname, dil);
 ---
 
 <!doctype html>
-<html lang="tr">
+<html lang={t.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -37,6 +42,13 @@ const ogGorsel = new URL('/og.png', Astro.site);
     <meta name="description" content={aciklama} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {es && (
+      <>
+        <link rel="alternate" hreflang="tr" href={new URL(es.tr, Astro.site)} />
+        <link rel="alternate" hreflang="en" href={new URL(es.en, Astro.site)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(es.tr, Astro.site)} />
+      </>
+    )}
     {bolumler.gundem && (
       <link
         rel="alternate"
@@ -55,20 +67,20 @@ const ogGorsel = new URL('/og.png', Astro.site);
     )}
     <meta property="og:title" content={tamBaslik} />
     <meta property="og:description" content={aciklama} />
-    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:locale" content={t.ogLocale} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.kisaAd} />
     <meta property="og:image" content={ogGorsel} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.kisaAd} logosu ve ${site.tamAd} yazısı`} />
+    <meta property="og:image:alt" content={t.site.ogGorselAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
     <a class="skip-link" href="#icerik">
-      İçeriğe geç
+      {t.genel.icerigeGec}
     </a>
     <Header sayfa={sayfa} />
     <main id="icerik">
