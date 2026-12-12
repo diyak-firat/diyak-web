@@ -18,8 +18,25 @@ const ortam = /** @type {Record<string, string | undefined>} */ (
 );
 export const API = (ortam.DIYAK_API || '').trim().replace(/\/+$/, '');
 export const ZORUNLU = ortam.DIYAK_API_ZORUNLU === '1';
-/** Kayıt sayfalarının kökü. Canlıda boş (sitenin alan adı); yerelde ör. http://localhost:8000. */
-export const KAYIT_KOKU = (ortam.DIYAK_KAYIT_ADRESI || '').trim().replace(/\/+$/, '');
+/**
+ * Kayıt sayfalarının (form.<alan-adi>/kayit/…, K-42) kökü. Sırayla:
+ * 1. DIYAK_KAYIT_ADRESI verilmişse o.
+ * 2. DIYAK_API panel.<alan-adi> ise form.<alan-adi>; başka bir adresse (ör. yerel panel) kendisi.
+ * 3. Hiçbiri yoksa yerel panel (http://localhost:8000): `npm run dev` ile dosyalardan çalışırken de
+ *    "Üye kayıt formu" düğmesi panelin kayıt sayfasını açar.
+ * Kayıt sayfaları sitenin kendi alan adında yoktur; kök boş kalırsa düğme 404 verirdi.
+ */
+function kayitKokunuBul() {
+  const acik = (ortam.DIYAK_KAYIT_ADRESI || '').trim().replace(/\/+$/, '');
+  if (acik) return acik;
+  if (API) {
+    const adres = new URL(API);
+    if (adres.hostname.startsWith('panel.')) adres.hostname = 'form.' + adres.hostname.slice(6);
+    return adres.origin;
+  }
+  return 'http://localhost:8000';
+}
+export const KAYIT_KOKU = kayitKokunuBul();
 
 /** @type {Map<string, Promise<any>>} */
 const onbellek = new Map();

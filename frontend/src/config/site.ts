@@ -15,8 +15,8 @@ export const site = {
     tuzuk: '/belgeler/tuzuk.pdf',
   },
   // Üyelik kaydı paneldeki "Üyelik kaydı" formuyla alınır (formun adresi başlığından üretilir).
-  // Form yeniden açılırsa ve adresi değişirse burası güncellenir. Kayıt sayfaları canlıda sitenin
-  // alan adında sunulur; yerelde önüne DIYAK_KAYIT_ADRESI eklenir (lib/api.mjs).
+  // Form yeniden açılırsa ve adresi değişirse burası güncellenir. Kayıt sayfaları form.<alan-adi>
+  // adresindedir (K-42); önüne derlemede KAYIT_KOKU eklenir (lib/api.mjs).
   uyeKayitFormu: '/kayit/uyelik-kaydi/',
   // Üst menüde gösterilen kurum logoları. logo: null ise kesikli yer tutucu çıkar.
   // SKS'nin ayrı bir logosu yok; adı alt bilgide yazar (Tüzük 9/7 "adı ve/veya logosu", K-22).
