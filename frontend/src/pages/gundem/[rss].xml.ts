@@ -2,8 +2,14 @@
 // Mutlak bağlantılar astro.config.mjs içindeki `site` değerinden üretilir.
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
+import { bolumler } from '../../lib/bolumler';
 import { site } from '../../config/site';
 import { gonderiler } from '../../lib/gundem';
+
+/** Dosya adı köşeli parantezli: gundem boşken besleme hiç üretilmez (K-43). */
+export function getStaticPaths() {
+  return bolumler.gundem ? [{ params: { rss: 'rss' } }] : [];
+}
 
 export async function GET(context: APIContext) {
   const hepsi = await gonderiler();

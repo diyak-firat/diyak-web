@@ -3,10 +3,12 @@
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
 **Durum:** Site ve panel yayına hazır, henüz yayında değil. Panel aşamaları (A1–A6, Kaynaklar, Blog), yedek ve yayın betikleri bitti; sıradakiler alan adı, sunucu, hesaplar ve gerçek içerik.
-**Son güncelleme:** 2026-12-08
+**Son güncelleme:** 2026-12-12
 
 ## Şu an
 
+- [ ] **Mobil görünümü toparla** (K-20): site ve panel. Önce sorunlar sayfa sayfa buraya listelenir, sonra site ve panel için ayrı PR. Kontrol tarayıcının cihaz görünümüyle (390px) yapılır
+- [ ] **İngilizce sürüm** (`/en/`): yalnızca sabit sayfalar (ana sayfa, ekip, kaynaklar, menü, alt bilgi); gündem, blog ve panel Türkçe kalır. Çeviri kelime kelime değil, İngilizcenin doğal diliyle
 - [x] **Blog** (K-40): panelde `blog` uygulaması, Blog ekranı, kod bloklu editör, `/api/blog/`, Yardım; sitede `/blog` listesi (konu süzgeci), yazı sayfası (makale künyesi, yazar), kod renklendirme ve Kopyala düğmesi, menü, `/blog/rss.xml`
 - [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası
 - [x] **A5 · Yanıtlar ve saklama**: yanıt tablosu (arama, durum süzgeci, sayfalama), durum ve katılım işaretleme, katılmama notu, CSV (formül enjeksiyonu korumalı, BOM), tek yanıt silme (YK, onay penceresi), görüntüleme / CSV / silme işlem kaydında; gece görevi: kapanışı geçen formu kapatma, silinme tarihi gelen yanıtları silme ve arşivleme, kapanışsız formda yanıt başına saklama
@@ -42,13 +44,8 @@ Siteyi bir bağlantıyla ekibe/danışmana göstermek gerektiğinde veya alan ad
 
 - [ ] Cloudflare Pages'i repoya bağla: kök klasör `frontend`, komut `npm run build`, çıktı `dist`, ortam değişkeni `NODE_VERSION=22`; GitHub uygulaması yalnızca `diyak-web` reposuna izinli
 
-## Masaüstü tamamlandıktan sonra
-
-- [ ] **Mobil görünümü toparla** (K-20): sitenin tüm sayfaları ve panel telefon için ayrıca ele alınacak. Başlarken sorunlar sayfa sayfa listelenip buraya yazılacak.
-
 ## Birikmiş işler
 
-- [ ] İngilizce sürüm (Astro i18n, `/en/` altında). Menüdeki EN bağlantısı o zaman eklenecek
 - [ ] GitHub Actions'a testleri ekle (ilk testler yazıldığında, `.github/workflows/frontend.yml`)
 
 ## Sunucu ve panel
@@ -90,6 +87,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **İçeriği olmayan bölüm görünmez** (K-43): gündem, blog, kaynaklar veya ekip boşsa sayfası, RSS'i ve menü, alt bilgi, ana sayfa, 404 bağlantıları üretilmez. Panelde ekip yayımlanmamışken sitenin `ekip.json` yer tutucularını göstermesi düzeltildi
 - [x] Belgeler güncellendi: README, AGENTS, ARCHITECTURE, backend README, CONTENT ve PANEL'deki "Faz 1 / Faz 2" anlatımı kaldırıldı, mimari belgesi kurulan yapıya göre yeniden yazıldı
 - [x] **Yüklenen dosyalar yedekte:** `ops/yedekle.sh` repoda; günlük, aylık ve elle yedekte `media` volume'ü de şifreli arşivlenir (`*.medya.tar.age`). Yerel tanıtım verisiyle uçtan uca denendi (yedek, açma, PostgreSQL'e geri yükleme, dosyaların birebir karşılaştırılması). Türkçe yerel ayarda saatlik yedeğin çökmesi ve yedek dosyalarının `yedekci` tarafından okunamaması düzeltildi. Testi CI'da
 - [x] **Yayın betiği** repoda (`ops/yayinla.sh`, OPERASYON.md §6): bekleyen migration varken son 15 dakikada alınmış elle yedek yoksa durur; eş zamanlı yayın kilidi, `web` ve `gece` derlemesi, yayın sonrası sağlık denetimi ve geri dönüş sürümü. Sahte docker/git ile testi CI'da (`ops betikleri`, shellcheck)

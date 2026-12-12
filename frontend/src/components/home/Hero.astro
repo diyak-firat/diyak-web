@@ -1,5 +1,6 @@
 ---
 // Giriş bölümü: topluluk adı ve "anlayamadıklarımız" biçimbirim ayrıştırması.
+import { bolumler } from '../../lib/bolumler';
 const satirlar = [
   [
     { parca: 'anla', ad: 'kök', kok: true },
@@ -27,9 +28,11 @@ const satirlar = [
       <a href="#uyelik" class="btn btn-primary">
         Üye ol
       </a>
-      <a href="#gundem" class="btn btn-ghost">
-        Gündeme göz at
-      </a>
+      {bolumler.gundem && (
+        <a href="#gundem" class="btn btn-ghost">
+          Gündeme göz at
+        </a>
+      )}
     </div>
   </div>
 

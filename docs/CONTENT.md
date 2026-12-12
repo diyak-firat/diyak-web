@@ -23,6 +23,8 @@ docker compose exec -T db pg_dump -U diyak -Fc diyak > yerel_yedek_$(date +%Y%m%
 docker compose run --rm web python manage.py tanitim_verisi --sil-ve-kur
 ```
 
+**İçeriği olmayan bölüm sitede görünmez (K-43).** Panelde yayımlanmış gündem gönderisi, blog yazısı, kaynak veya ekip üyesi yoksa o bölümün sayfası, RSS beslemesi, menü bağlantısı ve sitedeki diğer bağlantıları hiç oluşmaz; "yakında" yazısı yoktur. İlk içerik yayımlanınca site yeniden derlenir ve bölüm kendiliğinden açılır. Araştırma ve Hakkımızda sabit metin olduğu için her zaman görünür.
+
 Panelde yayımlanan içeriğin sitede göründüğünü yerelde görmek için repo kökünde `python3 araclar/yerel_site.py` çalıştırın: site http://localhost:4400 adresinde sunulur ve panelde bir şey yayımlanınca birkaç saniye içinde yeniden derlenir.
 
 ## Repodaki örnek dosyalar

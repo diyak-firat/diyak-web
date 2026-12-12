@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { bolumler } from '../lib/bolumler';
 ---
 
 <BaseLayout baslik="Sayfa bulunamadı">
@@ -11,9 +12,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <a href="/" class="btn btn-primary">
         Ana sayfaya dön
       </a>
-      <a href="/gundem/" class="btn btn-ghost">
-        Gündeme göz at
-      </a>
+      {bolumler.gundem && (
+        <a href="/gundem/" class="btn btn-ghost">
+          Gündeme göz at
+        </a>
+      )}
     </div>
   </div>
 </BaseLayout>

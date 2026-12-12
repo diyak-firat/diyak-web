@@ -1,8 +1,14 @@
 ---
 // Blog listesi (K-40). Konu düğmeleri JavaScript ile açılır; JS kapalıyken liste eksiksiz okunur.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bolumSayfasi } from '../../lib/bolumler';
 import { konular, kunye, yazilar } from '../../lib/blog';
 import { isoTarih, kisaTarih } from '../../lib/tarih';
+
+// Yazı yoksa liste sayfası üretilmez (K-43).
+export function getStaticPaths() {
+  return bolumSayfasi('blog');
+}
 
 const hepsi = await yazilar();
 const filtreler = ['Tümü', ...konular(hepsi)];

@@ -37,14 +37,15 @@ export const site = {
   ],
 };
 
-/** Üst menü. Kendi sayfası olanlar sayfaya, olmayanlar ('/#...') ana sayfadaki bölüme gider. */
+/** Üst menü. Kendi sayfası olanlar sayfaya, olmayanlar ('/#...') ana sayfadaki bölüme gider.
+ * `bolum` dolu olan bağlantı, o bölümde içerik yoksa gösterilmez (lib/bolumler.ts, K-43). */
 export const menu = [
-  { ad: 'Gündem', href: '/gundem/', sayfa: 'gundem' },
-  { ad: 'Blog', href: '/blog/', sayfa: 'blog' },
-  { ad: 'Araştırma', href: '/#arastirma', sayfa: null },
-  { ad: 'Kaynaklar', href: '/kaynaklar/', sayfa: 'kaynaklar' },
-  { ad: 'Hakkımızda', href: '/#hakkimizda', sayfa: null },
-  { ad: 'Ekip', href: '/ekip/', sayfa: 'ekip' },
+  { ad: 'Gündem', href: '/gundem/', sayfa: 'gundem', bolum: 'gundem' },
+  { ad: 'Blog', href: '/blog/', sayfa: 'blog', bolum: 'blog' },
+  { ad: 'Araştırma', href: '/#arastirma', sayfa: null, bolum: null },
+  { ad: 'Kaynaklar', href: '/kaynaklar/', sayfa: 'kaynaklar', bolum: 'kaynaklar' },
+  { ad: 'Hakkımızda', href: '/#hakkimizda', sayfa: null, bolum: null },
+  { ad: 'Ekip', href: '/ekip/', sayfa: 'ekip', bolum: 'ekip' },
 ] as const;
 
 export type Sayfa = 'ana' | 'gundem' | 'blog' | 'kaynaklar' | 'ekip' | 'diger';

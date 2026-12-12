@@ -368,3 +368,12 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - `panel.` ve `form.` doğrudan sunucuyu gösterir. Alan adının DNS'i Cloudflare'de olursa bu iki kayıt "DNS only" (gri bulut) olur, Cloudflare proxy'si kullanılmaz.
 **Gerekçe:** Kullanıcı kararı (2026-12-08). Sitenin adresindeki `/kayit/` isteklerini Cloudflare üzerinden sunucuya aktarmak, form verisini (ad, e-posta) yurt dışındaki Cloudflare sunucularından geçirirdi (KVKK, yurt dışına aktarım); ayrıca ek aktarma kodu ve IP okuma karmaşası getirirdi. Ayrı alt adres kod değişikliği gerektirmez (`KAYIT_ALANI`, K-41).
 **Bedeli:** Paylaşılan bağlantı biraz daha uzun. Sitedeki "Kayıt ol" düğmeleri ve karekodlar `KAYIT_ADRESI`'nden üretildiği için ayrıca iş yok.
+
+### K-43 · İçeriği olmayan bölüm yayımlanmaz
+**Tarih:** 2026-12-12
+**Karar:**
+- Gündem, blog, kaynaklar ve ekip için derleme sırasında içerik olup olmadığına bakılır (`frontend/src/lib/bolumler.ts`). Boş bölümün liste sayfası ve RSS beslemesi üretilmez (adres 404 verir). Menüde, alt bilgide, ana sayfada ve 404 sayfasında o bölüme bağlantı çıkmaz. "Yakında" yazısı yoktur.
+- Liste sayfaları bu yüzden `[...yol].astro` (RSS `[rss].xml.ts`) biçimindedir: `getStaticPaths` bölüm doluysa tek yol, boşsa hiç yol döner.
+- Ekip: API yanıt verdiyse ve panelde yayımlanmış ekip yoksa (`donem: null`) veya kimse yoksa ekip boş sayılır. `ekip.json`'daki yer tutuculara yalnızca API tanımlı değilken ya da ulaşılamazken dönülür; gündem, blog ve kaynaklar zaten böyle çalışıyordu.
+**Gerekçe:** Kullanıcı kararı (2026-12-12). Site yayına çıktığında ekip bilgileri ve ilk içerik hazır olmayacak; boş ya da "yakında" yazan sayfa yarım görünür. Önceki davranışta panelde ekip yayımlanmamışken canlı sitede "[Ad Soyad]" yer tutucuları görünürdü.
+**Bedeli:** Bölümün açılması bir derleme gerektirir; bu, panelin yayın işlemlerinde zaten tetiklenir (K-39). Boş koleksiyon için Astro derlemede "collection is empty" uyarısı yazar; bu beklenen bir durumdur.

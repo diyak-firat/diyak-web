@@ -1,8 +1,14 @@
 ---
-// Yayınlar ve açık kaynaklar. Veriler src/data/kaynaklar.json dosyasından gelir (docs/CONTENT.md).
-import BaseLayout from '../layouts/BaseLayout.astro';
-import KaynakSatiri from '../components/kaynaklar/KaynakSatiri.astro';
-import { TURLER, kaynaklar, type Tur } from '../lib/kaynaklar';
+// Yayınlar ve açık kaynaklar (/kaynaklar/). Veriler panelden veya src/data/kaynaklar.json dosyasından gelir.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import KaynakSatiri from '../../components/kaynaklar/KaynakSatiri.astro';
+import { bolumSayfasi } from '../../lib/bolumler';
+import { TURLER, kaynaklar, type Tur } from '../../lib/kaynaklar';
+
+// Yayımlanmış kaynak yoksa sayfa üretilmez (K-43).
+export function getStaticPaths() {
+  return bolumSayfasi('kaynaklar');
+}
 
 const BASLIKLAR: Record<Tur, string> = {
   Yayın: 'Yayınlar',

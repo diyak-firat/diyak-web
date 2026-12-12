@@ -61,7 +61,7 @@ frontend/
     ├── styles/             tokens.css, global.css
     ├── layouts/            BaseLayout.astro
     ├── components/         Header, Footer, Logo ve bölüm bileşenleri (home, gundem, blog, ekip, kaynaklar)
-    └── pages/              index, gundem/, blog/ (RSS dahil), ekip, kaynaklar, 404
+    └── pages/              index, gundem/, blog/ (RSS dahil), ekip/, kaynaklar/, 404
 ```
 
 ### Neden statik site
