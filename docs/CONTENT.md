@@ -12,6 +12,8 @@ Gündem, blog, ekip ve kaynaklar panelden yönetilir. Site derlenirken `DIYAK_AP
 cd frontend
 DIYAK_API=http://localhost:8000 npm run build                       # yerel panelden
 DIYAK_API=https://panel.<alan-adi> DIYAK_API_ZORUNLU=1 npm run build  # canlı: API'ye ulaşılamazsa derleme durur
+# Kayıt bağlantıları ("Üye kayıt formu") form.<alan-adi>'ne gider; adres DIYAK_API'den üretilir,
+# farklıysa DIYAK_KAYIT_ADRESI ile verilir. Hiçbiri yoksa yerel panel (http://localhost:8000).
 ```
 
 `npm run dev` ile çalışırken görseller ve PDF'ler panelin adresinden gösterilir; `npm run build` onları `dist/medya/` altına kopyalar.

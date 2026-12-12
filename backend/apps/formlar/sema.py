@@ -75,7 +75,8 @@ HTML_DESENI = re.compile(r"<\s*/?\s*[a-zA-Z!?]")
 BAGLANTI_DESENI = re.compile(r"(https?://|www\.|mailto:|javascript:)", re.IGNORECASE)
 KONTROL_KARAKTERI = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
-SINIF_SECENEKLERI = ["Hazırlık", "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "Yüksek lisans", "Doktora", "Mezun"]
+# "Mezun" yok: tüzüğe göre mezunlar üye olamaz, üye mezun olunca üyeliği düşer (kullanıcı kararı, 2026-12-12).
+SINIF_SECENEKLERI = ["Hazırlık", "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "Yüksek lisans", "Doktora"]
 
 
 def varsayilan_tanim() -> dict:
