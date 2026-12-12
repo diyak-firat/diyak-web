@@ -17,6 +17,29 @@ export const BAGLANTI_ADLARI: Record<string, string> = {
   web: 'Kişisel sayfa',
 };
 
+/** Bağlantı rozetinin kısa harfleri; marka logosu kullanılmaz (Tüzük 9/8). Kişisel sayfa küre simgesidir. */
+const ROZETLER: Record<string, string> = {
+  linkedin: 'in',
+  github: 'GH',
+  kaggle: 'K',
+  huggingface: 'HF',
+  behance: 'Be',
+};
+
+/**
+ * Bağlantı anahtarından (dosyada "linkedin", API'de "LinkedIn") görünen ad ve rozet harfleri.
+ * `kisa` boşsa küre simgesi gösterilir (kişisel sayfa).
+ */
+export function baglantiRozeti(anahtar: string): { ad: string; kisa: string } {
+  const sade = anahtar.toLocaleLowerCase('tr').replace(/\s+/g, '');
+  const bilinen = Object.keys(BAGLANTI_ADLARI).find(
+    (k) => k === sade || BAGLANTI_ADLARI[k].toLocaleLowerCase('tr').replace(/\s+/g, '') === sade,
+  );
+  if (bilinen === 'web') return { ad: BAGLANTI_ADLARI.web, kisa: '' };
+  if (bilinen) return { ad: BAGLANTI_ADLARI[bilinen], kisa: ROZETLER[bilinen] ?? '' };
+  return { ad: anahtar, kisa: anahtar.slice(0, 2) };
+}
+
 const kisi = z.object({
   rol: z.string(),
   ad: z.string(),

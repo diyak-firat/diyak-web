@@ -1,7 +1,10 @@
 ---
+// Ekip kişi kartı. E-posta ve profil bağlantıları metin yerine simge olarak gösterilir; ekran okuyucu
+// hizmetin adını okur. Marka logoları kullanılmaz (Tüzük 9/8, DESIGN.md): e-posta zarf, kişisel sayfa
+// küre simgesidir; LinkedIn, GitHub gibi profiller kısa harfli çizgi rozettir.
 import { dolu } from '../../lib/baglanti';
 import Foto from './Foto.astro';
-import { BAGLANTI_ADLARI, type Kisi } from '../../lib/ekip';
+import { baglantiRozeti, type Kisi } from '../../lib/ekip';
 
 interface Props {
   kisi: Kisi;
@@ -9,24 +12,65 @@ interface Props {
   vurgulu?: boolean;
 }
 const { kisi, vurgulu = false } = Astro.props;
-const baglantilar = Object.entries(kisi.baglantilar ?? {}).filter(([, url]) => dolu(url));
+const baglantilar = Object.entries(kisi.baglantilar ?? {})
+  .filter(([, url]) => dolu(url))
+  .map(([anahtar, url]) => ({ url, ...baglantiRozeti(anahtar) }));
+const eposta = kisi.eposta && dolu(kisi.eposta) ? kisi.eposta : null;
 ---
 
 <div class="person">
   <Foto src={kisi.foto} ad={kisi.ad} />
   <p class:list={['role', { lead: vurgulu }]}>{kisi.rol}</p>
   <p class="name">{kisi.ad}</p>
-  {kisi.eposta && (
-    <p class="mail">
-      {dolu(kisi.eposta) ? <a href={`mailto:${kisi.eposta}`}>{kisi.eposta}</a> : kisi.eposta}
-    </p>
-  )}
-  {baglantilar.length > 0 && (
-    <p class="links">
-      {baglantilar.map(([anahtar, url]) => (
-        <a href={url}>{BAGLANTI_ADLARI[anahtar] ?? anahtar}</a>
+  {(eposta || baglantilar.length > 0) && (
+    <ul class="links" aria-label={`${kisi.ad}: iletişim ve profiller`}>
+      {eposta && (
+        <li>
+          <a href={`mailto:${eposta}`} aria-label={`E-posta: ${eposta}`} title={eposta}>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m4 7 8 6 8-6" />
+            </svg>
+          </a>
+        </li>
+      )}
+      {baglantilar.map((b) => (
+        <li>
+          <a href={b.url} aria-label={b.ad} title={b.ad}>
+            {b.kisa ? (
+              <span class="badge" aria-hidden="true">
+                {b.kisa}
+              </span>
+            ) : (
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+              </svg>
+            )}
+          </a>
+        </li>
       ))}
-    </p>
+    </ul>
   )}
 </div>
 
@@ -51,18 +95,42 @@ const baglantilar = Object.entries(kisi.baglantilar ?? {}).filter(([, url]) => d
     font-weight: 600;
     margin-bottom: 6px;
   }
-  .mail {
-    font-size: 14px;
-    margin-bottom: 8px;
-    overflow-wrap: anywhere;
-  }
-  .mail a {
-    color: var(--muted);
-  }
   .links {
-    font-size: 14px;
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 14px;
+    gap: 4px;
+  }
+  /* 44px dokunma hedefi; görünen kutu çizgili ve küçük. */
+  .links a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--navy);
+    text-decoration: none;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .links a:hover {
+    border-color: var(--navy);
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  @media (max-width: 640px) {
+    .role {
+      margin-top: 10px;
+      font-size: 11px;
+    }
+    .name {
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
   }
 </style>

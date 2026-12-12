@@ -136,4 +136,26 @@ const yil = new Date().getFullYear();
     width: 10px;
     background: var(--accent);
   }
+  @media (max-width: 640px) {
+    .site-footer > .wrap {
+      padding-block: 40px 28px;
+    }
+    .footer-top {
+      gap: 28px;
+    }
+    .footer-col {
+      gap: 0;
+    }
+    .footer-col .head {
+      margin-bottom: 4px;
+    }
+    .footer-col a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .footer-bottom {
+      margin-top: 28px;
+    }
+  }
 </style>

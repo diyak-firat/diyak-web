@@ -117,6 +117,17 @@ img {
   }
 }
 
+/* Telefonda bölümler arası boşluk daralır; uzun sayfa daha az kaydırılır. */
+@media (max-width: 640px) {
+  .band > .wrap,
+  .tinted > .wrap {
+    padding-block: 40px;
+  }
+  .grid4 {
+    gap: 24px;
+  }
+}
+
 /* ---------- Tipografi ---------- */
 
 .eyebrow {
@@ -134,6 +145,12 @@ img {
   font-size: 30px;
   line-height: 1.2;
   color: var(--navy);
+}
+
+@media (max-width: 640px) {
+  .h2 {
+    font-size: 26px;
+  }
 }
 
 .lead {

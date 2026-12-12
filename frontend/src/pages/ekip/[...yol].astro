@@ -43,14 +43,42 @@ const gruplar = [
   {gruplar.map((g, i) => (
     <section class="band group" aria-labelledby={`grup-${i + ilkNo}`}>
       <div class="wrap">
-        <h2 class="group-title" id={`grup-${i + ilkNo}`}>
-          <span>{no(i + ilkNo)}</span>
-          {g.ad}
-        </h2>
-        <div class="people">
-          {g.uyeler.map((k) => (
-            <KisiKarti kisi={k} vurgulu={g.hepsiVurgulu || k.rol !== 'Üye'} />
-          ))}
+        <div class="group-head">
+          <h2 class="group-title" id={`grup-${i + ilkNo}`}>
+            <span>{no(i + ilkNo)}</span>
+            {g.ad}
+          </h2>
+          {/* JavaScript kapalıyken düğme gizli kalır, üyeler her zaman açıktır. */}
+          <button
+            type="button"
+            class="toggle"
+            aria-expanded="true"
+            aria-controls={`uyeler-${i + ilkNo}`}
+            aria-label={`${g.ad}: üyeleri gizle veya göster`}
+            data-ac-kapa
+            hidden
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+        <div class="people-wrap" id={`uyeler-${i + ilkNo}`}>
+          <div class="people">
+            {g.uyeler.map((k) => (
+              <KisiKarti kisi={k} vurgulu={g.hepsiVurgulu || k.rol !== 'Üye'} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -79,6 +107,20 @@ const gruplar = [
   </section>
 </BaseLayout>
 
+<script>
+  // Birim başlığındaki ok üyeleri kayarak gizler veya gösterir. Sayfa her zaman açık başlar.
+  document.querySelectorAll<HTMLButtonElement>('[data-ac-kapa]').forEach((dugme) => {
+    const alan = document.getElementById(dugme.getAttribute('aria-controls') ?? '');
+    if (!alan) return;
+    dugme.hidden = false;
+    dugme.addEventListener('click', () => {
+      const acik = dugme.getAttribute('aria-expanded') === 'true';
+      dugme.setAttribute('aria-expanded', String(!acik));
+      alan.classList.toggle('kapali', acik);
+    });
+  });
+</script>
+
 <style>
   .team-head {
     display: flex;
@@ -106,6 +148,63 @@ const gruplar = [
   }
   .group > .wrap {
     padding-block: 48px;
+  }
+  .group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .group-head .group-title {
+    margin: 0;
+  }
+  .toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .toggle:hover {
+    border-color: var(--navy);
+  }
+  .toggle svg {
+    transition: transform 0.25s ease;
+  }
+  .toggle[aria-expanded='false'] svg {
+    transform: rotate(-90deg);
+  }
+  /* Satır yüksekliği 1fr ↔ 0fr: içerik yüksekliği bilinmeden kayarak açılır ve kapanır. */
+  .people-wrap {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.3s ease,
+      visibility 0.3s;
+  }
+  /* Kenar boşluğu, kırpılan alanda bağlantıların odak çerçevesi görünsün diye. */
+  .people-wrap > .people {
+    min-height: 0;
+    overflow: hidden;
+    padding: 4px;
+    margin: -4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .people-wrap,
+    .toggle svg {
+      transition: none;
+    }
+  }
+  .people-wrap.kapali {
+    grid-template-rows: 0fr;
+    visibility: hidden;
   }
   .group-title {
     margin: 0 0 28px;
@@ -158,9 +257,22 @@ const gruplar = [
     }
   }
   @media (max-width: 640px) {
+    .team-head {
+      padding-block: 36px 28px;
+    }
     .people {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 32px 16px;
+      gap: 28px 16px;
+    }
+    .group > .wrap {
+      padding-block: 32px;
+    }
+    .group-head {
+      margin-bottom: 20px;
+    }
+    .group-title {
+      margin-bottom: 20px;
+      font-size: 22px;
     }
   }
 </style>

@@ -187,4 +187,17 @@ const filtreler = ['Tümü', ...konular(hepsi)];
     border-top: 1px solid var(--line);
     color: var(--muted);
   }
+  /* Telefonda düğmeler tek satırda kalır, satır yatay kaydırılır (alt alta iki satır yer kaplamasın). */
+  @media (max-width: 640px) {
+    .filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .filter {
+      flex: none;
+    }
+  }
 </style>

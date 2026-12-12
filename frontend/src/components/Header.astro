@@ -113,13 +113,36 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
   const mobile = document.getElementById('nav-mobile');
 
   if (header && toggle && mobile) {
+    // Menü yukarıdan kayarak açılır ve kapanır; kapanış animasyonu bitince gizlenir.
+    const azHareket = window.matchMedia('(prefers-reduced-motion: reduce)');
     const setMenu = (open: boolean) => {
-      mobile.hidden = !open;
+      if (open) {
+        mobile.classList.remove('kapaniyor');
+        mobile.hidden = false;
+      } else if (!mobile.hidden) {
+        if (azHareket.matches) {
+          mobile.hidden = true;
+        } else {
+          mobile.classList.add('kapaniyor');
+          mobile.addEventListener(
+            'animationend',
+            () => {
+              if (mobile.classList.contains('kapaniyor')) {
+                mobile.hidden = true;
+                mobile.classList.remove('kapaniyor');
+              }
+            },
+            { once: true },
+          );
+        }
+      }
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
       if (open) header.classList.remove('is-hidden');
     };
-    toggle.addEventListener('click', () => setMenu(Boolean(mobile.hidden)));
+    toggle.addEventListener('click', () =>
+      setMenu(Boolean(mobile.hidden) || mobile.classList.contains('kapaniyor')),
+    );
     mobile.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('a')) setMenu(false);
     });
@@ -241,8 +264,16 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
     color: var(--navy);
     cursor: pointer;
   }
+  /* Sayfanın üstüne açılır (içeriği aşağı itmez), yukarıdan kayarak gelir. */
   .nav-mobile {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--paper);
     border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
+    animation: menu-ac 220ms ease-out;
     display: flex;
     flex-direction: column;
     padding-block: 8px 20px;
@@ -260,6 +291,28 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
   }
   .nav-mobile .btn {
     margin-top: 12px;
+  }
+  .nav-mobile.kapaniyor {
+    animation: menu-kapa 180ms ease-in forwards;
+  }
+  @keyframes menu-ac {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes menu-kapa {
+    to {
+      opacity: 0;
+      transform: translateY(-12px);
+      clip-path: inset(0 0 100% 0);
+    }
   }
 
   @media (max-width: 900px) {
@@ -282,6 +335,10 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
   @media (prefers-reduced-motion: reduce) {
     .site-header {
       transition: none;
+    }
+    .nav-mobile,
+    .nav-mobile.kapaniyor {
+      animation: none;
     }
   }
 </style>

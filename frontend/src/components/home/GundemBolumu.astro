@@ -3,6 +3,7 @@ import GundemListesi from '../gundem/GundemListesi.astro';
 import { gonderiler } from '../../lib/gundem';
 
 const ANA_SAYFADA_GOSTERILEN = 6;
+// Telefonda ilk 3 gönderi görünür ve süzgeç gizlenir; tamamı "Tüm gönderiler" bağlantısında.
 const sonGonderiler = (await gonderiler()).slice(0, ANA_SAYFADA_GOSTERILEN);
 ---
 
@@ -22,5 +23,16 @@ const sonGonderiler = (await gonderiler()).slice(0, ANA_SAYFADA_GOSTERILEN);
 <style>
   .intro {
     margin-top: 8px;
+  }
+</style>
+
+<style>
+  @media (max-width: 640px) {
+    #gundem :global(.filters) {
+      display: none;
+    }
+    #gundem :global(.row:nth-of-type(n + 4)) {
+      display: none;
+    }
   }
 </style>

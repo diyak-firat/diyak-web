@@ -176,7 +176,28 @@ const ilkeler = [
   }
   @media (max-width: 640px) {
     .about > .wrap {
-      padding-block: 56px;
+      padding-block: 40px;
+    }
+    .about-text {
+      font-size: 16px;
+    }
+    .principles,
+    .join {
+      margin-top: 44px;
+    }
+    .principle {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      padding-top: 16px;
+    }
+    .principle > * {
+      grid-column: 2;
+    }
+    .principle > .num {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      font-size: 22px;
+      margin: 0;
     }
     .join {
       padding: 28px 24px;

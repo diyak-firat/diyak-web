@@ -13,6 +13,25 @@ const satirlar = [
     { parca: 'ımız', ad: 'iyelik' },
   ],
 ];
+// Telefonda üçer biçimbirimlik iki satır; her satır genişliği tam doldurur (kenarda boşluk kalmaz).
+const satirlarMobil = [
+  [
+    { parca: 'anla', ad: 'kök', kok: true },
+    { parca: 'ya', ad: 'yeterlik' },
+    { parca: 'ma-', ad: 'olumsuz' },
+  ],
+  [
+    { parca: 'dık', ad: 'sıfat-fiil' },
+    { parca: 'lar', ad: 'çoğul' },
+    { parca: 'ımız', ad: 'iyelik' },
+  ],
+];
+const ayristirma =
+  'anlayamadıklarımız sözcüğünün biçimbirimleri: anla (kök), ya (yeterlik), ma (olumsuz), dık (sıfat-fiil), lar (çoğul), ımız (iyelik)';
+const duzenler = [
+  { sinif: 'masaustu', satirlar },
+  { sinif: 'mobil', satirlar: satirlarMobil },
+];
 ---
 
 <div class="wrap hero">
@@ -37,23 +56,22 @@ const satirlar = [
   </div>
 
   <figure class="morph">
-    <div
-      class="morph-rows"
-      role="img"
-      aria-label="anlayamadıklarımız sözcüğünün biçimbirimleri: anla (kök), ya (yeterlik), ma (olumsuz), dık (sıfat-fiil), lar (çoğul), ımız (iyelik)"
-    >
-      {satirlar.map((satir) => (
-        <div class="morph-row">
-          {satir.map((b) => (
-            <div class:list={['morph-unit', { root: b.kok }]}>
-              <b>{b.parca}</b>
-              <i />
-              <small>{b.ad}</small>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
+    {/* İki düzenden yalnızca biri görünür (display: none olan ekran okuyucuda da okunmaz). */}
+    {duzenler.map((d) => (
+      <div class:list={['morph-rows', d.sinif]} role="img" aria-label={ayristirma}>
+        {d.satirlar.map((satir) => (
+          <div class="morph-row">
+            {satir.map((b) => (
+              <div class:list={['morph-unit', { root: b.kok }]}>
+                <b>{b.parca}</b>
+                <i />
+                <small>{b.ad}</small>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    ))}
     <figcaption>
       Tek sözcük, altı biçimbirim. Sondan eklemeli yapısıyla Türkçe, dil modelleri için hâlâ zorlu
       bir dil.
@@ -107,6 +125,9 @@ const satirlar = [
     gap: 24px;
     font-family: var(--mono);
   }
+  .morph-rows.mobil {
+    display: none;
+  }
   .morph-row {
     display: flex;
     flex-wrap: wrap;
@@ -146,10 +167,38 @@ const satirlar = [
   }
   @media (max-width: 640px) {
     .hero {
-      padding-block: 48px;
+      padding-block: 32px 40px;
+    }
+    .hero-lead {
+      margin-top: 16px;
+      font-size: 17px;
+    }
+    .btn-row {
+      margin-top: 24px;
     }
     .morph {
-      padding: 28px 24px;
+      padding: 24px 20px;
+    }
+    .morph-rows {
+      gap: 18px;
+    }
+    .morph-rows.masaustu {
+      display: none;
+    }
+    .morph-rows.mobil {
+      display: flex;
+    }
+    .morph-rows.mobil .morph-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .morph-unit b {
+      font-size: 28px;
+    }
+    figcaption {
+      margin-top: 20px;
+      padding-top: 16px;
     }
   }
 </style>
