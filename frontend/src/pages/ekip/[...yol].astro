@@ -4,7 +4,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DanismanKarti from '../../components/ekip/DanismanKarti.astro';
 import KisiKarti from '../../components/ekip/KisiKarti.astro';
-import { bolumSayfasi } from '../../lib/bolumler';
+import { bolumSayfasi, bolumler } from '../../lib/bolumler';
 import { ekip as yayindakiEkip } from '../../lib/ekip';
 
 // Ekipte kimse yoksa sayfa üretilmez (K-43).
@@ -69,9 +69,11 @@ const gruplar = [
         <a href="/#uyelik" class="btn btn-primary">
           Üye ol
         </a>
-        <a href="/gundem/" class="btn btn-ghost">
-          Gündemi takip et
-        </a>
+        {bolumler.gundem && (
+          <a href="/gundem/" class="btn btn-ghost">
+            Gündemi takip et
+          </a>
+        )}
       </div>
     </div>
   </section>
