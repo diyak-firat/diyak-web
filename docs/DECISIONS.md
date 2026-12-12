@@ -377,3 +377,11 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Ekip: API yanıt verdiyse ve panelde yayımlanmış ekip yoksa (`donem: null`) veya kimse yoksa ekip boş sayılır. `ekip.json`'daki yer tutuculara yalnızca API tanımlı değilken ya da ulaşılamazken dönülür; gündem, blog ve kaynaklar zaten böyle çalışıyordu.
 **Gerekçe:** Kullanıcı kararı (2026-12-12). Site yayına çıktığında ekip bilgileri ve ilk içerik hazır olmayacak; boş ya da "yakında" yazan sayfa yarım görünür. Önceki davranışta panelde ekip yayımlanmamışken canlı sitede "[Ad Soyad]" yer tutucuları görünürdü.
 **Bedeli:** Bölümün açılması bir derleme gerektirir; bu, panelin yayın işlemlerinde zaten tetiklenir (K-39). Boş koleksiyon için Astro derlemede "collection is empty" uyarısı yazar; bu beklenen bir durumdur.
+
+### K-44 · Koyu tema sistemin ayarından gelir
+**Tarih:** 2026-12-12
+**Karar:**
+- Site, ziyaretçinin işletim sistemi veya tarayıcısı koyu temadaysa koyu açılır (`prefers-color-scheme: dark`). Elle seçim düğmesi ve hatırlanan tercih yoktur, bu yüzden JavaScript de gerekmez.
+- Renk değişkenlerinin adları aynı kalır; koyu değerler `tokens.css` içinde tek bir `@media` bloğundadır (DESIGN.md "Koyu tema"). Lacivert zeminli bloklar `koyu-zemin` sınıfıyla açık temanın değerlerini korur.
+**Gerekçe:** Kullanıcı isteği (2026-12-12): tema sistem varsayılanına göre gelsin, elle seçilmesin.
+**Bedeli:** Tasarım sistemine ikinci bir renk takımı eklendi; yeni renkler iki temada da kontrol edilir. Panel ve kayıt sayfası bu kararın dışında, açık temada kaldı.
