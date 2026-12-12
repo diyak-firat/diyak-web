@@ -313,7 +313,7 @@ IP adresi **saklanmaz**. Spam sınırlaması için gereken sayaçlar Redis'te k�
 | Soyad | kısa metin | zorunlu |
 | E-posta | e-posta | zorunlu, tekil alan |
 | Bölüm | kısa metin | isteğe bağlı |
-| Sınıf | tek seçim (Hazırlık, 1–4, Yüksek lisans, Doktora, Mezun, Diğer) | isteğe bağlı |
+| Sınıf | tek seçim (Hazırlık, 1–4, Yüksek lisans, Doktora, Diğer). Mezun seçeneği yok: tüzüğe göre mezunlar üye olamaz | isteğe bağlı |
 
 **Her formda bulunan, kaldırılamayan alanlar:**
 
