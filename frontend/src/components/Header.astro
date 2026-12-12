@@ -94,6 +94,18 @@ const uyelik = `${t.kok}#uyelik`;
         ))}
       </div>
 
+      {/* Telefonda dil geçişi menüye gizlenmez, üst çubukta menü düğmesinin yanında durur. */}
+      <a
+        href={dilGecisi.href}
+        class="dil dil-mobil"
+        hreflang={dilGecisi.lang}
+        lang={dilGecisi.lang}
+        aria-label={dilGecisi.ad}
+        title={dilGecisi.ad}
+      >
+        {dilGecisi.kisa}
+      </a>
+
       <button
         type="button"
         class="nav-toggle"
@@ -131,9 +143,6 @@ const uyelik = `${t.kok}#uyelik`;
         {m.dilNotu && <span class="dil-notu">({m.dilNotu})</span>}
       </a>
     ))}
-    <a href={dilGecisi.href} hreflang={dilGecisi.lang} lang={dilGecisi.lang}>
-      {dilGecisi.ad}
-    </a>
     <a href={uyelik} class="btn btn-primary">
       {t.genel.uyeOl}
     </a>
@@ -281,7 +290,7 @@ const uyelik = `${t.kok}#uyelik`;
     color: var(--muted);
   }
   /* Dil geçişi: kısa, çerçeveli; 44px dokunma hedefi */
-  .nav-desktop .dil {
+  .dil {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -295,7 +304,7 @@ const uyelik = `${t.kok}#uyelik`;
     letter-spacing: 0.04em;
     text-decoration: none;
   }
-  .nav-desktop .dil:hover {
+  .dil:hover {
     border-color: var(--navy);
   }
   .nav-desktop .btn {
@@ -311,6 +320,7 @@ const uyelik = `${t.kok}#uyelik`;
   }
   .inst-logos a {
     display: inline-flex;
+    flex: none;
   }
   .nav-toggle {
     display: none;
@@ -387,9 +397,15 @@ const uyelik = `${t.kok}#uyelik`;
       gap: 16px;
     }
   }
+  .dil-mobil {
+    display: none;
+  }
   @media (max-width: 900px) {
     .nav-desktop {
       display: none;
+    }
+    .dil-mobil {
+      display: inline-flex;
     }
     .nav-toggle {
       display: inline-flex;
@@ -402,6 +418,31 @@ const uyelik = `${t.kok}#uyelik`;
     }
     .header-right {
       gap: 12px;
+    }
+  }
+  /* Telefonda dil düğmesi de üst çubukta: alt başlık tek satırda kalsın diye aralıklar daralır. */
+  @media (max-width: 420px) {
+    .brand {
+      gap: 10px;
+    }
+    .brand-sub {
+      white-space: nowrap;
+    }
+    .header-right {
+      gap: 8px;
+    }
+    .inst-logos {
+      padding-left: 8px;
+    }
+    .inst-logos img {
+      width: 36px;
+      height: 36px;
+    }
+  }
+  @media (max-width: 374px) {
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.04em;
     }
   }
   @media (prefers-reduced-motion: reduce) {

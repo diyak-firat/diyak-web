@@ -382,9 +382,11 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Tarih:** 2026-12-12
 **Karar:**
 - Site, ziyaretçinin işletim sistemi veya tarayıcısı koyu temadaysa koyu açılır (`prefers-color-scheme: dark`). Elle seçim düğmesi ve hatırlanan tercih yoktur, bu yüzden JavaScript de gerekmez.
-- Renk değişkenlerinin adları aynı kalır; koyu değerler yalnızca sitenin okuduğu `tokens-koyu.css` dosyasındadır (`tokens.css` panelle ortak olduğu için ona girmez) (DESIGN.md "Koyu tema"). Lacivert zeminli bloklar `koyu-zemin` sınıfıyla açık temanın değerlerini korur.
+- Renk değişkenlerinin adları aynı kalır; koyu değerler yalnızca sitenin okuduğu `tokens-koyu.css` dosyasındadır (`tokens.css` panelle ortak olduğu için ona girmez).
+- Koyu temada yüzeyler nötr koyu gridir; lacivert kullanılmaz, Hakkımızda bandı ve alt bilgi de sayfayla aynı nötr tonlardadır (DESIGN.md "Koyu tema"). İlk sürümde her şey lacivert tona boyanmıştı ve tek renk bütün sayfayı kaplıyordu (kullanıcı geri bildirimi, 2026-12-12).
+- **Panel ve kayıt sayfası (`form.`) bilinçli olarak yalnızca açık temadadır.** Panel iş ekranıdır ve ayrı, geniş bir stil dosyası vardır; koyu tema bakım yükünü ikiye katlar. Kayıt sayfası kısa bir formdur, açık temada okunur. Kullanıcı kararı (2026-12-12).
 **Gerekçe:** Kullanıcı isteği (2026-12-12): tema sistem varsayılanına göre gelsin, elle seçilmesin.
-**Bedeli:** Tasarım sistemine ikinci bir renk takımı eklendi; yeni renkler iki temada da kontrol edilir. Panel ve kayıt sayfası bu kararın dışında, açık temada kaldı.
+**Bedeli:** Tasarım sistemine ikinci bir renk takımı eklendi; yeni renkler iki temada da kontrol edilir. Koyu temalı bir cihazda site koyu, panel açık açılır; bu kabul edildi.
 
 ### K-45 · İngilizce sürüm yalnızca sabit sayfalarda
 **Tarih:** 2026-12-12

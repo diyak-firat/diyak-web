@@ -9,29 +9,43 @@
   color-scheme: light dark;
 }
 
+/*
+ * Koyu temada yüzeyler neredeyse nötr koyu gridir; renk yalnızca mercan vurguda kalır.
+ * Başlık, bağlantı ve birincil düğme (--navy) kırık beyaza döner. Açık temada lacivert olan bloklar
+ * (.koyu-zemin: Hakkımızda, alt bilgi) koyu temada sayfayla aynı nötr tonlardadır: Hakkımızda bir ton
+ * açık, üyelik paneli bir ton daha açık, alt bilgi sayfadan bir ton koyu.
+ */
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Lacivert aile: başlık, bağlantı ve birincil düğme zemini açık tona döner */
-    --navy: #d5d8f2;
-    --navy-2: #b9bde6;
+    --navy: #f0f0f4;
+    --navy-2: #d4d5dc;
     --navy-3: #161935;
     /* Koyu temada yalnızca kod bloğundaki dizgi rengi olarak kullanılır */
-    --navy-line: #a8b0e2;
+    --navy-line: #a9b4e6;
 
     /* Metin */
-    --ink: #ececf4;
-    --text: #c5c7d8;
-    --muted: #9a9db7;
+    --ink: #ededf0;
+    --text: #c6c7cd;
+    --muted: #9d9ea8;
 
-    /* Çizgi ve zeminler */
-    --line: #2a2d4a;
-    --line-strong: #41456a;
-    --tint: #171a32;
-    --chip: #23264a;
-    --paper: #0f1124;
-    --placeholder: #6e7190;
+    /* Çizgi ve zeminler: nötr, en az bir ton açılarak katmanlanır */
+    --line: #2b2c33;
+    --line-strong: #45464f;
+    --tint: #1b1c21;
+    --chip: #25262c;
+    --paper: #131418;
+    --placeholder: #75767f;
 
     /* Vurgu: bağlantı üzerine gelme rengi koyu zeminde 4.5:1 için açılır */
     --hover: #f2846f;
+  }
+
+  .koyu-zemin {
+    --navy: #1b1c21;
+    --navy-2: #25262c;
+    --navy-3: #0d0e11;
+    --navy-line: #34353d;
+    --on-navy: #c6c7cd;
+    --on-navy-muted: #9d9ea8;
   }
 }
