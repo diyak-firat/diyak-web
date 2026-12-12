@@ -1,0 +1,11 @@
+---
+// /en/resources/ — gövde: components/sayfalar/KaynaklarSayfasi.astro. İçerik yoksa sayfa üretilmez (K-43).
+import KaynaklarSayfasi from '../../../components/sayfalar/KaynaklarSayfasi.astro';
+import { bolumSayfasi } from '../../../lib/bolumler';
+
+export function getStaticPaths() {
+  return bolumSayfasi('kaynaklar');
+}
+---
+
+<KaynaklarSayfasi />

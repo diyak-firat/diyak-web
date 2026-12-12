@@ -1,0 +1,17 @@
+---
+// İngilizce ana sayfa (/en/). Gündem bölümü yalnızca Türkçe olduğu için burada yok; menüde Türkçe
+// sayfaya "(in Turkish)" notuyla bağlanır.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/home/Hero.astro';
+import Arastirma from '../../components/home/Arastirma.astro';
+import Kaynaklar from '../../components/home/Kaynaklar.astro';
+import Hakkimizda from '../../components/home/Hakkimizda.astro';
+import { bolumler } from '../../lib/bolumler';
+---
+
+<BaseLayout sayfa="ana">
+  <Hero />
+  <Arastirma />
+  {bolumler.kaynaklar && <Kaynaklar />}
+  <Hakkimizda />
+</BaseLayout>

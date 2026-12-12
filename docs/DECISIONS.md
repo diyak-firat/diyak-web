@@ -385,3 +385,15 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Renk değişkenlerinin adları aynı kalır; koyu değerler yalnızca sitenin okuduğu `tokens-koyu.css` dosyasındadır (`tokens.css` panelle ortak olduğu için ona girmez) (DESIGN.md "Koyu tema"). Lacivert zeminli bloklar `koyu-zemin` sınıfıyla açık temanın değerlerini korur.
 **Gerekçe:** Kullanıcı isteği (2026-12-12): tema sistem varsayılanına göre gelsin, elle seçilmesin.
 **Bedeli:** Tasarım sistemine ikinci bir renk takımı eklendi; yeni renkler iki temada da kontrol edilir. Panel ve kayıt sayfası bu kararın dışında, açık temada kaldı.
+
+### K-45 · İngilizce sürüm yalnızca sabit sayfalarda
+**Tarih:** 2026-12-12
+**Karar:**
+- İngilizce sayfalar `/en/` altındadır: ana sayfa (`/en/`), ekip (`/en/team/`), kaynaklar (`/en/resources/`). Türkçe adreslerin öneki yoktur (Astro i18n, `prefixDefaultLocale: false`).
+- Gündem, blog, 404, panel ve kayıt sayfaları yalnızca Türkçedir. İngilizce menü ve alt bilgi onlara "(in Turkish)" notuyla bağlanır; İngilizce ana sayfada gündem bölümü yoktur. Dar masaüstünde menüdeki not gizlenir, alt bilgide kalır.
+- Sabit metinler ve menü `frontend/src/i18n/tr.ts` ve `en.ts` dosyalarındadır; `en.ts` Türkçenin tipini taşır, eksik metin derlemede hata verir. Bileşenler dili `Astro.currentLocale`'den okur. Ekip ve Kaynaklar sayfalarının gövdesi `components/sayfalar/` altında iki dilde ortaktır.
+- Panelden gelen içerik çevrilmez (kaynak başlıkları, kişi adları, danışmanın birimi). Yalnızca görev ve birim adları küçük bir sözlükle çevrilir (Başkan → President, Birim Sorumlusu → Unit Lead, birimlerde Üye → Unit Member); sözlükte olmayan ad olduğu gibi kalır.
+- Üst menüde dil geçişi (`EN` / `TR`): sayfanın öbür dildeki karşılığına, yoksa öbür dilin ana sayfasına gider. İki dilde de olan sayfalar `hreflang` bağlantılarıyla birbirini gösterir. İçeriği olmayan bölüm (K-43) iki dilde de üretilmez.
+- Çeviri kelime kelime değildir; anlam aynı kalır, İngilizcenin ve NLP alanının alışılmış dili kullanılır (reading group, shared tasks, low-resource, Faculty Advisor).
+**Gerekçe:** Kullanıcı isteği; diğer üniversitelerin toplulukları ve yabancı öğrenciler için topluluğu tanıtan sayfalar yeterli, sık değişen içeriği iki dilde tutacak emek yok.
+**Bedeli:** Sabit bir metin değişince iki dosya da güncellenir. Topluluğun İngilizce adı ("Natural Language Processing and Artificial Intelligence Research Society") resmî bir ad değildir, yönetimle netleştirilmelidir.

@@ -1,0 +1,286 @@
+---
+// Ekip: /ekip/ ve /en/team/ sayfalarının ortak gövdesi. Veriler panelden (/api/ekip/) veya
+// src/data/ekip.json dosyasından gelir (lib/ekip.ts). İngilizce sayfada görev ve birim adları sözlükten
+// çevrilir (i18n/en.ts); sözlükte olmayan ad olduğu gibi kalır. Kişi adları ve danışmanın birimi çevrilmez.
+// Açıklama metni, birim görev tanımları ve yol gösterici bilinçli olarak yok (docs/DESIGN.md).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DanismanKarti from '../ekip/DanismanKarti.astro';
+import KisiKarti from '../ekip/KisiKarti.astro';
+import { metinler } from '../../i18n';
+import { bolumler } from '../../lib/bolumler';
+import { ekip as yayindakiEkip } from '../../lib/ekip';
+
+// Sayfalar yalnızca ekip varken üretildiği için (bolumSayfasi) burada null olamaz.
+const ekip = yayindakiEkip!;
+const t = metinler(Astro.currentLocale);
+const e = t.ekip;
+const gorev = (rol: string) => e.gorevler[rol] ?? rol;
+
+const no = (i: number) => String(i).padStart(2, '0');
+const ilkNo = ekip.danisman ? 2 : 1;
+const gruplar = [
+  { ad: e.yonetim, uyeler: ekip.yonetim, hepsiVurgulu: true },
+  ...ekip.birimler.map((b) => ({
+    ad: e.birimler[b.ad] ?? b.ad,
+    uyeler: b.uyeler,
+    hepsiVurgulu: false,
+  })),
+].filter((g) => g.uyeler.length > 0);
+// Gündem yalnızca Türkçedir.
+const trNotu = t.lang === 'en' ? 'tr' : undefined;
+---
+
+<BaseLayout baslik={e.baslik} sayfa="ekip" aciklama={e.sayfaAciklama}>
+  <div class="wrap team-head">
+    <h1>{e.baslik}</h1>
+    <p class="term">{e.donem(ekip.donem)}</p>
+  </div>
+
+  {ekip.danisman && (
+    <section class="band group" aria-labelledby="grup-1">
+      <div class="wrap">
+        <h2 class="group-title" id="grup-1">
+          <span>{no(1)}</span>
+          {e.danisman}
+        </h2>
+        <DanismanKarti danisman={ekip.danisman} />
+      </div>
+    </section>
+  )}
+
+  {gruplar.map((g, i) => (
+    <section class="band group" aria-labelledby={`grup-${i + ilkNo}`}>
+      <div class="wrap">
+        <div class="group-head">
+          <h2 class="group-title" id={`grup-${i + ilkNo}`}>
+            <span>{no(i + ilkNo)}</span>
+            {g.ad}
+          </h2>
+          {/* JavaScript kapalıyken düğme gizli kalır, üyeler her zaman açıktır. */}
+          <button
+            type="button"
+            class="toggle"
+            aria-expanded="true"
+            aria-controls={`uyeler-${i + ilkNo}`}
+            aria-label={e.acKapa(g.ad)}
+            data-ac-kapa
+            hidden
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+        <div class="people-wrap" id={`uyeler-${i + ilkNo}`}>
+          <div class="people">
+            {g.uyeler.map((k) => (
+              <KisiKarti
+                kisi={{ ...k, rol: gorev(k.rol) }}
+                vurgulu={g.hepsiVurgulu || k.rol !== e.uyeGorevi}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="tinted cta" aria-labelledby="gorev-baslik">
+    <div class="wrap">
+      <div class="cta-copy">
+        <h2 id="gorev-baslik">{e.gorevBaslik}</h2>
+        <p>{e.gorevMetin}</p>
+      </div>
+      <div class="btn-row">
+        <a href={`${t.kok}#uyelik`} class="btn btn-primary">
+          {t.genel.uyeOl}
+        </a>
+        {bolumler.gundem && (
+          <a href="/gundem/" class="btn btn-ghost" hreflang={trNotu}>
+            {e.gundemiTakipEt}
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Birim başlığındaki ok üyeleri kayarak gizler veya gösterir. Sayfa her zaman açık başlar.
+  document.querySelectorAll<HTMLButtonElement>('[data-ac-kapa]').forEach((dugme) => {
+    const alan = document.getElementById(dugme.getAttribute('aria-controls') ?? '');
+    if (!alan) return;
+    dugme.hidden = false;
+    dugme.addEventListener('click', () => {
+      const acik = dugme.getAttribute('aria-expanded') === 'true';
+      dugme.setAttribute('aria-expanded', String(!acik));
+      alan.classList.toggle('kapali', acik);
+    });
+  });
+</script>
+
+<style>
+  .team-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px 48px;
+    padding-block: 56px 48px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(36px, 5vw, 52px);
+    line-height: 1.1;
+    color: var(--navy);
+  }
+  .term {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--navy);
+    padding: 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .group > .wrap {
+    padding-block: 48px;
+  }
+  .group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .group-head .group-title {
+    margin: 0;
+  }
+  .toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .toggle:hover {
+    border-color: var(--navy);
+  }
+  .toggle svg {
+    transition: transform 0.25s ease;
+  }
+  .toggle[aria-expanded='false'] svg {
+    transform: rotate(-90deg);
+  }
+  /* Satır yüksekliği 1fr ↔ 0fr: içerik yüksekliği bilinmeden kayarak açılır ve kapanır. */
+  .people-wrap {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.3s ease,
+      visibility 0.3s;
+  }
+  /* Kenar boşluğu, kırpılan alanda bağlantıların odak çerçevesi görünsün diye. */
+  .people-wrap > .people {
+    min-height: 0;
+    overflow: hidden;
+    padding: 4px;
+    margin: -4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .people-wrap,
+    .toggle svg {
+      transition: none;
+    }
+  }
+  .people-wrap.kapali {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+  .group-title {
+    margin: 0 0 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 26px;
+    color: var(--navy);
+  }
+  .group-title span {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+  .cta > .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cta-copy {
+    flex: 1 1 480px;
+    min-width: 0;
+  }
+  .cta h2 {
+    margin: 0 0 10px;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 26px;
+    color: var(--navy);
+  }
+  .cta p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    max-width: 600px;
+  }
+  @media (max-width: 900px) {
+    .people {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .team-head {
+      padding-block: 36px 28px;
+    }
+    .people {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 16px;
+    }
+    .group > .wrap {
+      padding-block: 32px;
+    }
+    .group-head {
+      margin-bottom: 20px;
+    }
+    .group-title {
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+  }
+</style>

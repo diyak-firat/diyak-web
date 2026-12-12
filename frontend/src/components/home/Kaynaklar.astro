@@ -1,6 +1,10 @@
 ---
 import KaynakSatiri from '../kaynaklar/KaynakSatiri.astro';
+import { metinler } from '../../i18n';
 import { kaynaklar } from '../../lib/kaynaklar';
+
+const t = metinler(Astro.currentLocale);
+const tumu = t.menu.find((m) => m.sayfa === 'kaynaklar')!.href;
 
 const ANA_SAYFADA_GOSTERILEN = 5;
 const ilkler = (await kaynaklar()).slice(0, ANA_SAYFADA_GOSTERILEN);
@@ -10,9 +14,9 @@ const ilkler = (await kaynaklar()).slice(0, ANA_SAYFADA_GOSTERILEN);
   <div class="wrap">
     <div class="section-head head">
       <h2 class="h2" id="kaynaklar-baslik">
-        Yayınlar ve açık kaynaklar
+        {t.kaynaklar.baslik}
       </h2>
-      <a href="/kaynaklar/">Tüm yayınlar ve kaynaklar →</a>
+      <a href={tumu}>{t.kaynaklar.tumu}</a>
     </div>
     <div class="list">
       {ilkler.map((k) => (

@@ -1,43 +1,21 @@
 ---
-const alanlar = [
-  {
-    baslik: 'Türkçe ve düşük kaynaklı diller',
-    metin:
-      'Derlem ve veri kümesi oluşturma, veri etiketleme, değerlendirme ölçütleri ve açık kaynak araçlar.',
-  },
-  {
-    baslik: 'Büyük dil modelleri',
-    metin:
-      'Çalışma ilkeleri, sınırlılıkları ve sorumlu kullanımı üzerine seminer ve uygulamalı eğitimler.',
-  },
-  {
-    baslik: 'Okuma grubu',
-    metin:
-      'Güncel makaleleri birlikte okuyor; bilimsel yazım, sunum ve hakemlik üzerine çalışıyoruz.',
-  },
-  {
-    baslik: 'Yarışmalar',
-    metin:
-      'TEKNOFEST, TÜBİTAK ve Kaggle yarışmalarına, uluslararası konferansların ortak görevlerine takım olarak katılıyoruz.',
-  },
-];
+import { metinler } from '../../i18n';
+
+const a = metinler(Astro.currentLocale).arastirma;
 ---
 
 <section class="tinted" id="arastirma" aria-labelledby="arastirma-baslik">
   <div class="wrap">
     <h2 class="h2" id="arastirma-baslik">
-      Neler yapıyoruz
+      {a.baslik}
     </h2>
-    <p class="lead intro">
-      Öğretim elemanlarının rehberliğinde yürütülen çalışmaları bildiri ve makaleye dönüştürmeyi
-      hedefliyoruz.
-    </p>
+    <p class="lead intro">{a.giris}</p>
     <div class="grid4">
-      {alanlar.map((a, i) => (
+      {a.alanlar.map((alan, i) => (
         <div class="area">
           <p class="eyebrow">{String(i + 1).padStart(2, '0')}</p>
-          <h3>{a.baslik}</h3>
-          <p>{a.metin}</p>
+          <h3>{alan.baslik}</h3>
+          <p>{alan.metin}</p>
         </div>
       ))}
     </div>

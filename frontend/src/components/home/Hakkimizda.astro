@@ -4,52 +4,34 @@ import { KAYIT_KOKU } from '../../lib/api.mjs';
 // Aradaki beyaz bölüm bilinçli olarak kaldırıldı (bkz. docs/DESIGN.md).
 import { site } from '../../config/site';
 
-const ilkeler = [
-  {
-    no: 'i.',
-    ad: 'Bilimsel dürüstlük',
-    metin: 'Yöntemlerimizi ve sonuçlarımızı şeffaf, tekrarlanabilir biçimde paylaşırız.',
-  },
-  {
-    no: 'ii.',
-    ad: 'Açıklık',
-    metin: 'Ürettiğimiz veri kümeleri ve araçlar açık kaynaktır, herkese ulaşır.',
-  },
-  {
-    no: 'iii.',
-    ad: 'Sorumluluk',
-    metin: 'Kişisel verilere, telif haklarına ve adil kullanıma özen gösteririz.',
-  },
-  {
-    no: 'iv.',
-    ad: 'Fırsat eşitliği',
-    metin: 'Bölüm ya da sınıf şartı yok; merak eden herkes katkı sunabilir.',
-  },
-];
+import { metinler } from '../../i18n';
+
+const t = metinler(Astro.currentLocale);
+const h = t.hakkimizda;
+const NUMARALAR = ['i.', 'ii.', 'iii.', 'iv.'];
+const ilkeler = h.ilkeler.map((i, n) => ({ ...i, no: NUMARALAR[n] }));
+// Üyelik formu ve tüzük yalnızca Türkçedir.
+const trNotu = t.lang === 'en' ? 'tr' : undefined;
 ---
 
 <section class="about koyu-zemin" id="hakkimizda" aria-labelledby="hakkimizda-baslik">
   <div class="wrap">
-    <p class="eyebrow">Hakkımızda</p>
+    <p class="eyebrow">{h.ust}</p>
     <div class="about-intro">
       <h2 id="hakkimizda-baslik">
-        Türkçenin dil teknolojilerinde <em>güçlü bir bilim dili</em> olması için çalışıyoruz.
+        {h.baslik[0]}
+        <em>{h.baslik[1]}</em>
+        {h.baslik[2]}
       </h2>
       <div class="about-text">
-        <p>
-          DİYAK, Fırat Üniversitesi'nde hesaplamalı dilbilim ve doğal dil işleme üzerine çalışan bir
-          öğrenci topluluğudur. Türkçe için derlem, veri kümesi ve açık kaynak araçlar geliştiriyor;
-          üyelerimizin çalışmalarını bildiri ve makaleye dönüştürmelerini destekliyoruz.
-        </p>
-        <p>
-          Yapay zekâ okuryazarlığını kampüsün dışına, toplumun her kesimine taşımayı da görev
-          ediniyoruz.
-        </p>
+        {h.paragraflar.map((p) => (
+          <p>{p}</p>
+        ))}
       </div>
     </div>
 
     <div class="principles">
-      <h3 class="eyebrow">İlkelerimiz</h3>
+      <h3 class="eyebrow">{h.ilkelerBaslik}</h3>
       <div class="grid4">
         {ilkeler.map((i) => (
           <div class="principle">
@@ -63,18 +45,15 @@ const ilkeler = [
 
     <div class="join" id="uyelik">
       <div class="join-copy">
-        <h2>Topluluğa katılın</h2>
-        <p>
-          Fırat Üniversitesine kayıtlı her öğrenci üye olabilir. Üye kayıt formunu çevrim içi
-          doldurun; başvurular en geç on gün içinde yanıtlanır.
-        </p>
+        <h2>{h.katilBaslik}</h2>
+        <p>{h.katilMetin}</p>
       </div>
       <div class="btn-row">
-        <a href={KAYIT_KOKU + site.uyeKayitFormu} class="btn btn-light">
-          Üye kayıt formu
+        <a href={KAYIT_KOKU + site.uyeKayitFormu} class="btn btn-light" hreflang={trNotu}>
+          {h.kayitFormu}
         </a>
-        <a href={site.belgeler.tuzuk} class="btn btn-outline-light">
-          Tüzüğü oku
+        <a href={site.belgeler.tuzuk} class="btn btn-outline-light" hreflang={trNotu}>
+          {h.tuzuk}
         </a>
       </div>
     </div>

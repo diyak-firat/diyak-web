@@ -2,36 +2,59 @@
 // Üst menü. Aşağı kaydırınca gizlenir, yukarı kaydırınca geri gelir.
 // 900px altında bağlantılar menü düğmesine toplanır.
 import Logo from './Logo.astro';
-import { menu, site, type Sayfa } from '../config/site';
+import { site } from '../config/site';
+import { dilAl, metinler, obirDil, type Sayfa } from '../i18n';
 import { bolumler } from '../lib/bolumler';
 
 interface Props {
   sayfa: Sayfa;
 }
 const { sayfa } = Astro.props;
+const t = metinler(Astro.currentLocale);
 const aktifMi = (s: string | null) => s !== null && s === sayfa;
-const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
+const gorunenMenu = t.menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
+// Dil geçişi: sayfanın öbür dildeki karşılığına, yoksa öbür dilin ana sayfasına gider.
+const dilGecisi = {
+  ...t.genel.obirDil,
+  href: obirDil(Astro.url.pathname, dilAl(Astro.currentLocale)).href,
+};
+const uyelik = `${t.kok}#uyelik`;
 ---
 
 <header class="site-header" data-header>
   <div class="wrap header-row">
-    <a class="brand" href="/" aria-label={`${site.kisaAd} ana sayfa`}>
+    <a class="brand" href={t.kok} aria-label={t.genel.anaSayfa}>
       <Logo />
       <span class="brand-text">
         <span class="brand-name">{site.kisaAd}</span>
-        <span class="brand-sub">{site.universite}</span>
+        <span class="brand-sub">{t.site.universite}</span>
       </span>
     </a>
 
     <div class="header-right">
-      <nav class="nav-desktop" aria-label="Ana menü">
+      <nav class="nav-desktop" aria-label={t.genel.anaMenu}>
         {gorunenMenu.map((m) => (
-          <a href={m.href} aria-current={aktifMi(m.sayfa) ? 'page' : undefined}>
+          <a
+            href={m.href}
+            hreflang={m.dilNotu ? 'tr' : undefined}
+            aria-current={aktifMi(m.sayfa) ? 'page' : undefined}
+          >
             {m.ad}
+            {m.dilNotu && <span class="dil-notu">({m.dilNotu})</span>}
           </a>
         ))}
-        <a href="/#uyelik" class="btn btn-primary">
-          Üye ol
+        <a
+          href={dilGecisi.href}
+          class="dil"
+          hreflang={dilGecisi.lang}
+          lang={dilGecisi.lang}
+          aria-label={dilGecisi.ad}
+          title={dilGecisi.ad}
+        >
+          {dilGecisi.kisa}
+        </a>
+        <a href={uyelik} class="btn btn-primary">
+          {t.genel.uyeOl}
         </a>
       </nav>
 
@@ -39,7 +62,7 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
         {site.kurumlar.map((k) => (
           <a
             href={k.url}
-            aria-label={k.ad}
+            aria-label={t.lang === 'en' ? k.adEn : k.ad}
             target={k.url.startsWith('http') ? '_blank' : undefined}
             rel="noopener"
           >
@@ -77,7 +100,9 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
         data-nav-toggle
         aria-expanded="false"
         aria-controls="nav-mobile"
-        aria-label="Menüyü aç"
+        aria-label={t.genel.menuyuAc}
+        data-ac={t.genel.menuyuAc}
+        data-kapat={t.genel.menuyuKapat}
       >
         <svg
           width="20"
@@ -95,14 +120,22 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
     </div>
   </div>
 
-  <nav class="nav-mobile wrap" id="nav-mobile" aria-label="Mobil menü" hidden>
+  <nav class="nav-mobile wrap" id="nav-mobile" aria-label={t.genel.mobilMenu} hidden>
     {gorunenMenu.map((m) => (
-      <a href={m.href} aria-current={aktifMi(m.sayfa) ? 'page' : undefined}>
+      <a
+        href={m.href}
+        hreflang={m.dilNotu ? 'tr' : undefined}
+        aria-current={aktifMi(m.sayfa) ? 'page' : undefined}
+      >
         {m.ad}
+        {m.dilNotu && <span class="dil-notu">({m.dilNotu})</span>}
       </a>
     ))}
-    <a href="/#uyelik" class="btn btn-primary">
-      Üye ol
+    <a href={dilGecisi.href} hreflang={dilGecisi.lang} lang={dilGecisi.lang}>
+      {dilGecisi.ad}
+    </a>
+    <a href={uyelik} class="btn btn-primary">
+      {t.genel.uyeOl}
     </a>
   </nav>
 </header>
@@ -137,7 +170,8 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
         }
       }
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+      const etiket = open ? toggle.dataset.kapat : toggle.dataset.ac;
+      if (etiket) toggle.setAttribute('aria-label', etiket);
       if (open) header.classList.remove('is-hidden');
     };
     toggle.addEventListener('click', () =>
@@ -228,6 +262,9 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
     gap: 22px;
     font-size: 15px;
   }
+  .nav-desktop a {
+    white-space: nowrap;
+  }
   .nav-desktop a:not(.btn) {
     text-decoration: none;
     padding: 10px 0;
@@ -237,6 +274,29 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
     text-decoration-thickness: 2px;
     text-underline-offset: 8px;
     text-decoration-color: var(--accent);
+  }
+  .dil-notu {
+    margin-left: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  /* Dil geçişi: kısa, çerçeveli; 44px dokunma hedefi */
+  .nav-desktop .dil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+  .nav-desktop .dil:hover {
+    border-color: var(--navy);
   }
   .nav-desktop .btn {
     min-height: 44px;
@@ -315,6 +375,18 @@ const gorunenMenu = menu.filter((m) => m.bolum === null || bolumler[m.bolum]);
     }
   }
 
+  /* Dar masaüstünde menü sığsın: "(in Turkish)" notu gizlenir (alt bilgide durur), aralık daralır. */
+  @media (max-width: 1180px) {
+    .nav-desktop .dil-notu {
+      display: none;
+    }
+    .nav-desktop {
+      gap: 16px;
+    }
+    .header-right {
+      gap: 16px;
+    }
+  }
   @media (max-width: 900px) {
     .nav-desktop {
       display: none;

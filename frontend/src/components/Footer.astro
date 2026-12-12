@@ -1,9 +1,16 @@
 ---
-import { dolu } from '../lib/baglanti';
-const sosyal = site.sosyal.filter((s) => dolu(s.url));
 import { site } from '../config/site';
+import { metinler } from '../i18n';
+import { dolu } from '../lib/baglanti';
 import { bolumler } from '../lib/bolumler';
 import { ekip } from '../lib/ekip';
+
+const t = metinler(Astro.currentLocale);
+const a = t.altBilgi;
+const sosyal = site.sosyal.filter((s) => dolu(s.url));
+// İngilizce sayfada yalnızca Türkçe olan sayfalara giden bağlantılar hreflang="tr" taşır.
+const trNotu = t.lang === 'en' ? 'tr' : undefined;
+const ekipAdresi = t.menu.find((m) => m.sayfa === 'ekip')!.href;
 
 const yil = new Date().getFullYear();
 ---
@@ -13,35 +20,45 @@ const yil = new Date().getFullYear();
     <div class="footer-top">
       <div class="footer-about">
         <strong>{site.kisaAd}</strong>
-        {site.resmiAd}
+        {t.site.resmiAd}
         <br />
-        {site.bagliBirim}
+        {t.site.bagliBirim}
       </div>
       <div class="footer-cols">
         <div class="footer-col">
-          <span class="head">Topluluk</span>
-          <a href="/#hakkimizda">Hakkımızda</a>
-          {bolumler.gundem && <a href="/gundem/">Gündem</a>}
-          {bolumler.blog && <a href="/blog/">Blog</a>}
-          {bolumler.ekip && <a href="/ekip/">Ekip</a>}
-          <a href={site.belgeler.tuzuk}>Tüzük</a>
-          {bolumler.gundem && <a href="/gundem/rss.xml">Gündem RSS</a>}
-          {bolumler.blog && <a href="/blog/rss.xml">Blog RSS</a>}
+          <span class="head">{a.topluluk}</span>
+          <a href={`${t.kok}#hakkimizda`}>{a.hakkimizda}</a>
+          {bolumler.gundem && (
+            <a href="/gundem/" hreflang={trNotu}>
+              {a.gundem}
+            </a>
+          )}
+          {bolumler.blog && (
+            <a href="/blog/" hreflang={trNotu}>
+              {a.blog}
+            </a>
+          )}
+          {bolumler.ekip && <a href={ekipAdresi}>{a.ekip}</a>}
+          <a href={site.belgeler.tuzuk} hreflang={trNotu}>
+            {a.tuzuk}
+          </a>
+          {bolumler.gundem && <a href="/gundem/rss.xml">{a.gundemRss}</a>}
+          {bolumler.blog && <a href="/blog/rss.xml">{a.blogRss}</a>}
         </div>
         {sosyal.length > 0 && (
           <div class="footer-col">
-            <span class="head">Bizi takip edin</span>
+            <span class="head">{a.takipEdin}</span>
             {sosyal.map((s) => (
               <a href={s.url}>{s.ad}</a>
             ))}
           </div>
         )}
         <div class="footer-col">
-          <span class="head">İletişim</span>
+          <span class="head">{a.iletisim}</span>
           {dolu(site.eposta) && <a href={`mailto:${site.eposta}`}>{site.eposta}</a>}
           {ekip?.danisman && (
             <span>
-              Akademik Danışman:
+              {a.danisman}
               <br />
               {ekip.danisman.ad}
             </span>
