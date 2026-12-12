@@ -158,9 +158,20 @@ const gruplar = [
     }
   }
   @media (max-width: 640px) {
+    .team-head {
+      padding-block: 36px 28px;
+    }
     .people {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 32px 16px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .group > .wrap {
+      padding-block: 36px;
+    }
+    .group-title {
+      margin-bottom: 8px;
+      font-size: 22px;
     }
   }
 </style>

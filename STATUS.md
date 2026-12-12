@@ -8,6 +8,23 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 ## Şu an
 
 - [ ] **Mobil görünümü toparla** (K-20): site ve panel. Önce sorunlar sayfa sayfa buraya listelenir, sonra site ve panel için ayrı PR. Kontrol tarayıcının cihaz görünümüyle (390px) yapılır
+  Tarama 2026-12-12, 390px. Site taşmıyor; sorunların çoğu panelde.
+  - **Site**
+    - [x] Alt bilgi bağlantıları 44px; süzgeç düğmeleri tek satırda yatay kayar
+    - [x] Ana sayfa: ayrıştırma bloğu küçüldü; Araştırma ve İlkeler'de numara solda, metin sağda
+    - [x] Bölüm boşlukları ve başlıklar telefonda sıkılaştı
+    - [x] Ekip: kişi kartları yatay satır (küçük fotoğraf solda), her kişi bir ekran boyu yer kaplamıyor
+  - **Panel, tüm ekranlar**
+    - [ ] Sol menü telefonda ekranın üstünde açık duruyor: 10 bağlantı, kişi adı, Sorun bildir ve Çıkış ilk ekranı tamamen kaplıyor. Menü düğmesiyle açılan bir menüye dönmeli
+    - [ ] Tablolar dar sütunlara sıkışıyor: başlıklar ve hücreler üst üste biniyor (ana ekranda Onay bekleyenler, Açık formlar), sağdaki sütunlar kesiliyor (Duyurular "Etkinlik tarihi", Formlar "Yanıt", İşlem kaydı "Nesne", Kullanıcılar "Etkin roller")
+  - **Panel, ekran ekran**
+    - [ ] Yanıt tablosu: ad, e-posta ve katılım sütunları görünmüyor; yalnızca no, gönderim ve durum sığıyor
+    - [ ] Form oluşturucu: soru kartları sağdan 30px taşıyor, "Sil" bağlantısı kesik
+    - [ ] Duyuru ve blog editörü: araç çubuğu tek satırda kalıyor, sağdan taşıyor
+    - [ ] Hesabım: rol etiketi ("Yönetim Kurulu · Başkan · bitiş …") taşıyor
+    - [ ] Ekip: kişi satırlarında Yukarı/Aşağı bağlantıları kesiliyor, grup başlığı ve etiket sıkışıyor
+    - [ ] Süzgeç formlarında açılır kutular ve "Filtrele" düğmesi alt alta değil, dağınık hizalanıyor
+  - **Kayıt sayfası** (`form.` adresi; telefonda en çok bu açılacak): düzgün. Yalnızca radyo ve onay kutularının satır yüksekliği 44px'e çıkarılacak
 - [ ] **İngilizce sürüm** (`/en/`): yalnızca sabit sayfalar (ana sayfa, ekip, kaynaklar, menü, alt bilgi); gündem, blog ve panel Türkçe kalır. Çeviri kelime kelime değil, İngilizcenin doğal diliyle
 - [x] **Blog** (K-40): panelde `blog` uygulaması, Blog ekranı, kod bloklu editör, `/api/blog/`, Yardım; sitede `/blog` listesi (konu süzgeci), yazı sayfası (makale künyesi, yazar), kod renklendirme ve Kopyala düğmesi, menü, `/blog/rss.xml`
 - [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası

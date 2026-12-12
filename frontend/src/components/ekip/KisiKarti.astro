@@ -65,4 +65,36 @@ const baglantilar = Object.entries(kisi.baglantilar ?? {}).filter(([, url]) => d
     flex-wrap: wrap;
     gap: 2px 14px;
   }
+  /* Telefonda her kişi bir ekran boyu yer kaplamasın: küçük fotoğraf solda, bilgiler sağda. */
+  @media (max-width: 640px) {
+    .person {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      column-gap: 16px;
+      align-items: start;
+      padding-block: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .person > :global(.photo) {
+      grid-row: 1 / span 4;
+      width: 64px;
+    }
+    .person > :global(.photo svg) {
+      width: 28px;
+      height: 28px;
+    }
+    .person > p {
+      grid-column: 2;
+    }
+    .role {
+      margin-top: 2px;
+    }
+    .name {
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+    .mail {
+      margin-bottom: 2px;
+    }
+  }
 </style>
