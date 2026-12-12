@@ -13,7 +13,9 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
     - [x] Alt bilgi bağlantıları 44px; süzgeç düğmeleri tek satırda yatay kayar
     - [x] Ana sayfa: ayrıştırma bloğu küçüldü; Araştırma ve İlkeler'de numara solda, metin sağda
     - [x] Bölüm boşlukları ve başlıklar telefonda sıkılaştı
-    - [x] Ekip: kişi kartları yatay satır (küçük fotoğraf solda), her kişi bir ekran boyu yer kaplamıyor
+    - [x] Ekip: telefonda iki sütun; her birim başlığında ok düğmesi, üyeler kayarak gizlenir veya gösterilir (sayfa açık başlar); e-posta ve profil bağlantıları simge (marka logosu yok, Tüzük 9/8)
+    - [x] Ana sayfa gündemi telefonda 3 gönderi, süzgeç gizli
+    - [x] Menü yukarıdan kayarak açılır ve kapanır, içeriği aşağı itmez
   - **Panel, tüm ekranlar**
     - [ ] Sol menü telefonda ekranın üstünde açık duruyor: 10 bağlantı, kişi adı, Sorun bildir ve Çıkış ilk ekranı tamamen kaplıyor. Menü düğmesiyle açılan bir menüye dönmeli
     - [ ] Tablolar dar sütunlara sıkışıyor: başlıklar ve hücreler üst üste biniyor (ana ekranda Onay bekleyenler, Açık formlar), sağdaki sütunlar kesiliyor (Duyurular "Etkinlik tarihi", Formlar "Yanıt", İşlem kaydı "Nesne", Kullanıcılar "Etkin roller")
