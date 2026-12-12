@@ -36,19 +36,23 @@ Tüm renkler `frontend/src/styles/tokens.css` içinde tanımlıdır. Kodda sabit
 
 Ziyaretçinin sistemi koyu temadaysa site koyu açılır (`prefers-color-scheme`, K-44). Değerler `frontend/src/styles/tokens-koyu.css` dosyasındadır; panel bu dosyayı kullanmaz. Sitede tema seçme düğmesi yoktur. Değişken adları aynıdır, yalnızca değerleri değişir; bileşenlerde ayrı koyu tema kuralı yazılmaz.
 
+**İlke:** Yüzeyler neredeyse nötr koyu gridir (saf siyah değil), derinlik bir ton açık yüzeyle verilir. Lacivert koyu temada kullanılmaz; ilk denemede zemin, kutu, çizgi ve başlıklar hep lacivert tona boyanınca tek bir renk bütün sayfayı kaplamıştı. Renk yalnızca mercan vurguda kalır.
+
 | Değişken | Koyu temada | Not |
 | --- | --- | --- |
-| `--paper` | `#0F1124` | Sayfa zemini |
-| `--tint` | `#171A32` | Açık bant yerine bir ton açık zemin |
-| `--chip` | `#23264A` | |
-| `--line` / `--line-strong` | `#2A2D4A` / `#41456A` | |
-| `--ink` / `--text` / `--muted` | `#ECECF4` / `#C5C7D8` / `#9A9DB7` | Zeminde en az 5.4:1 |
-| `--navy` / `--navy-2` | `#D5D8F2` / `#B9BDE6` | Başlık, bağlantı ve birincil düğme zemini açık tona döner |
-| `--navy-line` | `#A8B0E2` | Yalnızca kod bloğundaki dizgi rengi |
+| `--paper` | `#131418` | Sayfa zemini |
+| `--tint` | `#1B1C21` | Bir ton açık bant ve kutular |
+| `--chip` | `#25262C` | |
+| `--line` / `--line-strong` | `#2B2C33` / `#45464F` | |
+| `--ink` / `--text` / `--muted` | `#EDEDF0` / `#C6C7CD` / `#9D9EA8` | Zeminde en az 5.6:1 |
+| `--navy` / `--navy-2` | `#F0F0F4` / `#D4D5DC` | Başlık, bağlantı ve birincil düğme zemini kırık beyaza döner |
+| `--navy-line` | `#A9B4E6` | Yalnızca kod bloğundaki dizgi rengi |
 | `--hover` | `#F2846F` | Koyu zeminde 4.5:1 için |
-| `--placeholder` | `#6E7190` | |
+| `--placeholder` | `#75767F` | |
 
-Lacivert zeminli bloklar (Hakkımızda bandı ve alt bilgi) `koyu-zemin` sınıfını taşır; içlerinde açık temanın değerleri geçerlidir, bu yüzden iki temada da aynı görünürler. Yeni bir lacivert blok eklenirse o da bu sınıfı alır. `--accent` iki temada aynıdır.
+Açık temada lacivert zeminli bloklar (Hakkımızda bandı, alt bilgi) `koyu-zemin` sınıfını taşır. Koyu temada bu bloklar da sayfayla aynı nötr tonlardadır: Hakkımızda `#1B1C21` (bir ton açık), içindeki üyelik paneli `#25262C`, alt bilgi `#0D0E11` (sayfadan bir ton koyu), çizgiler `#34353D`. Yeni bir lacivert blok eklenirse o da bu sınıfı alır. `--accent` iki temada aynıdır.
+
+Panel ve kayıt sayfası (`form.`) bilinçli olarak yalnızca açık temadadır (K-44).
 
 **Mercan nerede kullanılır:** logodaki kısa çizgi, biçimbirim kutusunda kök çizgisi, aktif menü öğesinin alt çizgisi, alt bilgideki çizgi motifi, bağlantı hover rengi. Başka yerde kullanılmaz.
 

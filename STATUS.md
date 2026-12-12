@@ -88,7 +88,8 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 - [x] **Mobil görünüm** (K-20; #84 site, #86 panel): 390px'te site ve panel taranıp düzeltildi (menüler, tablolar kart, form oluşturucu, editörler, sabit Kaydet düğmeleri, ekip birimleri açılır kapanır); kayıt sayfasının seçenek satırları zaten 44px
 - [x] **İngilizce sürüm** (K-45): `/en/`, `/en/team/`, `/en/resources/`; metinler `src/i18n/`, görev ve birim adları sözlükle, menüde dil geçişi ve `hreflang`; gündem, blog ve üyelik formu Türkçe kalır ("(in Turkish)" notu)
-- [x] **Koyu tema** (K-44): site, sistemin ayarı koyuysa koyu açılır (elle seçim yok); renkler `tokens.css`'te, lacivert bloklar `koyu-zemin` ile aynı kalır. Panel ve kayıt sayfası açık temada
+- [x] Koyu tema nötr tonlara çekildi (lacivert sayfayı kaplıyordu; Hakkımızda ve alt bilgi de nötr). Telefonda dil düğmesi (EN/TR) menüye gizlenmez, üst çubukta durur. Panel ve kayıt sayfası bilinçli olarak açık temada (K-44)
+- [x] **Koyu tema** (K-44): site, sistemin ayarı koyuysa koyu açılır (elle seçim yok); renkler `tokens-koyu.css`'te
 - [x] Üye kayıt formu düğmesi 404 veriyordu: kayıt bağlantılarının kökü artık `DIYAK_API`'den (`panel.` → `form.`) üretiliyor, yoksa yerel panel. Formların hazır Sınıf sorusundan "Mezun" çıkarıldı (tüzük: mezunlar üye olamaz)
 - [x] **İçeriği olmayan bölüm görünmez** (K-43): gündem, blog, kaynaklar veya ekip boşsa sayfası, RSS'i ve menü, alt bilgi, ana sayfa, 404 bağlantıları üretilmez. Panelde ekip yayımlanmamışken sitenin `ekip.json` yer tutucularını göstermesi düzeltildi
 - [x] Belgeler güncellendi: README, AGENTS, ARCHITECTURE, backend README, CONTENT ve PANEL'deki "Faz 1 / Faz 2" anlatımı kaldırıldı, mimari belgesi kurulan yapıya göre yeniden yazıldı
