@@ -32,6 +32,24 @@ Tüm renkler `frontend/src/styles/tokens.css` içinde tanımlıdır. Kodda sabit
 | `--on-navy` | `#C9CBDA` | Koyu zemindeki metin |
 | `--on-navy-muted` | `#A3A6C2` | Koyu zemindeki küçük etiketler |
 
+### Koyu tema
+
+Ziyaretçinin sistemi koyu temadaysa site koyu açılır (`prefers-color-scheme`, K-44). Değerler `frontend/src/styles/tokens-koyu.css` dosyasındadır; panel bu dosyayı kullanmaz. Sitede tema seçme düğmesi yoktur. Değişken adları aynıdır, yalnızca değerleri değişir; bileşenlerde ayrı koyu tema kuralı yazılmaz.
+
+| Değişken | Koyu temada | Not |
+| --- | --- | --- |
+| `--paper` | `#0F1124` | Sayfa zemini |
+| `--tint` | `#171A32` | Açık bant yerine bir ton açık zemin |
+| `--chip` | `#23264A` | |
+| `--line` / `--line-strong` | `#2A2D4A` / `#41456A` | |
+| `--ink` / `--text` / `--muted` | `#ECECF4` / `#C5C7D8` / `#9A9DB7` | Zeminde en az 5.4:1 |
+| `--navy` / `--navy-2` | `#D5D8F2` / `#B9BDE6` | Başlık, bağlantı ve birincil düğme zemini açık tona döner |
+| `--navy-line` | `#A8B0E2` | Yalnızca kod bloğundaki dizgi rengi |
+| `--hover` | `#F2846F` | Koyu zeminde 4.5:1 için |
+| `--placeholder` | `#6E7190` | |
+
+Lacivert zeminli bloklar (Hakkımızda bandı ve alt bilgi) `koyu-zemin` sınıfını taşır; içlerinde açık temanın değerleri geçerlidir, bu yüzden iki temada da aynı görünürler. Yeni bir lacivert blok eklenirse o da bu sınıfı alır. `--accent` iki temada aynıdır.
+
 **Mercan nerede kullanılır:** logodaki kısa çizgi, biçimbirim kutusunda kök çizgisi, aktif menü öğesinin alt çizgisi, alt bilgideki çizgi motifi, bağlantı hover rengi. Başka yerde kullanılmaz.
 
 ## Yazı tipleri

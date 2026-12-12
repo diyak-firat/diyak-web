@@ -1,10 +1,17 @@
 /*
  * DİYAK tasarım değişkenleri. Tüm renk ve yazı tipleri buradan gelir.
  * Yeni renk eklemeden önce docs/DESIGN.md dosyasına bakın.
+ *
+ * Bu dosyanın bir kopyası panelde de kullanılır (backend/apps/panel/static/panel/tokens.css).
+ * Sitenin koyu tema değerleri ayrı dosyadadır: tokens-koyu.css (K-44); panel açık temada kalır.
+ * .koyu-zemin: lacivert zeminli bloklar, koyu temada da bu açık tema değerlerini korur.
  */
 :root {
   color-scheme: light;
+}
 
+:root,
+.koyu-zemin {
   /* Lacivert aile */
   --navy: #1e2142;
   --navy-2: #282c55;
@@ -31,7 +38,9 @@
   /* Vurgu — az kullanılır */
   --accent: #e5533a;
   --hover: #c2412b;
+}
 
+:root {
   /* Yazı tipleri */
   --serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
