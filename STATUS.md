@@ -3,7 +3,7 @@
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
 **Durum:** Site ve panel yayına hazır, henüz yayında değil. Panel aşamaları (A1–A6, Kaynaklar, Blog), yedek ve yayın betikleri bitti; sıradakiler alan adı, sunucu, hesaplar ve gerçek içerik.
-**Son güncelleme:** 2026-12-12
+**Son güncelleme:** 2026-12-13
 
 ## Şu an
 
@@ -45,6 +45,7 @@ Siteyi bir bağlantıyla ekibe/danışmana göstermek gerektiğinde veya alan ad
 
 ## Birikmiş işler
 
+- [ ] **Dosya yedeğinde tekrarsız saklama:** şu an her günlük/aylık/elle yedek `media`'nın tam kopyası (sunucuda ~30 kopya). Değişmeyen dosyaları tekrar saklamayan bir yöntemle aynı geçmiş çok daha az diskle tutulur. Seçenekler: restic veya borg (şifreli, tekrarsız; yeni araç, karar gerekir), `tar --listed-incremental` (yeni araç yok, geri yüklemesi zahmetli). Ne zaman: `media` 300 MB'ı veya disk %60'ı geçince. OPERASYON.md §5, §7, §8 ve yedek betiği birlikte değişir
 - [ ] GitHub Actions'a testleri ekle (ilk testler yazıldığında, `.github/workflows/frontend.yml`)
 
 ## Sunucu ve panel
@@ -57,9 +58,9 @@ Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/RE
 - [ ] E-posta gönderim servisi (yalnızca panel: davet, onay bildirimi, silme isteği; ziyaretçiye e-posta gitmez): önce Bilgi İşlem'in SMTP sunucusu sorulur; yurt dışındaki bir servis KVKK açısından yurt dışına aktarım sayılır
 - [ ] Bütçe: giderlerin nereden karşılanacağı (SKS?) ve ödeme yapılan hesapların topluluk adına açılması
 - [ ] Object storage ve dosya yükleme akışı
-- [ ] Yurt içi VPS seç: 4 GB RAM; paket yükseltmeyi yeniden kurulum gerektirmeden destekleyen bir sağlayıcı (K-19)
+- [ ] Yurt içi VPS seç: **1 vCPU, 2 GB RAM, 25 GB SSD yeterli** (2026-12-13 ölçümü, K-19); şartlar: veri merkezi Türkiye'de, yeniden kurulumsuz paket yükseltme, snapshot, fatura topluluk adına. Kurulumda 2 GB swap (OPERASYON.md §2)
 - [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak (OPERASYON.md §12)
-- [ ] Yedeklerin en az bir, mümkünse iki geliştirici bilgisayarına çekilmesi ve çekme sinyali (OPERASYON.md §7) — başlangıçta sunucu dışındaki tek kopya
+- [ ] **Canlıya geçmeden:** yedeklerin en az bir, mümkünse iki geliştirici bilgisayarına her gün çekilmesi ve çekme sinyali (OPERASYON.md §7). Başlangıçta sunucu dışındaki tek kopya budur; kurulmadan sunucudaki yedekler sunucuyla birlikte kaybolabilir (sunucu bozulur, silinir veya hesaba erişim kaybolursa)
 - [ ] Kalıcı uzak yedek deposu: üniversiteden depolama alanı iste (bulununca `yedek.env` içindeki `UZAK` doldurulur)
 - [ ] Canlıya ilk geçiş kontrol listesi (OPERASYON.md §12)
 - [ ] Panel adresi (`panel.<alan-adi>`) ve teknik erişim için VPN (Django Admin, SSH)
@@ -69,7 +70,7 @@ Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/RE
 - [ ] Kayıt sayfası canlıya çıkarken: sunucudaki `.env`'de `PANEL_ALANI`, `KAYIT_ALANI`, `YONETIM_AGI` ve `COMPOSE_PROFILES=canli` doldurulsun (K-41)
 - [ ] Deneme ortamının canlının Caddy'si üzerinden açılması (OPERASYON.md §12: ortak `proxy` ağı ve `deneme-panel.` adresi); deneme ortamı kurulurken
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
-- [ ] Sentry ve uptime/disk izleme
+- [ ] Sentry ve uptime izleme; disk %80 ve sürekli swap kullanımı için uyarı (OPERASYON.md §10)
 
 **Site ile panelin bağlanması**
 - [ ] Cloudflare Pages'te deploy hook oluştur, adresini sunucudaki `.env`'e `SITE_DERLEME_ADRESI` olarak yaz (repoya değil); Pages ortamında `DIYAK_API` ve `DIYAK_API_ZORUNLU=1` tanımla (K-38, K-39)
@@ -86,6 +87,8 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **E-posta hatası işlemi bozmaz:** SMTP'ye ulaşılamazsa giriş, davet, onaya gönderme ve şifre değiştirme tamamlanır, e-posta yalnızca gitmez (kayda alıcı adresi yazılmaz); davet ve sorun bildiriminde ekranda söylenir. SMTP zaman aşımı 10 sn, 465 portu da desteklenir; ayarlar `.env.example`'da
+- [x] **Küçük sunucu hazırlığı** (1 vCPU / 2 GB / 25 GB ölçümü): görsel işlemenin bellek sınırları (#91, K-46: 25 MP, WebP 12 MP, JPEG `draft`, aynı anda tek görsel); Docker kayıtları servis başına 3 × 10 MB; yayın betiği başarılı yayından sonra eski imajları ve haftalık derleme önbelleğini siler; OPERASYON.md'de swap ve disk/bellek bakımı
 - [x] **Mobil görünüm** (K-20; #84 site, #86 panel): 390px'te site ve panel taranıp düzeltildi (menüler, tablolar kart, form oluşturucu, editörler, sabit Kaydet düğmeleri, ekip birimleri açılır kapanır); kayıt sayfasının seçenek satırları zaten 44px
 - [x] **İngilizce sürüm** (K-45): `/en/`, `/en/team/`, `/en/resources/`; metinler `src/i18n/`, görev ve birim adları sözlükle, menüde dil geçişi ve `hreflang`; gündem, blog ve üyelik formu Türkçe kalır ("(in Turkish)" notu)
 - [x] Koyu tema nötr tonlara çekildi (lacivert sayfayı kaplıyordu; Hakkımızda ve alt bilgi de nötr). Telefonda dil düğmesi (EN/TR) menüye gizlenmez, üst çubukta durur. Panel ve kayıt sayfası bilinçli olarak açık temada (K-44)

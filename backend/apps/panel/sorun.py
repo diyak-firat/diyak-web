@@ -13,7 +13,6 @@ from django import forms
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
-from django.core.mail import send_mail
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -22,6 +21,7 @@ from apps.accounts.models import Rol, RolAtamasi
 from apps.denetim.kayit import kaydet
 from apps.denetim.models import Eylem
 
+from .eposta import gonder
 from .erisim import panel_gerekli
 
 kayitci = logging.getLogger(__name__)
@@ -88,8 +88,9 @@ def sorun_bildir(request):
                     "metin": form.cleaned_data["metin"].strip(),
                 },
             )
-            send_mail("DİYAK Panel: sorun bildirimi", metin, None, hedefler, fail_silently=False)
-            kaydet(Eylem.SORUN_BILDIRIMI, kullanici=k, ayrinti={"sayfa": yol})
-            messages.success(request, "Bildiriminiz teknik sorumluya iletildi. Teşekkürler.")
-            return redirect(yol or "panel:ana")
+            if gonder("DİYAK Panel: sorun bildirimi", metin, hedefler):
+                kaydet(Eylem.SORUN_BILDIRIMI, kullanici=k, ayrinti={"sayfa": yol})
+                messages.success(request, "Bildiriminiz teknik sorumluya iletildi. Teşekkürler.")
+                return redirect(yol or "panel:ana")
+            messages.error(request, "E-posta şu an gönderilemedi, bildiriminiz iletilmedi. Lütfen Başkan'a yazın.")
     return render(request, "panel/sorun_bildir.html", {"form": form, "alici_var": bool(hedefler)})

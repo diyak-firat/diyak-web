@@ -7,7 +7,6 @@ atama kendiliğinden yetki vermez. Burada yalnızca hatırlatma ve eski kayıtla
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils import timezone
 
@@ -48,8 +47,9 @@ def rol_hatirlatmasi_gonder(bugun=None) -> int:
         "panel/eposta/rol_hatirlatma.txt",
         {"bitenler": bitenler, "panel_adresi": settings.PANEL_ADRESI},
     )
-    send_mail(f"DİYAK Panel: {len(bitenler)} rolün süresi yakında doluyor", metin, None, alicilar)
-    return 1
+    from apps.panel.eposta import gonder
+
+    return 1 if gonder(f"DİYAK Panel: {len(bitenler)} rolün süresi yakında doluyor", metin, alicilar) else 0
 
 
 def eski_kayitlari_sil(simdi=None) -> dict[str, int]:

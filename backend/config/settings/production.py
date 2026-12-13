@@ -30,5 +30,9 @@ EMAIL_HOST = env("EMAIL_HOST", "")
 EMAIL_PORT = int(env("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = True
+# 587: STARTTLS (varsayılan). 465: baştan TLS (SSL); sağlayıcı yalnızca bunu veriyorsa EMAIL_PORT=465.
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+# SMTP yanıt vermezse istek bu kadar saniye sonra bırakılır; panelin çalışan süreçleri takılı kalmaz.
+EMAIL_TIMEOUT = int(env("EMAIL_TIMEOUT", "10"))
 DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", "webmaster@localhost")

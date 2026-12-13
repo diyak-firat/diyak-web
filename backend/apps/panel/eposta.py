@@ -1,4 +1,12 @@
-"""Panelin gönderdiği e-postalar. İçerikte yalnızca gerekli bilgi bulunur."""
+"""Panelin gönderdiği e-postalar. İçerikte yalnızca gerekli bilgi bulunur.
+
+Bütün gönderimler `gonder` üzerinden yapılır: SMTP sunucusuna ulaşılamazsa veya gönderim reddedilirse
+hata yutulur, kayda (alıcı adresi olmadan) yazılır ve False döner. E-posta yalnızca bildirimdir; asıl
+işlem (onaya gönderme, giriş, şifre değiştirme) e-posta gitmese de tamamlanır.
+"""
+
+import logging
+import smtplib
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -6,16 +14,30 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 
 
+kayitci = logging.getLogger(__name__)
+
+
+def gonder(konu: str, metin: str, alicilar: list[str]) -> bool:
+    """E-postayı gönderir; gönderilemezse işlemi bozmadan False döner."""
+    try:
+        send_mail(konu, metin, None, alicilar)
+    except (smtplib.SMTPException, OSError) as hata:
+        # Hata metni alıcı adreslerini içerebilir; kayda yalnızca türü yazılır (PANEL.md §9).
+        kayitci.error("E-posta gönderilemedi (%s): %s", type(hata).__name__, konu)
+        return False
+    return True
+
+
 def davet_baglantisi(token: str) -> str:
     return settings.PANEL_ADRESI + reverse("panel:davet", args=[token])
 
 
-def davet_epostasi_gonder(davet, token: str) -> None:
+def davet_epostasi_gonder(davet, token: str) -> bool:
     metin = render_to_string(
         "panel/eposta/davet.txt",
         {"davet": davet, "baglanti": davet_baglantisi(token), "son_gecerlilik": davet.son_gecerlilik},
     )
-    send_mail("DİYAK Panel daveti", metin, None, [davet.eposta])
+    return gonder("DİYAK Panel daveti", metin, [davet.eposta])
 
 
 def _yk_epostalari(haric=None) -> list[str]:
@@ -36,7 +58,7 @@ def onay_epostasi_gonder(nesne, gonderen=None, tur="duyuru", adres_adi="panel:du
         "panel/eposta/onay_bekliyor.txt",
         {"tur": tur, "baslik": baslik or nesne.baslik, "baglanti": settings.PANEL_ADRESI + reverse(adres_adi, args=[nesne.pk])},
     )
-    send_mail(f"DİYAK Panel: onay bekleyen 1 {tur} var", metin, None, alicilar)
+    gonder(f"DİYAK Panel: onay bekleyen 1 {tur} var", metin, alicilar)
 
 
 def duzeltme_epostasi_gonder(nesne, tur="duyuru", adres_adi="panel:duyuru", baslik=None, adres_arg=True) -> None:
@@ -48,7 +70,7 @@ def duzeltme_epostasi_gonder(nesne, tur="duyuru", adres_adi="panel:duyuru", basl
         "panel/eposta/duzeltme_istendi.txt",
         {"tur": tur, "baslik": baslik or nesne.baslik, "baglanti": settings.PANEL_ADRESI + adres},
     )
-    send_mail(f"DİYAK Panel: {tur} için düzeltme istendi", metin, None, [nesne.olusturan.email])
+    gonder(f"DİYAK Panel: {tur} için düzeltme istendi", metin, [nesne.olusturan.email])
 
 
 def _baskan_ve_yardimci_epostalari(haric=None) -> list[str]:
@@ -70,7 +92,7 @@ def silme_istegi_epostasi_gonder(istek, nesne=None, tur="duyuru", adres_adi="pan
         "panel/eposta/silme_istegi.txt",
         {"tur": tur, "baslik": nesne.baslik, "baglanti": settings.PANEL_ADRESI + reverse(adres_adi, args=[nesne.pk])},
     )
-    send_mail("DİYAK Panel: onay bekleyen 1 silme isteği var", metin, None, alicilar)
+    gonder("DİYAK Panel: onay bekleyen 1 silme isteği var", metin, alicilar)
 
 
 def silme_karari_epostasi_gonder(isteyen, baslik: str, onaylandi: bool) -> None:
@@ -78,7 +100,7 @@ def silme_karari_epostasi_gonder(isteyen, baslik: str, onaylandi: bool) -> None:
         return
     metin = render_to_string("panel/eposta/silme_karari.txt", {"baslik": baslik, "onaylandi": onaylandi})
     konu = "silme isteğiniz onaylandı" if onaylandi else "silme isteğiniz reddedildi"
-    send_mail(f"DİYAK Panel: {konu}", metin, None, [isteyen.email])
+    gonder(f"DİYAK Panel: {konu}", metin, [isteyen.email])
 
 
 def sira_karari_epostasi_gonder(istek) -> None:
@@ -89,4 +111,4 @@ def sira_karari_epostasi_gonder(istek) -> None:
         "panel/eposta/sira_reddedildi.txt",
         {"baslik": istek.baslik, "baglanti": settings.PANEL_ADRESI + reverse("panel:kaynak_sira_istegi", args=[istek.pk])},
     )
-    send_mail("DİYAK Panel: sıralama isteğiniz reddedildi", metin, None, [istek.isteyen.email])
+    gonder("DİYAK Panel: sıralama isteğiniz reddedildi", metin, [istek.isteyen.email])

@@ -75,6 +75,15 @@ ana() {
   done
 
   docker compose run --rm -T web python manage.py check --deploy
+
+  # Disk (25 GB, K-19): her derleme eski imajı etiketsiz bırakır, derleme önbelleği de birikir.
+  # Yalnızca etiketsiz imajlar ve bir haftadan eski önbellek silinir. Geri dönüş eski imaja değil
+  # git'e dayanır (§9-B: önceki sürümden yeniden derlenir); son haftanın önbelleği onu hızlı tutar.
+  # Yalnızca başarılı yayından sonra çalışır; temizlik başarısız olsa da yayın başarılı sayılır.
+  docker image prune -f > /dev/null || echo "UYARI: eski imajlar silinemedi." >&2
+  docker builder prune -f --filter until=168h > /dev/null || echo "UYARI: derleme önbelleği temizlenemedi." >&2
+  df -h "$DIYAK_DIZIN" | awk 'NR == 2 { print "Disk: " $5 " dolu, " $4 " boş." }'
+
   echo "Yayın tamamlandı ($yeni). Paneli ve bir kayıt formunu açıp kontrol edin."
   echo "Sorun olursa: OPERASYON.md §9-B (önceki sürüm: $onceki)"
 }

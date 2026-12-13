@@ -128,6 +128,7 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Tarih:** 2026-11-27
 **Karar:** Başlangıçta 4 GB'lık tek bir yurt içi VPS kullanılır. Deneme (staging) ortamı aynı sunucuda, canlıdan tamamen ayrı bir Docker Compose projesi olarak çalışır: ayrı veritabanı, ayrı şifreler, yalnızca sahte veri, gerçek e-posta göndermez, yalnızca VPN'den erişilir ve yalnızca deneme yapılırken açıktır. Kalıcı bir uzak depo kurulana kadar yedeklerin sunucu dışındaki kopyası, şifreli yedeklerin en az bir, mümkünse iki geliştiricinin bilgisayarına her gün çekilmesidir (K-14); her çekme izleme servisine sinyal gönderir. Gerçek veri ilk günden canlı ortamda doğar, taşınması gerekmez. Ayrıntı: OPERASYON.md §7 ve §12.
 **Gerekçe:** İkinci sunucu başlangıçta gereksiz maliyet. Trafik düşükken 4 GB iki ortama yetiyor. Deneme ortamındaki veri atılabilir olduğu için ileride ikinci sunucuya taşımak zahmetsiz.
+**Güncelleme (2026-12-13):** Ölçümle 1 vCPU, 2 GB RAM ve 25 GB SSD'nin yettiği görüldü: canlıya benzer kurulum tek çekirdekte saniyede ~150 form gönderimi ve ~280 form sayfası karşıladı, yük altında bütün servisler ~330 MB kullandı. Şartları: 2 GB swap, görsel işlemenin bellek sınırları (K-46), Docker kayıt sınırı ve yayında eski imaj temizliği (OPERASYON.md §2, §6). Deneme ortamı açıkken ~300 MB daha gerekir.
 **Bedeli:** Deneme ortamı canlıyla aynı kaynakları paylaşıyor; başvuru dönemlerinde kapalı tutulmalı. Sunucu dışındaki tek kopya kişisel bilgisayarlarda olduğu için çekmenin aksamadığı izleme servisiyle takip edilmeli. Kalıcı uzak depo (ör. üniversite depolama alanı) bulununca eklenecek.
 
 ### K-20 · Önce masaüstü, mobil görünüm sonra toparlanacak
@@ -399,3 +400,12 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Çeviri kelime kelime değildir; anlam aynı kalır, İngilizcenin ve NLP alanının alışılmış dili kullanılır (reading group, shared tasks, low-resource, Faculty Advisor).
 **Gerekçe:** Kullanıcı isteği; diğer üniversitelerin toplulukları ve yabancı öğrenciler için topluluğu tanıtan sayfalar yeterli, sık değişen içeriği iki dilde tutacak emek yok.
 **Bedeli:** Sabit bir metin değişince iki dosya da güncellenir. Topluluğun İngilizce adı ("Natural Language Processing and Artificial Intelligence Research Society") resmî bir ad değildir, yönetimle netleştirilmelidir.
+
+### K-46 · Görsel işlemenin bellek sınırları
+**Tarih:** 2026-12-13
+**Karar:** Panelden yüklenen bütün görseller (ekip fotoğrafı, kapak, metin ve soru görselleri) tek bir ortak modülden geçer (`apps/gorsel.py`):
+- En fazla 25 megapiksel (telefonların 24 MP fotoğrafları geçer), WebP'de 12 megapiksel. Sınır, görüntü açılmadan başlık bilgisinden denetlenir.
+- JPEG baştan küçültülerek açılır (Pillow `draft`); kırpma ve küçültme ara kopya üretmeden tek adımda yapılır; döndürme ve renk dönüşümü küçük görsele uygulanır.
+- Sunucuda aynı anda tek görsel işlenir (dosya kilidi; gunicorn worker'ları arasında da geçerlidir).
+**Gerekçe:** 1 çekirdek / 2 GB sunucu ölçümü (2026-12-13). Açılmış görsel dosya boyutundan bağımsız olarak piksel başına 3–4 bayt tutar; eski kodda 49 MP'lik görsel 400–560 MB, 3,8 MB'lık 49 MP WebP 949 MB kullanıyordu ve 3 worker aynı anda görsel işleyebiliyordu. Yeni kodda 24 MP JPEG 13–43 MB, 24 MP PNG yaklaşık 120–215 MB, 12 MP WebP yaklaşık 190 MB; kilit sayesinde bu tepeler üst üste binmez. Pillow'un WebP çözücüsü açarken görüntüyü birkaç kez kopyaladığı için WebP'nin sınırı düşüktür. HEIC desteklenmez (eklentisi kurulu değil), reddedilir.
+**Bedeli:** Aynı anda yüklenen ikinci görsel bir saniyeden kısa bir süre bekler. 25 MP'den büyük fotoğraflar (ör. 48–50 MP tam çözünürlük modu) ve 12 MP'den büyük WebP'ler reddedilir; kullanıcıya küçültmesi veya JPEG kaydetmesi söylenir.

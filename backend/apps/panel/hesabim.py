@@ -2,7 +2,6 @@
 
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
-from django.core.mail import send_mail
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -13,6 +12,7 @@ from apps.accounts.models import RolAtamasi
 from apps.denetim.kayit import kaydet
 from apps.denetim.models import Eylem, IslemKaydi
 
+from .eposta import gonder
 from .erisim import panel_gerekli
 from .forms import SifreDegistirmeFormu
 
@@ -42,7 +42,7 @@ def sifre_degistir(request):
         update_session_auth_hash(request, kullanici)  # bu oturum açık kalır, diğer oturumlar düşer
         kaydet(Eylem.SIFRE_DEGISTIRME, kullanici=kullanici)
         metin = render_to_string("panel/eposta/sifre_degisti.txt", {"zaman": timezone.localtime()})
-        send_mail("DİYAK Panel: şifreniz değiştirildi", metin, None, [kullanici.email])
+        gonder("DİYAK Panel: şifreniz değiştirildi", metin, [kullanici.email])
         messages.success(request, "Şifreniz değiştirildi. Diğer cihazlardaki oturumlarınız kapandı.")
         return redirect("panel:hesabim")
     return render(request, "panel/hesabim/sifre.html", {"form": form})
