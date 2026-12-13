@@ -28,6 +28,7 @@ echo "docker $*" >> "$KAYIT"
 case "$*" in
   *"migrate --check"*) [ "${STUB_BEKLEYEN:-0}" = 1 ] && exit 1 ;;
   *"exec -T web python -c"*) [ "${STUB_SAGLIK:-1}" = 1 ] || exit 1 ;;
+  *prune*) [ "${STUB_TEMIZLIK:-1}" = 1 ] || exit 1 ;;
 esac
 exit 0
 SH
@@ -55,6 +56,9 @@ STUB_BEKLEYEN=0 calistir 0 "migration yok" && {
   var "migrate --no-input" "migration yok: migrate"
   var "up -d" "migration yok: up"
   var "check --deploy" "migration yok: check --deploy"
+  var "image prune -f" "migration yok: eski imajlar silinir"
+  var "builder prune -f --filter until=168h" "migration yok: eski derleme önbelleği silinir"
+  ciktida "Disk:" "migration yok: disk durumu yazılır"
   ciktida "eski456 → yeni123" "sürüm satırı"
 }
 
@@ -63,6 +67,7 @@ hazirla
 STUB_BEKLEYEN=1 calistir 1 "yedeksiz migration" && {
   yok "migrate --no-input" "yedeksiz: migrate çalışmamalı"
   yok "up -d" "yedeksiz: up çalışmamalı"
+  yok "prune" "yedeksiz: temizlik çalışmamalı"
   ciktida "DURDURULDU" "yedeksiz: uyarı"
 }
 
@@ -97,7 +102,17 @@ STUB_BEKLEYEN=1 calistir 1 "yalnızca medya yedeği" && yok "migrate --no-input"
 
 # 8. Panel ayağa kalkmazsa hata verir ve geri dönüş sürümünü söyler.
 hazirla
-STUB_BEKLEYEN=0 STUB_SAGLIK=0 calistir 1 "sağlık denetimi" && ciktida "önceki sürüm: eski456" "sağlık: geri dönüş bilgisi"
+STUB_BEKLEYEN=0 STUB_SAGLIK=0 calistir 1 "sağlık denetimi" && {
+  ciktida "önceki sürüm: eski456" "sağlık: geri dönüş bilgisi"
+  yok "prune" "sağlık: başarısız yayından sonra temizlik çalışmamalı"
+}
+
+# 8b. Temizlik başarısız olsa da yayın başarılıdır.
+hazirla
+STUB_BEKLEYEN=0 STUB_TEMIZLIK=0 calistir 0 "temizlik hatası" && {
+  ciktida "UYARI: eski imajlar silinemedi" "temizlik hatası: uyarı"
+  ciktida "Yayın tamamlandı" "temizlik hatası: yayın tamam"
+}
 
 # 9. Aynı anda ikinci yayın başlamaz.
 hazirla
