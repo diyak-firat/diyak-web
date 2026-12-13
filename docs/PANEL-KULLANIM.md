@@ -23,7 +23,7 @@ Bu belge panele giriş, hesap güvenliği, roller, teknik sorumlunun işleri ve 
 
 ## 1. Panele nereden girilir
 
-Adres: **`panel.<alan-adi>`** (alan adı Bilgi İşlem'den alınınca kesinleşecek). Sitenin alt bilgisinde panelin bağlantısı yoktur; adres size davetle birlikte iletilir.
+Adres: **`panel.diyak.org.tr`**. Sitenin alt bilgisinde panelin bağlantısı yoktur; adres size davetle birlikte iletilir.
 
 Panelde kendi kendine kayıt yoktur. Hesaplar yalnızca davetle açılır.
 
