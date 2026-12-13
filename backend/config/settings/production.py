@@ -17,8 +17,8 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-# HSTS preload bilinçli olarak kapalı: listeden çıkmak aylar sürer ve preload yalnızca ana alan
-# adına uygulanabilir (site büyük olasılıkla firat.edu.tr'nin bir alt alan adında olacak).
+# HSTS preload bilinçli olarak kapalı: listeden çıkmak aylar sürer ve yalnızca ana alan adına (diyak.org.tr)
+# uygulanabilir; panel bunu kendi alt alan adından (panel.) gönderemez.
 SECURE_HSTS_PRELOAD = False
 SILENCED_SYSTEM_CHECKS = [*SILENCED_SYSTEM_CHECKS, "security.W021"]  # noqa: F405
 SECURE_CONTENT_TYPE_NOSNIFF = True
