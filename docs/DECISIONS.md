@@ -399,3 +399,12 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Çeviri kelime kelime değildir; anlam aynı kalır, İngilizcenin ve NLP alanının alışılmış dili kullanılır (reading group, shared tasks, low-resource, Faculty Advisor).
 **Gerekçe:** Kullanıcı isteği; diğer üniversitelerin toplulukları ve yabancı öğrenciler için topluluğu tanıtan sayfalar yeterli, sık değişen içeriği iki dilde tutacak emek yok.
 **Bedeli:** Sabit bir metin değişince iki dosya da güncellenir. Topluluğun İngilizce adı ("Natural Language Processing and Artificial Intelligence Research Society") resmî bir ad değildir, yönetimle netleştirilmelidir.
+
+### K-46 · Görsel işlemenin bellek sınırları
+**Tarih:** 2026-12-13
+**Karar:** Panelden yüklenen bütün görseller (ekip fotoğrafı, kapak, metin ve soru görselleri) tek bir ortak modülden geçer (`apps/gorsel.py`):
+- En fazla 25 megapiksel (telefonların 24 MP fotoğrafları geçer), WebP'de 12 megapiksel. Sınır, görüntü açılmadan başlık bilgisinden denetlenir.
+- JPEG baştan küçültülerek açılır (Pillow `draft`); kırpma ve küçültme ara kopya üretmeden tek adımda yapılır; döndürme ve renk dönüşümü küçük görsele uygulanır.
+- Sunucuda aynı anda tek görsel işlenir (dosya kilidi; gunicorn worker'ları arasında da geçerlidir).
+**Gerekçe:** 1 çekirdek / 2 GB sunucu ölçümü (2026-12-13). Açılmış görsel dosya boyutundan bağımsız olarak piksel başına 3–4 bayt tutar; eski kodda 49 MP'lik görsel 400–560 MB, 3,8 MB'lık 49 MP WebP 949 MB kullanıyordu ve 3 worker aynı anda görsel işleyebiliyordu. Yeni kodda 24 MP JPEG 13–43 MB, 24 MP PNG yaklaşık 120–215 MB, 12 MP WebP yaklaşık 190 MB; kilit sayesinde bu tepeler üst üste binmez. Pillow'un WebP çözücüsü açarken görüntüyü birkaç kez kopyaladığı için WebP'nin sınırı düşüktür. HEIC desteklenmez (eklentisi kurulu değil), reddedilir.
+**Bedeli:** Aynı anda yüklenen ikinci görsel bir saniyeden kısa bir süre bekler. 25 MP'den büyük fotoğraflar (ör. 48–50 MP tam çözünürlük modu) ve 12 MP'den büyük WebP'ler reddedilir; kullanıcıya küçültmesi veya JPEG kaydetmesi söylenir.
