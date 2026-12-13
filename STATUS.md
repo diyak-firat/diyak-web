@@ -18,14 +18,13 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Organizasyonda en az iki owner (geliştirici + akademik danışman veya bir yönetim kurulu üyesi)
 - [ ] Organizasyon ayarları → Code security: **Secret scanning** ve **Push protection**'ı organizasyon genelinde aç (`diyak-web` reposunda 2026-11-28'de açıldı)
 - [ ] Gizli operasyon bilgileri için yer: organizasyonda private `diyak-ops` reposu veya parola yöneticisi; erişim yalnızca teknik sorumlular ve Başkan
-- [ ] Topluluğun alan adını al (ör. `diyak.org.tr`; K-42), `astro.config.mjs` içindeki `site` değerini güncelle. RSS ve canonical bağlantıları bu değerden üretilir; şu an `diyak.example.org`. Adresler: site `<alan-adi>`, `panel.<alan-adi>`, `form.<alan-adi>` (son ikisi sunucuyu gösterir, Cloudflare'de "DNS only")
 
 **Hesaplar ve e-posta** (servis hesapları tek kişiye bağlı kalmasın)
 - [ ] Topluluğa ait bir e-posta adresi (tercihen Bilgi İşlem'den). Aşağıdaki servis hesaplarının sahibi bu adres olur, kişisel adres olmaz
 - [ ] Hesaplar bu adresle açılır veya ona devredilir: Cloudflare, VPS sağlayıcısı, healthchecks.io, Sentry / uptime izleme, GitHub organizasyonu (fatura ve kurtarma e-postası). Kişisel adresle geçici açılan hesap sonra devredilir
 - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan): ikinci kişi Owner / Super Admin üye olarak eklenir
 - [ ] 2FA tek kişinin telefonuna bağlı değil: TOTP gizli anahtarı ve kurtarma kodları parola yöneticisinde veya `diyak-ops`'ta, en az iki kişinin erişiminde (repoya asla girmez)
-- [ ] Panelin e-posta gönderimi (SMTP; davet olmadan hesap açılamaz): önce Bilgi İşlem'in SMTP sunucusu sorulur. Değerler sunucudaki `.env`'e yazılır: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DJANGO_DEFAULT_FROM_EMAIL`
+- [ ] Panelin e-posta gönderimi (SMTP; davet olmadan hesap açılamaz): sağlayıcı SenderTR (yurt içi), 587 + STARTTLS; gelen kutusu yok, gönderen `panel@diyak.org.tr`. SPF/DKIM/DMARC Cloudflare'e girilir. Değerler sunucudaki `.env`'e yazılır: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DJANGO_DEFAULT_FROM_EMAIL`
 - [ ] SMTP hazır değilken ilk Başkan hesabı: `manage.py ilk_yonetici <eposta> --bitis <tarih> --eposta-gonderme` (davet bağlantısı ekrana yazılır, kişiye güvenli yoldan iletilir)
 - [ ] Görev devrinde (dönem sonu): ayrılan kişinin servis yetkileri kaldırılır, parola yöneticisindeki ortak şifreler ve kurtarma kodları yenilenir
 
@@ -52,10 +51,8 @@ Siteyi bir bağlantıyla ekibe/danışmana göstermek gerektiğinde veya alan ad
 
 Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/README.md) · Operasyon: [docs/OPERASYON.md](docs/OPERASYON.md).
 
-- [ ] Hosting yeri kararı (KVKK — yurt içi / üniversite sunucusu / yurt dışı)
 - [ ] Veri sorumlusu: üniversitenin "Öğrenci Topluluğu Üyesi İlgili Kişi Aydınlatma Metni"nde Fırat Üniversitesi olarak geçiyor (2026-11-28). Etkinlik formları için uygun metin SKS ve kvkk@firat.edu.tr ile netleştirilecek (e-posta alanı, üye olmayan katılımcılar, saklama süresi)
 - [ ] Aydınlatma metni ve açık rıza metni taslakları, üniversitenin hukuk birimiyle (formların ön şartı)
-- [ ] E-posta gönderim servisi (yalnızca panel: davet, onay bildirimi, silme isteği; ziyaretçiye e-posta gitmez): önce Bilgi İşlem'in SMTP sunucusu sorulur; yurt dışındaki bir servis KVKK açısından yurt dışına aktarım sayılır
 - [ ] Bütçe: giderlerin nereden karşılanacağı (SKS?) ve ödeme yapılan hesapların topluluk adına açılması
 - [ ] Object storage ve dosya yükleme akışı
 - [ ] Yurt içi VPS seç: **1 vCPU, 2 GB RAM, 25 GB SSD yeterli** (2026-12-13 ölçümü, K-19); şartlar: veri merkezi Türkiye'de, yeniden kurulumsuz paket yükseltme, snapshot, fatura topluluk adına. Kurulumda 2 GB swap (OPERASYON.md §2)
@@ -87,6 +84,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Alan adı `diyak.org.tr` (DNS Cloudflare'de), yurt içi tek sunucu (Ubuntu 24.04; canlı ve deneme aynı sunucuda), SMTP sağlayıcısı SenderTR; `astro.config.mjs` `site` değeri güncellendi
 - [x] **E-posta hatası işlemi bozmaz:** SMTP'ye ulaşılamazsa giriş, davet, onaya gönderme ve şifre değiştirme tamamlanır, e-posta yalnızca gitmez (kayda alıcı adresi yazılmaz); davet ve sorun bildiriminde ekranda söylenir. SMTP zaman aşımı 10 sn, 465 portu da desteklenir; ayarlar `.env.example`'da
 - [x] **Küçük sunucu hazırlığı** (1 vCPU / 2 GB / 25 GB ölçümü): görsel işlemenin bellek sınırları (#91, K-46: 25 MP, WebP 12 MP, JPEG `draft`, aynı anda tek görsel); Docker kayıtları servis başına 3 × 10 MB; yayın betiği başarılı yayından sonra eski imajları ve haftalık derleme önbelleğini siler; OPERASYON.md'de swap ve disk/bellek bakımı
 - [x] **Mobil görünüm** (K-20; #84 site, #86 panel): 390px'te site ve panel taranıp düzeltildi (menüler, tablolar kart, form oluşturucu, editörler, sabit Kaydet düğmeleri, ekip birimleri açılır kapanır); kayıt sayfasının seçenek satırları zaten 44px
