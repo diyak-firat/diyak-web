@@ -85,6 +85,58 @@ free -h                                                                         
 
 **Docker kayıtları** `docker-compose.yml` içinde servis başına 3 × 10 MB ile sınırlıdır (`x-kayit`); ayrıca ayar gerekmez. Sınırsız olsa gunicorn'un istek satırları diski aylar içinde doldururdu.
 
+### Teknik erişim: VPN (WireGuard)
+
+SSH ve Django Admin yalnızca VPN'den açılır; güvenlik duvarında dışarıya yalnızca 80, 443 ve 51820/udp açıktır. Sunucu VPN'de `10.8.0.1`, her kişi kendi adresini alır (`10.8.0.2`, `10.8.0.3` …). Yalnızca `10.8.0.0/24` tünelden geçer; kişinin diğer internet trafiği etkilenmez. Hangi adresin ve açık anahtarın kime ait olduğu parola yöneticisinde veya `diyak-ops`'ta tutulur, repoya yazılmaz.
+
+VPN ile sunucu hesabı ayrıdır. Yalnızca VPN'i olan kişi Admin'e ulaşır (Admin ayrıca panel hesabı ve 2FA ister) ama sunucuya giremez. SSH için sunucuda ayrıca kendi kullanıcısı ve SSH anahtarı gerekir.
+
+**Kişi ekleme**
+
+1. Kişi kendi bilgisayarında WireGuard'ı kurar (Linux'ta `wireguard-tools`; Windows ve macOS'ta resmî uygulama) ve anahtar çiftini kendisi üretir. Gizli anahtar bilgisayarından çıkmaz; teknik sorumluya yalnızca açık anahtarını gönderir.
+
+   ```bash
+   (umask 077; wg genkey > istemci.key); wg pubkey < istemci.key   # çıkan satır açık anahtardır
+   ```
+
+2. Teknik sorumlu, VPN'e bağlıyken sunucuda kişiyi ekler. Tünel yeniden başlatılmaz, açık oturumlar kopmaz:
+
+   ```bash
+   sudo wg set wg0 peer <acik-anahtar> allowed-ips 10.8.0.<n>/32
+   printf '\n[Peer]\n# <kisi>\nPublicKey = <acik-anahtar>\nAllowedIPs = 10.8.0.<n>/32\n' | sudo tee -a /etc/wireguard/wg0.conf >/dev/null
+   sudo wg show wg0 peers   # yeni anahtar listede
+   ```
+
+3. Kişiye sunucunun açık anahtarı (`sudo cat /etc/wireguard/sunucu.pub`) ve adresi güvenli bir yoldan iletilir. Kişinin tünel ayarı:
+
+   ```ini
+   [Interface]
+   Address = 10.8.0.<n>/32
+   PrivateKey = <kendi gizli anahtari>
+
+   [Peer]
+   PublicKey = <sunucunun acik anahtari>
+   Endpoint = <sunucu-adresi>:51820
+   AllowedIPs = 10.8.0.0/24
+   PersistentKeepalive = 25
+   ```
+
+   Linux'ta NetworkManager'a eklemek için: `nmcli connection import type wireguard file diyak.conf`, açmak için `nmcli connection up diyak`. Deneme: `ping 10.8.0.1`.
+
+4. SSH erişimi de gerekiyorsa sunucuda kişiye ayrı bir kullanıcı açılır ve açık SSH anahtarı `~/.ssh/authorized_keys` dosyasına eklenir; `sudo` yetkisi yalnızca teknik sorumlulara verilir. SSH'nin ilk bağlantısında sunucunun parmak izi, teknik sorumlunun ilettiğiyle karşılaştırılır (`sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`).
+
+**Django Admin'e VPN'den girmek:** Caddy Admin'i yalnızca `YONETIM_AGI` (`10.8.0.0/24`) adreslerinden gelen isteğe açar. Panel adresi normalde sunucunun herkese açık adresine çözülür; bu yüzden Admin'e girecek kişi kendi bilgisayarında panel adresini VPN adresine yönlendirir (`/etc/hosts`): `10.8.0.1 panel.<alan-adi>`. Bu satır varken panele yalnızca VPN açıkken ulaşılır.
+
+**Kişi çıkarma** (görev devri, ayrılma, kaybolan bilgisayar):
+
+```bash
+sudo wg set wg0 peer <acik-anahtar> remove
+sudo nano /etc/wireguard/wg0.conf   # kişinin [Peer] bölümünü sil; silinmezse sunucu yeniden başlayınca geri gelir
+sudo deluser --remove-home <kullanici>   # sunucu hesabı varsa
+```
+
+**VPN bozulursa:** sağlayıcının web konsolundan sunucu kullanıcısının parolasıyla girilir (parola, parola yöneticisinde). `sudo systemctl status wg-quick@wg0` ve `sudo wg show` ile bakılır.
+
 ## 3. PostgreSQL kurulumu
 
 ```yaml
