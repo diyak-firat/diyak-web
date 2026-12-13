@@ -1,7 +1,8 @@
 """Panelin gönderdiği e-postalar. İçerikte yalnızca gerekli bilgi bulunur.
 
 Bütün gönderimler `gonder` üzerinden yapılır: SMTP sunucusuna ulaşılamazsa veya gönderim reddedilirse
-hata yutulur, kayda (alıcı adresi olmadan) yazılır ve False döner. E-posta yalnızca bildirimdir; asıl
+hata yutulur, kayda (alıcı adresi olmadan) yazılır ve False döner. Gönderen adresinin gelen kutusu
+yoktur; EPOSTA_YANIT_ADRESI tanımlıysa yanıtlar oraya gider (Reply-To). E-posta yalnızca bildirimdir; asıl
 işlem (onaya gönderme, giriş, şifre değiştirme) e-posta gitmese de tamamlanır.
 """
 
@@ -9,7 +10,7 @@ import logging
 import smtplib
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
 from django.urls import reverse
 
@@ -19,8 +20,9 @@ kayitci = logging.getLogger(__name__)
 
 def gonder(konu: str, metin: str, alicilar: list[str]) -> bool:
     """E-postayı gönderir; gönderilemezse işlemi bozmadan False döner."""
+    yanit = [settings.EPOSTA_YANIT_ADRESI] if settings.EPOSTA_YANIT_ADRESI else None
     try:
-        send_mail(konu, metin, None, alicilar)
+        EmailMessage(konu, metin, None, alicilar, reply_to=yanit).send()
     except (smtplib.SMTPException, OSError) as hata:
         # Hata metni alıcı adreslerini içerebilir; kayda yalnızca türü yazılır (PANEL.md §9).
         kayitci.error("E-posta gönderilemedi (%s): %s", type(hata).__name__, konu)
