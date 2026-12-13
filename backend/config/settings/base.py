@@ -107,6 +107,9 @@ ISTEMCI_IP_BASLIGI = env("DJANGO_ISTEMCI_IP_BASLIGI", "")
 # verilebilir (ör. teknik ekibin ortak kutusu). Kişi başına saatte en fazla SORUN_BILDIRIM_SINIRI.
 SORUN_BILDIRIM_EPOSTASI = env("SORUN_BILDIRIM_EPOSTASI", "").strip()
 SORUN_BILDIRIM_SINIRI = int(env("SORUN_BILDIRIM_SINIRI", "5"))
+# Panelin e-postalarına verilen yanıtların gideceği adres (Reply-To). Gönderen adresinin gelen kutusu
+# yoktur (noreply); yanıt bu adrese gider. Boşsa başlık eklenmez.
+EPOSTA_YANIT_ADRESI = env("EPOSTA_YANIT_ADRESI", "").strip()
 # Gece görevleri (gece_zamanlayici): her gün bu saatte (Türkiye saati, SS:DD). Yedekler saat başında
 # alındığından buçukta çalışır. İzleme adresi (healthchecks.io vb.) gizlidir, yalnızca sunucudaki .env'de.
 GECE_SAATI = env("GECE_SAATI", "03:30")
