@@ -87,6 +87,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **E-posta hatası işlemi bozmaz:** SMTP'ye ulaşılamazsa giriş, davet, onaya gönderme ve şifre değiştirme tamamlanır, e-posta yalnızca gitmez (kayda alıcı adresi yazılmaz); davet ve sorun bildiriminde ekranda söylenir. SMTP zaman aşımı 10 sn, 465 portu da desteklenir; ayarlar `.env.example`'da
 - [x] **Küçük sunucu hazırlığı** (1 vCPU / 2 GB / 25 GB ölçümü): görsel işlemenin bellek sınırları (#91, K-46: 25 MP, WebP 12 MP, JPEG `draft`, aynı anda tek görsel); Docker kayıtları servis başına 3 × 10 MB; yayın betiği başarılı yayından sonra eski imajları ve haftalık derleme önbelleğini siler; OPERASYON.md'de swap ve disk/bellek bakımı
 - [x] **Mobil görünüm** (K-20; #84 site, #86 panel): 390px'te site ve panel taranıp düzeltildi (menüler, tablolar kart, form oluşturucu, editörler, sabit Kaydet düğmeleri, ekip birimleri açılır kapanır); kayıt sayfasının seçenek satırları zaten 44px
 - [x] **İngilizce sürüm** (K-45): `/en/`, `/en/team/`, `/en/resources/`; metinler `src/i18n/`, görev ve birim adları sözlükle, menüde dil geçişi ve `hreflang`; gündem, blog ve üyelik formu Türkçe kalır ("(in Turkish)" notu)
