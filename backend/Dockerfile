@@ -21,7 +21,8 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
 FROM temel AS prod
 COPY . .
-RUN mkdir -p /app/media /app/staticfiles && useradd --system --uid 10001 --no-create-home diyak && chown -R diyak /app
+# Kullanıcı ve grubu 10001: sunucudaki secrets/*.txt root:10001 640 (OPERASYON.md §3); grup sabit olmazsa okunamaz.
+RUN mkdir -p /app/media /app/staticfiles && groupadd --system --gid 10001 diyak && useradd --system --uid 10001 --gid 10001 --no-create-home diyak && chown -R diyak /app
 USER diyak
 EXPOSE 8000
 # Statik dosyalar her başlangıçta `static` volume'üne toplanır; Caddy oradan sunar (Caddyfile).
