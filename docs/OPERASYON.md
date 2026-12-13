@@ -189,10 +189,12 @@ Kurulum, yedeği açabilecek **en az iki kişi** için yapılır (ör. teknik so
 
 ```bash
 # Her kişi kendi bilgisayarında:
-age-keygen -o diyak-yedek-anahtari.txt           # gizli anahtar üretir, açık anahtarı ekrana yazar
+age-keygen -pq=false -o diyak-yedek-anahtari.txt # gizli anahtar üretir, açık anahtarı ekrana yazar
 age -p -o diyak-yedek-anahtari.age diyak-yedek-anahtari.txt   # parola ile korur
 shred -u diyak-yedek-anahtari.txt                # parolasız kopyayı siler
 ```
+
+`-pq=false` klasik (X25519) anahtar üretir. age 1.3 ve sonrası varsayılan olarak kuantum sonrası anahtar (`age1pq1...`) üretir; sunucudaki age (Ubuntu 24.04, 1.1.1) bununla şifreleyemez, eski sürümle yedek açmak isteyen de açamaz.
 
 Ekrana yazılan açık anahtar (`age1...`) sunucudaki `/opt/diyak/ops/alicilar.txt` dosyasına satır satır eklenir. Parolalı gizli anahtar dosyası ve parolası iki ayrı güvenli yerde saklanır (ör. parola yöneticisi). Biri kaybolursa diğer kişinin anahtarı yedekleri açmaya yeter.
 
@@ -325,6 +327,7 @@ Bilgisayar yedeği sunucudan kendisi çeker, sunucu bilgisayara bir şey gönder
 - Sunucunun geliştiricinin bilgisayarına erişimi olmaz. Sunucu ele geçirilse bile bilgisayara ulaşılamaz.
 - Bilgisayar kapalıyken iş kaçmaz, açıldığında tamamlanır.
 - Bilgisayardaki anahtar sunucuda **yalnızca `/yedek` klasörünü okuyabilir**. Komut çalıştıramaz, dosya silemez.
+- Çekme **VPN üzerinden** yapılır (bölüm 2, "Teknik erişim"): SSH dışarıya kapalıdır, anahtar da yalnızca VPN ağından (`from="10.8.0.0/24"`) kabul edilir. Çeken bilgisayarda VPN her açılışta bağlanacak şekilde ayarlanır (`nmcli connection modify diyak connection.autoconnect yes`); betik VPN kapalıysa önce onu açmayı dener.
 
 ### Sunucu tarafı (bir kez)
 
@@ -334,7 +337,7 @@ sudo useradd --system --create-home --shell /bin/bash --groups yedek yedekci
 sudo -u yedekci mkdir -p ~yedekci/.ssh
 # Geliştiricinin AÇIK SSH anahtarı, yalnızca /yedek'i salt okunur görecek şekilde eklenir.
 # rrsync, rsync paketiyle gelir; yolu `which rrsync` ile doğrulayın.
-echo 'command="/usr/bin/rrsync -ro /yedek/",restrict ssh-ed25519 AAAA... gelistirici-adi' \
+echo 'from="10.8.0.0/24",command="/usr/bin/rrsync -ro /yedek/",restrict ssh-ed25519 AAAA... gelistirici-adi' \
   | sudo -u yedekci tee -a ~yedekci/.ssh/authorized_keys
 sudo chmod 600 ~yedekci/.ssh/authorized_keys
 ```
@@ -344,7 +347,7 @@ sudo chmod 600 ~yedekci/.ssh/authorized_keys
 Yalnızca bu iş için ayrı bir SSH anahtarı üretin:
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/diyak_yedek -C "diyak-yedek-$(whoami)"
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/diyak_yedek -C "diyak-yedek-$(whoami)"   # parolasız: zamanlayıcı çalıştırır
 # ~/.ssh/diyak_yedek.pub içeriğini teknik sorumluya gönderin (yukarıdaki authorized_keys satırı)
 ```
 
@@ -354,15 +357,21 @@ ssh-keygen -t ed25519 -f ~/.ssh/diyak_yedek -C "diyak-yedek-$(whoami)"
 #!/usr/bin/env bash
 # Sunucudaki şifreli DİYAK yedeklerini bu bilgisayara çeker.
 set -euo pipefail
-SUNUCU="yedekci@diyak-sunucu.example"       # TODO: sunucu adresi
+SUNUCU="yedekci@10.8.0.1"                   # sunucunun VPN adresi
 HEDEF="$HOME/diyak-yedek"
 mkdir -p "$HEDEF" && chmod 700 "$HEDEF"
+
+# VPN kapalıysa aç (NetworkManager'daki bağlantının adı)
+if ! ping -c 1 -W 3 10.8.0.1 >/dev/null 2>&1; then
+  nmcli connection up diyak >/dev/null 2>&1 || true
+  sleep 3
+fi
 
 # Günlük, aylık ve elle alınan yedekleri çek (saatlikler gereksiz).
 # --delete KULLANILMAZ: sunucuda yedekler silinirse buradaki kopyalar kalmalı.
 rsync -a \
   --include='gunluk_*.age' --include='aylik_*.age' --include='elle_*.age' --exclude='*' \
-  -e "ssh -i $HOME/.ssh/diyak_yedek -o BatchMode=yes" \
+  -e "ssh -i $HOME/.ssh/diyak_yedek -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none" \
   "$SUNUCU:" "$HEDEF/"
 
 # Saklama sürelerini burada da uygula (KVKK)
