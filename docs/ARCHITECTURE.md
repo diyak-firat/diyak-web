@@ -86,7 +86,7 @@ Gündem, blog, ekip ve kaynaklar birkaç günde bir değişen içerik. Ziyaretç
 | Dosyalar | Sunucu diskinde `media` volume'ü; yüklenen görseller Pillow ile işlenir, EXIF silinir (K-27). Kullanılmayan dosyalar gece temizlenir, yedeğe dahildir |
 | Gece görevleri | `gece` servisi: kapanışı geçen formu kapatma, süresi dolan yanıtları silme, kullanılmayan dosyalar |
 | Çalıştırma | Docker Compose: `db`, `redis` (Valkey), `web` (gunicorn), `gece`, canlıda `caddy` (K-24, K-41) |
-| Sunucu | Yurt içi VPS: 2 vCPU, 4 GB RAM, 40–80 GB SSD (K-19) |
+| Sunucu | Yurt içi VPS: en az 1 vCPU, 2 GB RAM (+2 GB swap), 25 GB SSD; ölçümle (K-19, K-46) |
 | Ortamlar | yerel (geliştirici bilgisayarı), deneme (staging, canlıyla aynı sunucuda ayrı ortam), canlı ([OPERASYON.md §12](OPERASYON.md#12-deneme-ortamı-ve-canlıya-ilk-geçiş)) |
 
 Neden Django: ekip Python biliyor (NLP); kimlik doğrulama, CSRF koruması, yetkilendirme, migration ve yönetim paneli hazır geliyor; güvenlik geçmişi uzun; agent'lar Django'yu çok iyi yazıyor.

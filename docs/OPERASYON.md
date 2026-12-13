@@ -73,6 +73,18 @@ sudo chown root:yedek /yedek && sudo chmod 750 /yedek
 sudo apt install age rclone rsync   # Debian/Ubuntu
 ```
 
+**Swap (2 GB RAM'li sunucuda zorunlu):** Bellek beklenmedik biçimde dolarsa Linux rastgele bir işlemi, belki veritabanını kapatır. Swap varken sistem bunun yerine birkaç saniye yavaşlar. Ölçülen kullanım: bütün servisler yük altında yaklaşık 330 MB, yayın derlemesi +250 MB, tek görsel işleme en fazla ~215 MB (K-46); swap yalnızca beklenmeyen durum için.
+
+```bash
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/90-diyak.conf && sudo sysctl --system   # swap'e ancak gerekince düş
+free -h                                                                                   # Swap satırı 2,0Gi
+```
+
+**Docker kayıtları** `docker-compose.yml` içinde servis başına 3 × 10 MB ile sınırlıdır (`x-kayit`); ayrıca ayar gerekmez. Sınırsız olsa gunicorn'un istek satırları diski aylar içinde doldururdu.
+
 ## 3. PostgreSQL kurulumu
 
 ```yaml
@@ -219,6 +231,7 @@ Betik repodadır: [`ops/yayinla.sh`](../ops/yayinla.sh). Repo sunucuda `/opt/diy
 4. `migrate`, ardından `docker compose up -d` (web, gece, Caddy yeni sürümle başlar).
 5. Panelin sağlık adresi 60 saniye içinde yanıt vermezse hata verir ve geri dönülecek sürümü yazar (bölüm 9-B).
 6. `check --deploy`.
+7. Etiketsiz kalan eski imajları ve bir haftadan eski derleme önbelleğini siler, diskin doluluğunu yazar. Geri dönüş eski imaja değil git'e dayanır (bölüm 9-B, önceki sürümden yeniden derlenir); son haftanın önbelleği bu derlemeyi hızlı tutar. Yalnızca başarılı yayından sonra çalışır.
 
 Durdurulduğunda kod yeni sürümdedir ama çalışan konteynerler eski sürümdür; elle yedekten sonra betik yeniden çalıştırılır.
 
@@ -455,7 +468,8 @@ Gece görevi, hiçbir kayıtta geçmeyen ve 7 günden eski yüklenmiş dosyalar�
 
 ## 10. İzleme ve bakım
 
-- **Disk:** %80'i geçince uyarı gelsin. Disk dolarsa PostgreSQL yazmayı durdurur ve yeni başvurular kaydedilemez.
+- **Disk:** %80'i geçince uyarı gelsin. Disk dolarsa PostgreSQL yazmayı durdurur ve yeni başvurular kaydedilemez. Yer kaplayanlar: `docker system df` (imajlar, önbellek, volume'ler), `du -sh /yedek` (yedekler; dosya arşivleri yaklaşık 30 tam kopya). Yayın betiği eski imajları kendisi temizler; elle: `docker image prune -f && docker builder prune -f --filter until=168h`.
+- **Bellek:** `free -h` ve `docker stats --no-stream`. Swap sürekli kullanılıyorsa paket yükseltilir.
 - **Küçük sürüm güncellemeleri:** `docker compose pull db && docker compose up -d db` (ayda bir, öncesinde elle yedek).
 - **Büyük sürüm geçişi** (ör. 17 → 18): Önce deneme ortamında denenir (bölüm 12). Elle yedek alınır, yeni sürümle boş bir veritabanı açılıp yedek geri yüklenir. Yılda bir planlı iş olarak STATUS.md'ye yazılır.
 - **Log:** `/var/log/diyak-yedek.log` ayda bir göz atılır.
