@@ -2,8 +2,8 @@
 
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
-**Durum:** Site ve panel yayına hazır, henüz yayında değil. Panel aşamaları (A1–A6, Kaynaklar, Blog), yedek ve yayın betikleri bitti; sıradakiler alan adı, sunucu, hesaplar ve gerçek içerik.
-**Son güncelleme:** 2026-12-13
+**Durum:** Panel canlıda (`panel.` ve `form.`; sessiz açılış, yalnızca ekip). Sıradakiler: site (Cloudflare Pages), yedek izleme, ikinci yedek anahtarı, gerçek içerik.
+**Son güncelleme:** 2026-12-14
 
 ## Şu an
 
@@ -25,7 +25,6 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan): ikinci kişi Owner / Super Admin üye olarak eklenir
 - [ ] 2FA tek kişinin telefonuna bağlı değil: TOTP gizli anahtarı ve kurtarma kodları parola yöneticisinde veya `diyak-ops`'ta, en az iki kişinin erişiminde (repoya asla girmez)
 - [ ] Panelin e-posta gönderimi (SMTP; davet olmadan hesap açılamaz): sağlayıcı SenderTR (yurt içi), 587 + STARTTLS; gelen kutusu yok, gönderen `noreply@diyak.org.tr`, yanıtlar `EPOSTA_YANIT_ADRESI`'ne (Reply-To, topluluğun adresi). DKIM ve DMARC (`p=none`) Cloudflare'de; kök alan adında SPF bilerek yok (dönüş adresi SenderTR'nin `bounce.` alt alanında). Değerler sunucudaki `.env`'de: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DJANGO_DEFAULT_FROM_EMAIL`, `EPOSTA_YANIT_ADRESI`. DMARC ~2027-01-13'te raporlara bakılıp `p=quarantine`'e sıkılaştırılır
-- [ ] SMTP hazır değilken ilk Başkan hesabı: `manage.py ilk_yonetici <eposta> --bitis <tarih> --eposta-gonderme` (davet bağlantısı ekrana yazılır, kişiye güvenli yoldan iletilir)
 - [ ] Görev devrinde (dönem sonu): ayrılan kişinin servis yetkileri kaldırılır, parola yöneticisindeki ortak şifreler ve kurtarma kodları yenilenir
 
 **Gerçek içerik ve görseller**
@@ -51,19 +50,15 @@ Siteyi bir bağlantıyla ekibe/danışmana göstermek gerektiğinde veya alan ad
 
 Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/README.md) · Operasyon: [docs/OPERASYON.md](docs/OPERASYON.md).
 
-- [ ] Veri sorumlusu: üniversitenin "Öğrenci Topluluğu Üyesi İlgili Kişi Aydınlatma Metni"nde Fırat Üniversitesi olarak geçiyor (2026-11-28). Etkinlik formları için uygun metin SKS ve kvkk@firat.edu.tr ile netleştirilecek (e-posta alanı, üye olmayan katılımcılar, saklama süresi)
-- [ ] Aydınlatma metni ve açık rıza metni taslakları, üniversitenin hukuk birimiyle (formların ön şartı)
 - [ ] Bütçe: giderlerin nereden karşılanacağı (SKS?) ve ödeme yapılan hesapların topluluk adına açılması
 - [ ] Object storage ve dosya yükleme akışı
+- [ ] **Yedek izleme:** healthchecks.io'da topluluk adına hesap; saatlik, günlük, aylık yedek, bilgisayara çekme ve gece görevleri için kontroller. Adresler sunucuda `/opt/diyak/ops/yedek.env` ve `.env`'e (`GECE_IZLEME_ADRESI`), bilgisayarda çekme betiğine yazılır. Kurulana kadar yedek durursa haber gelmez
+- [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
 - [ ] İkinci teknik sorumluyu VPN'e ve sunucuya ekle (OPERASYON.md §2, "Teknik erişim"); acil değil, ikinci kişi belli olunca. Dönem sonunda ayrılanın VPN ve sunucu erişimi kaldırılır
 - [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak (OPERASYON.md §12)
-- [ ] **Canlıya geçmeden:** yedeklerin en az bir, mümkünse iki geliştirici bilgisayarına her gün çekilmesi ve çekme sinyali (OPERASYON.md §7). Başlangıçta sunucu dışındaki tek kopya budur; kurulmadan sunucudaki yedekler sunucuyla birlikte kaybolabilir (sunucu bozulur, silinir veya hesaba erişim kaybolursa)
 - [ ] Kalıcı uzak yedek deposu: üniversiteden depolama alanı iste (bulununca `yedek.env` içindeki `UZAK` doldurulur)
 - [ ] Canlıya ilk geçiş kontrol listesi (OPERASYON.md §12)
-- [ ] Yedek anahtarlarını en az iki kişi için üret (OPERASYON.md §4)
-- [ ] Otomatik yedek, cron ve izleme servisi (OPERASYON.md §5)
 - [ ] Gece görevlerinin izlenmesi: healthchecks.io'da "gece görevleri" kontrolü açılır, adresi sunucudaki `.env`'e `GECE_IZLEME_ADRESI` olarak yazılır (yedek izlemesiyle aynı hesap)
-- [ ] Kayıt sayfası canlıya çıkarken: sunucudaki `.env`'de `PANEL_ALANI`, `KAYIT_ALANI`, `YONETIM_AGI` ve `COMPOSE_PROFILES=canli` doldurulsun (K-41)
 - [ ] Deneme ortamının canlının Caddy'si üzerinden açılması (OPERASYON.md §12: ortak `proxy` ağı ve `deneme-panel.` adresi); deneme ortamı kurulurken
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
 - [ ] Sentry ve uptime izleme; disk %80 ve sürekli swap kullanımı için uyarı (OPERASYON.md §10)
@@ -83,6 +78,9 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Panel canlıda** (2026-12-14): `/opt/diyak`, `.env` (alan adları, VPN ağı, SMTP), `secrets/`, Caddy ve Let's Encrypt (`panel.`, `form.`; DNS only), Admin yalnızca VPN'den, deneme e-postası, ilk Başkan daveti. Konteyner kullanıcısının grubu 10001 yapıldı (#97; gizli dosyalar okunamıyordu)
+- [x] **Yedek kuruldu:** `alicilar.txt` (şimdilik bir anahtar), cron (saatlik, günlük, aylık), `yedekci` (yalnızca VPN'den, salt okunur), ilk elle yedek; bir geliştirici bilgisayarına her gün 10:00'da VPN üzerinden çekiliyor
+- [x] **Aydınlatma metni kararı** (kullanıcı, 2026-12-14): bütün formlarda Fırat Üniversitesi'nin "Öğrenci Topluluğu Üyesi İlgili Kişi Aydınlatma Metni" kullanılır (migration ile yüklü); etkinlik formları için ayrı metin yazılmaz
 - [x] **Sunucu temel kurulumu** (Ubuntu 24.04, 1 vCPU / 2 GB / 25 GB): SSH yalnızca anahtarla ve root girişi kapalı, UFW (dışarıya 80, 443, 51820/udp), 2 GB swap, Docker, saat dilimi, `/yedek` ve `/opt/diyak`; WireGuard VPN kuruldu, SSH artık yalnızca VPN'den. Kişi ekleme ve çıkarma OPERASYON.md §2'de
 - [x] Alan adı `diyak.org.tr` (DNS Cloudflare'de), yurt içi tek sunucu (Ubuntu 24.04; canlı ve deneme aynı sunucuda), SMTP sağlayıcısı SenderTR; `astro.config.mjs` `site` değeri güncellendi
 - [x] **E-posta hatası işlemi bozmaz:** SMTP'ye ulaşılamazsa giriş, davet, onaya gönderme ve şifre değiştirme tamamlanır, e-posta yalnızca gitmez (kayda alıcı adresi yazılmaz); davet ve sorun bildiriminde ekranda söylenir. SMTP zaman aşımı 10 sn, 465 portu da desteklenir; ayarlar `.env.example`'da
