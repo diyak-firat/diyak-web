@@ -2,7 +2,7 @@
 
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
-**Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Sıradakiler: yedek izleme, ikinci yedek anahtarı, üyelik formu, gerçek içerik.
+**Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Sıradakiler: üyelik formu, ikinci yedek anahtarı, gerçek içerik.
 **Son güncelleme:** 2026-12-14
 
 ## Şu an
@@ -28,7 +28,6 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Görev devrinde (dönem sonu): ayrılan kişinin servis yetkileri kaldırılır, parola yöneticisindeki ortak şifreler ve kurtarma kodları yenilenir
 
 **Gerçek içerik ve görseller**
-- [ ] `www.diyak.org.tr` → `diyak.org.tr` yönlendirmesi (Cloudflare → Rules → Redirect Rules → "Redirect from WWW to root")
 - [ ] Topluluğun İngilizce adını yönetimle netleştir (şu an "Natural Language Processing and Artificial Intelligence Research Society"; `frontend/src/i18n/en.ts`) ve İngilizce metinleri bir kez daha gözden geçir
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
 - [ ] **Canlıya geçerken üyelik formu:** panelde başlığı tam olarak "Üyelik kaydı" olan formu aç ve yayına al (adres başlıktan üretilir: `form.<alan-adi>/kayit/uyelik-kaydi/`; sitedeki "Üye kayıt formu" düğmesi buraya gider, `site.ts`, `uyeKayitFormu`). Sınıf sorusunda Mezun seçeneği olmaz (tüzük: mezunlar üye olamaz); aydınlatma metni üniversitenin üye metniyle
@@ -52,13 +51,11 @@ Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/RE
 
 - [ ] Bütçe: giderlerin nereden karşılanacağı (SKS?) ve ödeme yapılan hesapların topluluk adına açılması
 - [ ] Object storage ve dosya yükleme akışı
-- [ ] **Yedek izleme:** healthchecks.io'da topluluk adına hesap; saatlik, günlük, aylık yedek, bilgisayara çekme ve gece görevleri için kontroller. Adresler sunucuda `/opt/diyak/ops/yedek.env` ve `.env`'e (`GECE_IZLEME_ADRESI`), bilgisayarda çekme betiğine yazılır. Kurulana kadar yedek durursa haber gelmez
 - [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
 - [ ] İkinci teknik sorumluyu VPN'e ve sunucuya ekle (OPERASYON.md §2, "Teknik erişim"); acil değil, ikinci kişi belli olunca. Dönem sonunda ayrılanın VPN ve sunucu erişimi kaldırılır
 - [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak (OPERASYON.md §12)
 - [ ] Kalıcı uzak yedek deposu: üniversiteden depolama alanı iste (bulununca `yedek.env` içindeki `UZAK` doldurulur)
 - [ ] Canlıya ilk geçiş kontrol listesi (OPERASYON.md §12)
-- [ ] Gece görevlerinin izlenmesi: healthchecks.io'da "gece görevleri" kontrolü açılır, adresi sunucudaki `.env`'e `GECE_IZLEME_ADRESI` olarak yazılır (yedek izlemesiyle aynı hesap)
 - [ ] Deneme ortamının canlının Caddy'si üzerinden açılması (OPERASYON.md §12: ortak `proxy` ağı ve `deneme-panel.` adresi); deneme ortamı kurulurken
 - [ ] İlk geri yükleme provası (OPERASYON.md §8)
 - [ ] Sentry ve uptime izleme; disk %80 ve sürekli swap kullanımı için uyarı (OPERASYON.md §10)
@@ -77,6 +74,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **İzleme** (healthchecks.io, topluluğun hesabı): saatlik, günlük ve aylık yedek, gece görevleri (`GECE_IZLEME_ADRESI`) ve bilgisayara çekme; sinyal gelmezse e-posta. `www.` → kök alan adı yönlendirmesi (301)
 - [x] **Site canlıda** (2026-12-14): Cloudflare Pages (kök `frontend`, `npm run build`, `dist`, `NODE_VERSION=22`, `DIYAK_API`, `DIYAK_API_ZORUNLU=1`), `diyak.org.tr` ve `www.` bağlandı, panelin deploy hook'u `SITE_DERLEME_ADRESI`'nde (denendi: HTTP 200, derleme başladı). Not: `*.pages.dev` adresleri Türkiye'deki sağlayıcılarda engelli; site yalnızca kendi alan adıyla paylaşılır
 - [x] **Panel canlıda** (2026-12-14): `/opt/diyak`, `.env` (alan adları, VPN ağı, SMTP), `secrets/`, Caddy ve Let's Encrypt (`panel.`, `form.`; DNS only), Admin yalnızca VPN'den, deneme e-postası, ilk Başkan daveti. Konteyner kullanıcısının grubu 10001 yapıldı (#97; gizli dosyalar okunamıyordu)
 - [x] **Yedek kuruldu:** `alicilar.txt` (şimdilik bir anahtar), cron (saatlik, günlük, aylık), `yedekci` (yalnızca VPN'den, salt okunur), ilk elle yedek; bir geliştirici bilgisayarına her gün 10:00'da VPN üzerinden çekiliyor
