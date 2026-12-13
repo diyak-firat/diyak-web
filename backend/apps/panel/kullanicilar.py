@@ -85,8 +85,15 @@ def davet_et(request):
         except ValidationError as hata:
             _hata_ekle(form, hata)
         else:
-            davet_epostasi_gonder(davet, token)
-            messages.success(request, f"Davet {davet.eposta} adresine gönderildi. Bağlantı 48 saat geçerli.")
+            if davet_epostasi_gonder(davet, token):
+                messages.success(request, f"Davet {davet.eposta} adresine gönderildi. Bağlantı 48 saat geçerli.")
+            else:
+                messages.error(
+                    request,
+                    f"Davet oluşturuldu ama e-posta {davet.eposta} adresine gönderilemedi. Bir süre sonra aynı "
+                    "kişiyi yeniden davet edin; eski davet kendiliğinden geçersiz olur. Sorun sürerse teknik "
+                    "sorumluya haber verin.",
+                )
             return redirect("panel:kullanicilar")
     return render(request, "panel/kullanicilar/davet.html", {"form": form, **_ortak(request)})
 

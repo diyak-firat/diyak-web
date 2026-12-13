@@ -38,7 +38,12 @@ class Command(BaseCommand):
         except ValidationError as hata:
             raise CommandError(" ".join(hata.messages)) from hata
         if not eposta_gonderme:
-            davet_epostasi_gonder(davet, token)
-            self.stdout.write(f"Davet e-postası gönderildi: {davet.eposta}")
+            if davet_epostasi_gonder(davet, token):
+                self.stdout.write(f"Davet e-postası gönderildi: {davet.eposta}")
+            else:
+                self.stderr.write(
+                    "E-posta gönderilemedi (SMTP ayarlarını denetleyin). Aşağıdaki bağlantıyı kişiye güvenli "
+                    "bir yoldan iletin."
+                )
         self.stdout.write(f"{davet.get_rol_display()} daveti oluşturuldu. Bağlantı (48 saat, tek kullanımlık):")
         self.stdout.write(davet_baglantisi(token))

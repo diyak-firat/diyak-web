@@ -7,12 +7,13 @@ Sunucuda cihaz bilgisi veya IP saklanmaz.
 
 from django.conf import settings
 from django.core import signing
-from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils import timezone
 
 from apps.denetim.kayit import kaydet
 from apps.denetim.models import Eylem
+
+from .eposta import gonder
 
 CEREZ = "diyak_cihaz"
 TUZ = "panel.cihaz"
@@ -38,7 +39,7 @@ def cihazi_tani(request, response, kullanici, uyar: bool = True) -> None:
             "panel/eposta/yeni_cihaz.txt",
             {"kullanici": kullanici, "zaman": timezone.localtime(), "panel_adresi": settings.PANEL_ADRESI},
         )
-        send_mail("DİYAK Panel: yeni cihazdan giriş", metin, None, [kullanici.email])
+        gonder("DİYAK Panel: yeni cihazdan giriş", metin, [kullanici.email])
     bilinenler = (bilinenler + [kullanici.pk])[-10:]
     response.set_signed_cookie(
         CEREZ,
