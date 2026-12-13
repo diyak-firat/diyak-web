@@ -55,12 +55,11 @@ Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/RE
 - [ ] Aydınlatma metni ve açık rıza metni taslakları, üniversitenin hukuk birimiyle (formların ön şartı)
 - [ ] Bütçe: giderlerin nereden karşılanacağı (SKS?) ve ödeme yapılan hesapların topluluk adına açılması
 - [ ] Object storage ve dosya yükleme akışı
-- [ ] Yurt içi VPS seç: **1 vCPU, 2 GB RAM, 25 GB SSD yeterli** (2026-12-13 ölçümü, K-19); şartlar: veri merkezi Türkiye'de, yeniden kurulumsuz paket yükseltme, snapshot, fatura topluluk adına. Kurulumda 2 GB swap (OPERASYON.md §2)
+- [ ] İkinci teknik sorumluyu VPN'e ve sunucuya ekle (OPERASYON.md §2, "Teknik erişim"); acil değil, ikinci kişi belli olunca. Dönem sonunda ayrılanın VPN ve sunucu erişimi kaldırılır
 - [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak (OPERASYON.md §12)
 - [ ] **Canlıya geçmeden:** yedeklerin en az bir, mümkünse iki geliştirici bilgisayarına her gün çekilmesi ve çekme sinyali (OPERASYON.md §7). Başlangıçta sunucu dışındaki tek kopya budur; kurulmadan sunucudaki yedekler sunucuyla birlikte kaybolabilir (sunucu bozulur, silinir veya hesaba erişim kaybolursa)
 - [ ] Kalıcı uzak yedek deposu: üniversiteden depolama alanı iste (bulununca `yedek.env` içindeki `UZAK` doldurulur)
 - [ ] Canlıya ilk geçiş kontrol listesi (OPERASYON.md §12)
-- [ ] Panel adresi (`panel.<alan-adi>`) ve teknik erişim için VPN (Django Admin, SSH)
 - [ ] Yedek anahtarlarını en az iki kişi için üret (OPERASYON.md §4)
 - [ ] Otomatik yedek, cron ve izleme servisi (OPERASYON.md §5)
 - [ ] Gece görevlerinin izlenmesi: healthchecks.io'da "gece görevleri" kontrolü açılır, adresi sunucudaki `.env`'e `GECE_IZLEME_ADRESI` olarak yazılır (yedek izlemesiyle aynı hesap)
@@ -84,6 +83,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Sunucu temel kurulumu** (Ubuntu 24.04, 1 vCPU / 2 GB / 25 GB): SSH yalnızca anahtarla ve root girişi kapalı, UFW (dışarıya 80, 443, 51820/udp), 2 GB swap, Docker, saat dilimi, `/yedek` ve `/opt/diyak`; WireGuard VPN kuruldu, SSH artık yalnızca VPN'den. Kişi ekleme ve çıkarma OPERASYON.md §2'de
 - [x] Alan adı `diyak.org.tr` (DNS Cloudflare'de), yurt içi tek sunucu (Ubuntu 24.04; canlı ve deneme aynı sunucuda), SMTP sağlayıcısı SenderTR; `astro.config.mjs` `site` değeri güncellendi
 - [x] **E-posta hatası işlemi bozmaz:** SMTP'ye ulaşılamazsa giriş, davet, onaya gönderme ve şifre değiştirme tamamlanır, e-posta yalnızca gitmez (kayda alıcı adresi yazılmaz); davet ve sorun bildiriminde ekranda söylenir. SMTP zaman aşımı 10 sn, 465 portu da desteklenir; ayarlar `.env.example`'da
 - [x] **Küçük sunucu hazırlığı** (1 vCPU / 2 GB / 25 GB ölçümü): görsel işlemenin bellek sınırları (#91, K-46: 25 MP, WebP 12 MP, JPEG `draft`, aynı anda tek görsel); Docker kayıtları servis başına 3 × 10 MB; yayın betiği başarılı yayından sonra eski imajları ve haftalık derleme önbelleğini siler; OPERASYON.md'de swap ve disk/bellek bakımı
