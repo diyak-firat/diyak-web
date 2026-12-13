@@ -2,7 +2,7 @@
 
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
-**Durum:** Panel canlıda (`panel.` ve `form.`; sessiz açılış, yalnızca ekip). Sıradakiler: site (Cloudflare Pages), yedek izleme, ikinci yedek anahtarı, gerçek içerik.
+**Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Sıradakiler: yedek izleme, ikinci yedek anahtarı, üyelik formu, gerçek içerik.
 **Son güncelleme:** 2026-12-14
 
 ## Şu an
@@ -28,6 +28,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 - [ ] Görev devrinde (dönem sonu): ayrılan kişinin servis yetkileri kaldırılır, parola yöneticisindeki ortak şifreler ve kurtarma kodları yenilenir
 
 **Gerçek içerik ve görseller**
+- [ ] `www.diyak.org.tr` → `diyak.org.tr` yönlendirmesi (Cloudflare → Rules → Redirect Rules → "Redirect from WWW to root")
 - [ ] Topluluğun İngilizce adını yönetimle netleştir (şu an "Natural Language Processing and Artificial Intelligence Research Society"; `frontend/src/i18n/en.ts`) ve İngilizce metinleri bir kez daha gözden geçir
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
 - [ ] **Canlıya geçerken üyelik formu:** panelde başlığı tam olarak "Üyelik kaydı" olan formu aç ve yayına al (adres başlıktan üretilir: `form.<alan-adi>/kayit/uyelik-kaydi/`; sitedeki "Üye kayıt formu" düğmesi buraya gider, `site.ts`, `uyeKayitFormu`). Sınıf sorusunda Mezun seçeneği olmaz (tüzük: mezunlar üye olamaz); aydınlatma metni üniversitenin üye metniyle
@@ -39,7 +40,6 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 Siteyi bir bağlantıyla ekibe/danışmana göstermek gerektiğinde veya alan adı geldiğinde yapılır (K-07 geçerli, yalnızca zamanı ertelendi).
 
-- [ ] Cloudflare Pages'i repoya bağla: kök klasör `frontend`, komut `npm run build`, çıktı `dist`, ortam değişkeni `NODE_VERSION=22`; GitHub uygulaması yalnızca `diyak-web` reposuna izinli
 
 ## Birikmiş işler
 
@@ -64,7 +64,6 @@ Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/RE
 - [ ] Sentry ve uptime izleme; disk %80 ve sürekli swap kullanımı için uyarı (OPERASYON.md §10)
 
 **Site ile panelin bağlanması**
-- [ ] Cloudflare Pages'te deploy hook oluştur, adresini sunucudaki `.env`'e `SITE_DERLEME_ADRESI` olarak yaz (repoya değil); Pages ortamında `DIYAK_API` ve `DIYAK_API_ZORUNLU=1` tanımla (K-38, K-39)
 
 ### Operasyon kayıtları
 
@@ -78,6 +77,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Site canlıda** (2026-12-14): Cloudflare Pages (kök `frontend`, `npm run build`, `dist`, `NODE_VERSION=22`, `DIYAK_API`, `DIYAK_API_ZORUNLU=1`), `diyak.org.tr` ve `www.` bağlandı, panelin deploy hook'u `SITE_DERLEME_ADRESI`'nde (denendi: HTTP 200, derleme başladı). Not: `*.pages.dev` adresleri Türkiye'deki sağlayıcılarda engelli; site yalnızca kendi alan adıyla paylaşılır
 - [x] **Panel canlıda** (2026-12-14): `/opt/diyak`, `.env` (alan adları, VPN ağı, SMTP), `secrets/`, Caddy ve Let's Encrypt (`panel.`, `form.`; DNS only), Admin yalnızca VPN'den, deneme e-postası, ilk Başkan daveti. Konteyner kullanıcısının grubu 10001 yapıldı (#97; gizli dosyalar okunamıyordu)
 - [x] **Yedek kuruldu:** `alicilar.txt` (şimdilik bir anahtar), cron (saatlik, günlük, aylık), `yedekci` (yalnızca VPN'den, salt okunur), ilk elle yedek; bir geliştirici bilgisayarına her gün 10:00'da VPN üzerinden çekiliyor
 - [x] **Aydınlatma metni kararı** (kullanıcı, 2026-12-14): bütün formlarda Fırat Üniversitesi'nin "Öğrenci Topluluğu Üyesi İlgili Kişi Aydınlatma Metni" kullanılır (migration ile yüklü); etkinlik formları için ayrı metin yazılmaz
