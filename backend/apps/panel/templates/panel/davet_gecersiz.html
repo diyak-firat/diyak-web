@@ -2,6 +2,6 @@
 {% block baslik %}Davet geçersiz · DİYAK Panel{% endblock %}
 {% block icerik %}
 <h1>Davet bağlantısı geçersiz</h1>
-<p>Bu bağlantı kullanılmış, süresi dolmuş (davetler 48 saat geçerlidir) veya yanlış kopyalanmış olabilir. Sizi davet eden kişiden yeni bir davet isteyin.</p>
-<p><a href="{% url 'panel:giris' %}">Zaten hesabınız varsa giriş yapın</a></p>
+<p><strong>Şifrenizi az önce belirlediyseniz hesabınız açılmıştır.</strong> <a href="{% url 'panel:giris' %}">Giriş sayfasından</a> e-postanız ve şifrenizle girin; iki adımlı doğrulama kurulumu oradan devam eder.</p>
+<p>Henüz şifre belirlemediyseniz bu bağlantı kullanılmış, süresi dolmuş (davetler 48 saat geçerlidir) veya yanlış kopyalanmış olabilir. Sizi davet eden kişiden yeni bir davet isteyin.</p>
 {% endblock %}

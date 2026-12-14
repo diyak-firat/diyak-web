@@ -378,6 +378,14 @@ button:disabled:hover {
   color: var(--placeholder);
   cursor: not-allowed;
 }
+/* Gönderilmekte olan form (tek_gonderim.js): düğme bekliyor görünür */
+button[aria-disabled='true'],
+button[aria-disabled='true']:hover {
+  background: var(--chip);
+  border-color: var(--line-strong);
+  color: var(--muted);
+  cursor: progress;
+}
 .dugme-ikincil {
   background: transparent;
   color: var(--navy);
