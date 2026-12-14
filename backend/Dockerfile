@@ -27,4 +27,4 @@ USER diyak
 EXPOSE 8000
 # Statik dosyalar her başlangıçta `static` volume'üne toplanır; Caddy oradan sunar (Caddyfile).
 # Derleme sırasında yapılamaz: ayarlar şifreleri (secrets) okur.
-CMD ["sh", "-c", "python manage.py collectstatic --noinput -v 0 && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --access-logfile -"]
+CMD ["sh", "-c", "python manage.py collectstatic --noinput -v 0 && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --access-logfile - --logger-class config.kayit.GunicornKayitci"]

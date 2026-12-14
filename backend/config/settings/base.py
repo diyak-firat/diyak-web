@@ -205,7 +205,9 @@ CACHES = {
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    # Davet anahtarı gibi gizli adres parçaları kayda yazılmaz (config/kayit.py).
+    "filters": {"gizli_yol": {"()": "config.kayit.GizliYolSuzgeci"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "filters": ["gizli_yol"]}},
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {"axes": {"level": "ERROR"}},
 }

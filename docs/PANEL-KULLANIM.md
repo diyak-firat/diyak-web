@@ -36,7 +36,7 @@ Panelde kendi kendine kayıt yoktur. Hesaplar yalnızca davetle açılır.
    - Uzun bir cümle iyi bir şifredir: `kahvaltida-iki-simit-yedim`.
 4. "Hesabı aç"a basın. Sizi iki adımlı doğrulama kurulumu karşılar (sonraki bölüm).
 
-Bağlantının süresi dolduysa veya "Davet bağlantısı geçersiz" görüyorsanız sizi davet eden kişiden yeni bir davet isteyin. Davet bağlantısını kimseyle paylaşmayın; bağlantıyı açan kişi hesabı sizin adınıza açabilir.
+Şifrenizi belirledikten hemen sonra "Davet bağlantısı geçersiz" görürseniz hesabınız büyük ihtimalle açılmıştır (form iki kez gönderilmiş olabilir): giriş sayfasından e-postanız ve şifrenizle girin, iki adımlı doğrulama kurulumu oradan devam eder. Henüz şifre belirlemediyseniz ve bağlantının süresi dolduysa sizi davet eden kişiden yeni bir davet isteyin. Davet bağlantısını kimseyle paylaşmayın; bağlantıyı açan kişi hesabı sizin adınıza açabilir.
 
 ## 3. İki adımlı doğrulamayı (2FA) kurmak
 
