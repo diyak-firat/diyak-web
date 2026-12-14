@@ -2,7 +2,7 @@
 
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
-**Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Sıradakiler: üyelik formu, ikinci yedek anahtarı, gerçek içerik.
+**Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Sıradakiler: ikinci yedek anahtarı, hesapların topluluğa devri, gerçek içerik, ilk geri yükleme provası.
 **Son güncelleme:** 2026-12-14
 
 ## Şu an
@@ -30,7 +30,6 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 **Gerçek içerik ve görseller**
 - [ ] Topluluğun İngilizce adını yönetimle netleştir (şu an "Natural Language Processing and Artificial Intelligence Research Society"; `frontend/src/i18n/en.ts`) ve İngilizce metinleri bir kez daha gözden geçir
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
-- [ ] **Canlıya geçerken üyelik formu:** panelde başlığı tam olarak "Üyelik kaydı" olan formu aç ve yayına al (adres başlıktan üretilir: `form.<alan-adi>/kayit/uyelik-kaydi/`; sitedeki "Üye kayıt formu" düğmesi buraya gider, `site.ts`, `uyeKayitFormu`). Sınıf sorusunda Mezun seçeneği olmaz (tüzük: mezunlar üye olamaz); aydınlatma metni üniversitenin üye metniyle
 - [ ] Örnek gündem gönderilerini ve blog yazısını (`ornek: true`) gerçek içerikle değiştir
 - [ ] Akademik danışman ve ekip üyelerinin gerçek bilgilerini (yazılı yayın onayıyla) panelin Ekip ekranından gir; `ekip.json` yer tutucu kalır
 - [ ] Kuruluş yılını ve Hakkımızda metnini yönetimle son kez gözden geçir
@@ -74,6 +73,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Çalışan sistemin ilk günü** (2026-12-14): Başkan ve Başkan Yardımcısı hesapları ve 2FA, "Üyelik kaydı" formu yayında (`form.diyak.org.tr/kayit/uyelik-kaydi/`, FÜ aydınlatma metni), ilk günlük yedek alındı ve bilgisayara çekildi. Davet formunun çift gönderimi düzeltildi, kayıtlarda davet anahtarı gizlendi (#102)
 - [x] **İzleme** (healthchecks.io, topluluğun hesabı): saatlik, günlük ve aylık yedek, gece görevleri (`GECE_IZLEME_ADRESI`) ve bilgisayara çekme; sinyal gelmezse e-posta. `www.` → kök alan adı yönlendirmesi (301)
 - [x] **Site canlıda** (2026-12-14): Cloudflare Pages (kök `frontend`, `npm run build`, `dist`, `NODE_VERSION=22`, `DIYAK_API`, `DIYAK_API_ZORUNLU=1`), `diyak.org.tr` ve `www.` bağlandı, panelin deploy hook'u `SITE_DERLEME_ADRESI`'nde (denendi: HTTP 200, derleme başladı). Not: `*.pages.dev` adresleri Türkiye'deki sağlayıcılarda engelli; site yalnızca kendi alan adıyla paylaşılır
 - [x] **Panel canlıda** (2026-12-14): `/opt/diyak`, `.env` (alan adları, VPN ağı, SMTP), `secrets/`, Caddy ve Let's Encrypt (`panel.`, `form.`; DNS only), Admin yalnızca VPN'den, deneme e-postası, ilk Başkan daveti. Konteyner kullanıcısının grubu 10001 yapıldı (#97; gizli dosyalar okunamıyordu)
