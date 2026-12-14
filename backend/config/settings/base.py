@@ -110,6 +110,9 @@ SORUN_BILDIRIM_SINIRI = int(env("SORUN_BILDIRIM_SINIRI", "5"))
 # Panelin e-postalarına verilen yanıtların gideceği adres (Reply-To). Gönderen adresinin gelen kutusu
 # yoktur (noreply); yanıt bu adrese gider. Boşsa başlık eklenmez.
 EPOSTA_YANIT_ADRESI = env("EPOSTA_YANIT_ADRESI", "").strip()
+# Yönetim Kurulu'na giden "onay bekliyor" bildirimini almayacak adresler (virgülle). Başka kimse
+# onaylıyorsa bildirimin kotadan yemesini önler; kişinin rolü ve yetkileri değişmez.
+YK_BILDIRIMI_HARIC = frozenset(a.strip().lower() for a in env("YK_BILDIRIMI_HARIC", "").split(",") if a.strip())
 # Gece görevleri (gece_zamanlayici): her gün bu saatte (Türkiye saati, SS:DD). Yedekler saat başında
 # alındığından buçukta çalışır. İzleme adresi (healthchecks.io vb.) gizlidir, yalnızca sunucudaki .env'de.
 GECE_SAATI = env("GECE_SAATI", "03:30")

@@ -48,7 +48,8 @@ def _yk_epostalari(haric=None) -> list[str]:
     sorgu = RolAtamasi.objects.etkin().filter(rol=Rol.YONETIM_KURULU)
     if haric is not None:
         sorgu = sorgu.exclude(kullanici=haric)
-    return sorted(set(sorgu.values_list("kullanici__email", flat=True)))
+    adresler = set(sorgu.values_list("kullanici__email", flat=True))
+    return sorted(a for a in adresler if a.lower() not in settings.YK_BILDIRIMI_HARIC)
 
 
 def onay_epostasi_gonder(nesne, gonderen=None, tur="duyuru", adres_adi="panel:duyuru", baslik=None) -> None:
