@@ -2,64 +2,57 @@
 
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
-**Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Sıradakiler: ikinci yedek anahtarı, hesapların topluluğa devri, gerçek içerik, ilk geri yükleme provası.
+**Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Tam açılıştan önceki işler: "Sıradaki", A bölümü.
 **Son güncelleme:** 2026-12-14
 
 ## Şu an
 
-- [x] **Blog** (K-40): panelde `blog` uygulaması, Blog ekranı, kod bloklu editör, `/api/blog/`, Yardım; sitede `/blog` listesi (konu süzgeci), yazı sayfası (makale künyesi, yazar), kod renklendirme ve Kopyala düğmesi, menü, `/blog/rss.xml`
-- [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası
-- [x] **A5 · Yanıtlar ve saklama**: yanıt tablosu (arama, durum süzgeci, sayfalama), durum ve katılım işaretleme, katılmama notu, CSV (formül enjeksiyonu korumalı, BOM), tek yanıt silme (YK, onay penceresi), görüntüleme / CSV / silme işlem kaydında; gece görevi: kapanışı geçen formu kapatma, silinme tarihi gelen yanıtları silme ve arşivleme, kapanışsız formda yanıt başına saklama
-- [x] **A6 · Cilalama**: ana ekranda açık formlar ve doluluk, aydınlatma metni ekranı, Sorun bildir, panelde Yardım (9 anlatım, sahte veriyle ekran görüntüleri; `araclar/yardim_goruntuleri.py`), `docs/PANEL-KULLANIM.md` sadeleştirildi (giriş, hesap, roller, teknik sorumlu, KVKK; ekran anlatımları Yardım'da)
+- (üzerinde çalışılan iş yok; sıradaki iş "Sıradaki", A listesinden alınır)
 
 ## Sıradaki
 
-**Repo ve yayın**
-- [ ] Organizasyonda en az iki owner (geliştirici + akademik danışman veya bir yönetim kurulu üyesi)
-- [ ] Organizasyon ayarları → Code security: **Secret scanning** ve **Push protection**'ı organizasyon genelinde aç (`diyak-web` reposunda 2026-11-28'de açıldı)
-- [ ] Gizli operasyon bilgileri için yer: organizasyonda private `diyak-ops` reposu veya parola yöneticisi; erişim yalnızca teknik sorumlular ve Başkan
+Önem ve yapılabilme sırasıyla. **A** bitince herkese açık duyuru (tam açılış) yapılabilir; B yönetimle birlikte, C sonra.
 
-**Hesaplar ve e-posta** (servis hesapları tek kişiye bağlı kalmasın)
-- [ ] Topluluğa ait bir e-posta adresi (tercihen Bilgi İşlem'den). Aşağıdaki servis hesaplarının sahibi bu adres olur, kişisel adres olmaz
-- [ ] Hesaplar bu adresle açılır veya ona devredilir: Cloudflare, VPS sağlayıcısı, healthchecks.io, Sentry / uptime izleme, GitHub organizasyonu (fatura ve kurtarma e-postası). Kişisel adresle geçici açılan hesap sonra devredilir
-- [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan): ikinci kişi Owner / Super Admin üye olarak eklenir
-- [ ] 2FA tek kişinin telefonuna bağlı değil: TOTP gizli anahtarı ve kurtarma kodları parola yöneticisinde veya `diyak-ops`'ta, en az iki kişinin erişiminde (repoya asla girmez)
-- [ ] Panelin e-posta gönderimi (SMTP; davet olmadan hesap açılamaz): sağlayıcı SenderTR (yurt içi), 587 + STARTTLS; gelen kutusu yok, gönderen `noreply@diyak.org.tr`, yanıtlar `EPOSTA_YANIT_ADRESI`'ne (Reply-To, topluluğun adresi). DKIM ve DMARC (`p=none`) Cloudflare'de; kök alan adında SPF bilerek yok (dönüş adresi SenderTR'nin `bounce.` alt alanında). Değerler sunucudaki `.env`'de: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DJANGO_DEFAULT_FROM_EMAIL`, `EPOSTA_YANIT_ADRESI`. DMARC ~2027-01-13'te raporlara bakılıp `p=quarantine`'e sıkılaştırılır
-- [ ] Görev devrinde (dönem sonu): ayrılan kişinin servis yetkileri kaldırılır, parola yöneticisindeki ortak şifreler ve kurtarma kodları yenilenir
+### A. Tam açılıştan önce
 
-**Gerçek içerik ve görseller**
-- [ ] Topluluğun İngilizce adını yönetimle netleştir (şu an "Natural Language Processing and Artificial Intelligence Research Society"; `frontend/src/i18n/en.ts`) ve İngilizce metinleri bir kez daha gözden geçir
+1. [ ] **Yedeğin açıldığını dene** (teknik sorumlu): `age -d -i <parolalı anahtar> <gunluk_…dump.age> | head -c 5` → `PGDMP`. Anahtar ve parolanın çalıştığının kanıtı
+2. [ ] **İlk geri yükleme provası** (OPERASYON.md §8): en yeni günlük yedek geçici bir PostgreSQL'e yüklenir, kayıt sayıları bakılır; sonuç aşağıdaki "Operasyon kayıtları"na
+3. [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
+4. [ ] **Erişim izleme:** site veya panel çökerse haber gelsin (healthchecks.io yalnızca yedekleri izliyor). Ücretsiz bir uptime servisinde `diyak.org.tr` ve `panel.diyak.org.tr/api/saglik/`; uyarı topluluğun adresine ve teknik sorumluya
+5. [ ] **E-posta kotası** (geliştirme): SenderTR'nin günlük ve aylık gönderim sınırları öğrenilir; e-postalar önem sırasına konur (1: davet, şifre belirleme, yeni cihaz uyarısı; 2: sorun bildirimi; 3: onay, düzeltme ve silme bildirimleri; 4: rol bitiş hatırlatması), günlük ve aylık sayaç tutulur, sınıra yaklaşınca düşük öncelikliler gönderilmez ve kayda yazılır. Toplu alıcılı bildirimler (Yönetim Kurulu) gerekirse tek e-postada birleştirilir
+6. [ ] **Şifre belirleme bağlantısı** (geliştirme; kullanıcı onayı 2026-12-14): şifresini unutan kişiye teknik sorumlu Kullanıcılar ekranından e-postayla 48 saat geçerli, tek kullanımlık bağlantı gönderir; şifreyi yalnızca kişi belirler, 2FA'ya dokunulmaz, işlem kaydına yazılır. Herkese açık "şifremi unuttum" yok. PANEL.md §9 ve PANEL-KULLANIM §5 güncellenir. O zamana kadar: `manage.py changepassword` ile geçici şifre
+7. [ ] **Hazır Sınıf listesine "5. sınıf" ve "6. sınıf"** (geliştirme; `formlar/sema.py`): tıp, diş, veteriner, eczacılık. Açık "Üyelik kaydı" formuna elle eklendi
+8. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
+   - [ ] Topluluğun e-posta adresi her servisin sahibi veya kurtarma adresi: Cloudflare, VPS sağlayıcısı, SenderTR, healthchecks.io, uptime servisi, GitHub organizasyonu
+   - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan; Owner / Super Admin)
+   - [ ] GitHub organizasyonunda en az iki owner; organizasyon genelinde **Secret scanning** ve **Push protection** (`diyak-web`'de açık)
+   - [ ] Ortak şifreler, 2FA gizli anahtarları ve kurtarma kodları için parola yöneticisi veya private `diyak-ops`; erişim teknik sorumlular ve Başkan (repoya asla girmez)
+9. [ ] **Google'da bulunma** (geliştirme + hesap): site haritası (`sitemap.xml`) ve `robots.txt`; sayfa başlıkları ve açıklamaları gözden geçirilir; topluluk için yapılandırılmış veri (Organization); Google Search Console ve Bing Webmaster Tools'a alan adı doğrulaması (Cloudflare'de TXT kaydı) ve site haritasının gönderilmesi; FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder). Site haritası için Astro eklentisi yeni bağımlılık demek; önce sorulur
+10. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
+11. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
+
+### B. İçerik (yönetimle)
+
+- [ ] Topluluğun İngilizce adı (şu an "Natural Language Processing and Artificial Intelligence Research Society"; `frontend/src/i18n/en.ts`) ve İngilizce metinlerin gözden geçirilmesi
 - [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
-- [ ] Örnek gündem gönderilerini ve blog yazısını (`ornek: true`) gerçek içerikle değiştir
-- [ ] Akademik danışman ve ekip üyelerinin gerçek bilgilerini (yazılı yayın onayıyla) panelin Ekip ekranından gir; `ekip.json` yer tutucu kalır
-- [ ] Kuruluş yılını ve Hakkımızda metnini yönetimle son kez gözden geçir
+- [ ] Kuruluş yılı ve Hakkımızda metni
+- [ ] Akademik danışmanın bilgileri (yazılı yayın onayıyla, Ekip ekranından); `ekip.json` yer tutucu kalır
+- [ ] Repodaki örnek gündem gönderileri ve blog yazısı (`ornek: true`) yalnızca API'siz derlemede görünür; gerçek içerik panelden girilir
 
-## Yayına hazırlanırken
+### C. Daha sonra
 
-Siteyi bir bağlantıyla ekibe/danışmana göstermek gerektiğinde veya alan adı geldiğinde yapılır (K-07 geçerli, yalnızca zamanı ertelendi).
-
-
-## Birikmiş işler
-
-- [ ] **Dosya yedeğinde tekrarsız saklama:** şu an her günlük/aylık/elle yedek `media`'nın tam kopyası (sunucuda ~30 kopya). Değişmeyen dosyaları tekrar saklamayan bir yöntemle aynı geçmiş çok daha az diskle tutulur. Seçenekler: restic veya borg (şifreli, tekrarsız; yeni araç, karar gerekir), `tar --listed-incremental` (yeni araç yok, geri yüklemesi zahmetli). Ne zaman: `media` 300 MB'ı veya disk %60'ı geçince. OPERASYON.md §5, §7, §8 ve yedek betiği birlikte değişir
-- [ ] GitHub Actions'a testleri ekle (ilk testler yazıldığında, `.github/workflows/frontend.yml`)
-
-## Sunucu ve panel
-
-Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/README.md) · Operasyon: [docs/OPERASYON.md](docs/OPERASYON.md).
-
+- [ ] **DMARC sıkılaştırma** (~2027-01-13): SenderTR raporları temizse `_dmarc` kaydında `p=none` → `p=quarantine`
+- [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak; canlının Caddy'si üzerinden `deneme-panel.` adresiyle (OPERASYON.md §12)
+- [ ] İkinci teknik sorumlu: panel hesabı, VPN ve sunucu kullanıcısı (OPERASYON.md §2, "Teknik erişim")
+- [ ] Kalıcı uzak yedek deposu: üniversiteden depolama alanı (bulununca `yedek.env` içindeki `UZAK`)
+- [ ] Sentry; disk %80 ve sürekli swap kullanımı için uyarı (OPERASYON.md §10)
+- [ ] Görev devrinde (dönem sonu): ayrılanın servis yetkileri, VPN ve sunucu erişimi kaldırılır; ortak şifreler ve kurtarma kodları yenilenir; yedek anahtarları güncellenir
 - [ ] Bütçe: giderlerin nereden karşılanacağı (SKS?) ve ödeme yapılan hesapların topluluk adına açılması
 - [ ] Object storage ve dosya yükleme akışı
-- [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
-- [ ] İkinci teknik sorumluyu VPN'e ve sunucuya ekle (OPERASYON.md §2, "Teknik erişim"); acil değil, ikinci kişi belli olunca. Dönem sonunda ayrılanın VPN ve sunucu erişimi kaldırılır
-- [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak (OPERASYON.md §12)
-- [ ] Kalıcı uzak yedek deposu: üniversiteden depolama alanı iste (bulununca `yedek.env` içindeki `UZAK` doldurulur)
-- [ ] Canlıya ilk geçiş kontrol listesi (OPERASYON.md §12)
-- [ ] Deneme ortamının canlının Caddy'si üzerinden açılması (OPERASYON.md §12: ortak `proxy` ağı ve `deneme-panel.` adresi); deneme ortamı kurulurken
-- [ ] İlk geri yükleme provası (OPERASYON.md §8)
-- [ ] Sentry ve uptime izleme; disk %80 ve sürekli swap kullanımı için uyarı (OPERASYON.md §10)
+- [ ] **Dosya yedeğinde tekrarsız saklama:** şu an her günlük/aylık/elle yedek `media`'nın tam kopyası. Seçenekler: restic veya borg (yeni araç, karar gerekir), `tar --listed-incremental`. Ne zaman: `media` 300 MB'ı veya disk %60'ı geçince. OPERASYON.md §5, §7, §8 ve yedek betiği birlikte değişir
+- [ ] GitHub Actions'a frontend testleri (ilk testler yazıldığında, `.github/workflows/frontend.yml`)
 
-**Site ile panelin bağlanması**
+Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/README.md) · Operasyon: [docs/OPERASYON.md](docs/OPERASYON.md).
 
 ### Operasyon kayıtları
 
@@ -73,6 +66,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Panelin e-posta gönderimi:** SenderTR (yurt içi), 587 + STARTTLS; gönderen `noreply@diyak.org.tr` (gelen kutusu yok), yanıtlar `EPOSTA_YANIT_ADRESI`'ne (Reply-To, #96). DKIM ve DMARC (`p=none`) Cloudflare'de; kök alan adında SPF bilerek yok (dönüş adresi SenderTR'nin `bounce.` alt alanında). Değerler sunucudaki `.env`'de
 - [x] **Çalışan sistemin ilk günü** (2026-12-14): Başkan ve Başkan Yardımcısı hesapları ve 2FA, "Üyelik kaydı" formu yayında (`form.diyak.org.tr/kayit/uyelik-kaydi/`, FÜ aydınlatma metni), ilk günlük yedek alındı ve bilgisayara çekildi. Davet formunun çift gönderimi düzeltildi, kayıtlarda davet anahtarı gizlendi (#102)
 - [x] **İzleme** (healthchecks.io, topluluğun hesabı): saatlik, günlük ve aylık yedek, gece görevleri (`GECE_IZLEME_ADRESI`) ve bilgisayara çekme; sinyal gelmezse e-posta. `www.` → kök alan adı yönlendirmesi (301)
 - [x] **Site canlıda** (2026-12-14): Cloudflare Pages (kök `frontend`, `npm run build`, `dist`, `NODE_VERSION=22`, `DIYAK_API`, `DIYAK_API_ZORUNLU=1`), `diyak.org.tr` ve `www.` bağlandı, panelin deploy hook'u `SITE_DERLEME_ADRESI`'nde (denendi: HTTP 200, derleme başladı). Not: `*.pages.dev` adresleri Türkiye'deki sağlayıcılarda engelli; site yalnızca kendi alan adıyla paylaşılır
@@ -80,6 +74,10 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 - [x] **Yedek kuruldu:** `alicilar.txt` (şimdilik bir anahtar), cron (saatlik, günlük, aylık), `yedekci` (yalnızca VPN'den, salt okunur), ilk elle yedek; bir geliştirici bilgisayarına her gün 10:00'da VPN üzerinden çekiliyor
 - [x] **Aydınlatma metni kararı** (kullanıcı, 2026-12-14): bütün formlarda Fırat Üniversitesi'nin "Öğrenci Topluluğu Üyesi İlgili Kişi Aydınlatma Metni" kullanılır (migration ile yüklü); etkinlik formları için ayrı metin yazılmaz
 - [x] **Sunucu temel kurulumu** (Ubuntu 24.04, 1 vCPU / 2 GB / 25 GB): SSH yalnızca anahtarla ve root girişi kapalı, UFW (dışarıya 80, 443, 51820/udp), 2 GB swap, Docker, saat dilimi, `/yedek` ve `/opt/diyak`; WireGuard VPN kuruldu, SSH artık yalnızca VPN'den. Kişi ekleme ve çıkarma OPERASYON.md §2'de
+- [x] **Blog** (K-40): panelde `blog` uygulaması, Blog ekranı, kod bloklu editör, `/api/blog/`, Yardım; sitede `/blog` listesi (konu süzgeci), yazı sayfası (makale künyesi, yazar), kod renklendirme ve Kopyala düğmesi, menü, `/blog/rss.xml`
+- [x] **A4 · Etkinlikler ve formlar** (PANEL.md §12; K-29–K-35): etkinlik duyuruda, form oluşturucu, onay, paylaşım, formun doldurulan sayfası
+- [x] **A5 · Yanıtlar ve saklama**: yanıt tablosu (arama, durum süzgeci, sayfalama), durum ve katılım işaretleme, katılmama notu, CSV (formül enjeksiyonu korumalı, BOM), tek yanıt silme (YK, onay penceresi), görüntüleme / CSV / silme işlem kaydında; gece görevi: kapanışı geçen formu kapatma, silinme tarihi gelen yanıtları silme ve arşivleme, kapanışsız formda yanıt başına saklama
+- [x] **A6 · Cilalama**: ana ekranda açık formlar ve doluluk, aydınlatma metni ekranı, Sorun bildir, panelde Yardım (9 anlatım, sahte veriyle ekran görüntüleri; `araclar/yardim_goruntuleri.py`), `docs/PANEL-KULLANIM.md` sadeleştirildi (giriş, hesap, roller, teknik sorumlu, KVKK; ekran anlatımları Yardım'da)
 - [x] Alan adı `diyak.org.tr` (DNS Cloudflare'de), yurt içi tek sunucu (Ubuntu 24.04; canlı ve deneme aynı sunucuda), SMTP sağlayıcısı SenderTR; `astro.config.mjs` `site` değeri güncellendi
 - [x] **E-posta hatası işlemi bozmaz:** SMTP'ye ulaşılamazsa giriş, davet, onaya gönderme ve şifre değiştirme tamamlanır, e-posta yalnızca gitmez (kayda alıcı adresi yazılmaz); davet ve sorun bildiriminde ekranda söylenir. SMTP zaman aşımı 10 sn, 465 portu da desteklenir; ayarlar `.env.example`'da
 - [x] **Küçük sunucu hazırlığı** (1 vCPU / 2 GB / 25 GB ölçümü): görsel işlemenin bellek sınırları (#91, K-46: 25 MP, WebP 12 MP, JPEG `draft`, aynı anda tek görsel); Docker kayıtları servis başına 3 × 10 MB; yayın betiği başarılı yayından sonra eski imajları ve haftalık derleme önbelleğini siler; OPERASYON.md'de swap ve disk/bellek bakımı
