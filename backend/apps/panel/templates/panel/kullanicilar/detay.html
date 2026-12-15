@@ -62,6 +62,7 @@
     {% if teknik and kilitli %}
     <form method="post" action="{% url 'panel:kullanici_kilidi_ac' hedef.pk %}">{% csrf_token %}<button type="submit" class="dugme-ikincil">Giriş kilidini aç</button></form>
     {% endif %}
+    {% if teknik and hedef.is_active %}<a class="dugme dugme-ikincil" href="{% url 'panel:kullanici_sifre_baglantisi' hedef.pk %}">Şifre belirleme bağlantısı gönder</a>{% endif %}
     {% if teknik and iki_adim_kurulu %}<a class="dugme dugme-ikincil" href="{% url 'panel:kullanici_iki_adim_sifirla' hedef.pk %}">2FA'yı sıfırla</a>{% endif %}
     {% if kapatabilir %}<a class="dugme dugme-ikincil" href="{% url 'panel:kullanici_kapat' hedef.pk %}">Hesabı kapat</a>{% endif %}
   </div>

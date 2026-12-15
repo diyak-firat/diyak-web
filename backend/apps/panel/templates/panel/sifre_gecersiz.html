@@ -1,0 +1,7 @@
+{% extends "panel/_giris_kalibi.html" %}
+{% block baslik %}Bağlantı geçersiz · DİYAK Panel{% endblock %}
+{% block icerik %}
+<h1>Şifre belirleme bağlantısı geçersiz</h1>
+<p><strong>Şifrenizi az önce belirlediyseniz işlem tamamlanmıştır.</strong> <a href="{% url 'panel:giris' %}">Giriş sayfasından</a> e-postanız ve yeni şifrenizle girin.</p>
+<p>Henüz şifre belirlemediyseniz bu bağlantı kullanılmış, süresi dolmuş (bağlantılar 48 saat geçerlidir), yerine yenisi gönderilmiş veya yanlış kopyalanmış olabilir. Teknik sorumludan yeni bir bağlantı isteyin.</p>
+{% endblock %}

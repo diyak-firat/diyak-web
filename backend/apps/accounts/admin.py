@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
 from .forms import KullaniciDegistirmeFormu, KullaniciOlusturmaFormu
-from .models import Davet, Kullanici, RolAtamasi
+from .models import Davet, Kullanici, RolAtamasi, SifreBelirleme
 
 
 @admin.register(Kullanici)
@@ -47,4 +47,10 @@ class RolAtamasiAdmin(SaltOkunurAdmin):
 class DavetAdmin(SaltOkunurAdmin):
     list_display = ["eposta", "rol", "gorev_adi", "olusturma", "kullanildi", "davet_eden"]
     list_filter = ["rol"]
+    exclude = ["token_ozeti"]
+
+
+@admin.register(SifreBelirleme)
+class SifreBelirlemeAdmin(SaltOkunurAdmin):
+    list_display = ["kullanici", "olusturma", "kullanildi", "olusturan"]
     exclude = ["token_ozeti"]

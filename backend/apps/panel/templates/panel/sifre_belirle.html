@@ -1,0 +1,12 @@
+{% extends "panel/_giris_kalibi.html" %}
+{% block baslik %}Şifre belirleyin · DİYAK Panel{% endblock %}
+{% block icerik %}
+<h1>Şifre belirleyin</h1>
+<p><strong>{{ kayit.kullanici.email }}</strong> hesabı için yeni şifrenizi yazın. Bağlantı {{ kayit.son_gecerlilik|date:"j F Y H:i" }} tarihine kadar geçerlidir.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "panel/_form_alanlari.html" %}
+  <button type="submit">Şifreyi kaydet</button>
+</form>
+<p class="ikincil">İki adımlı doğrulama değişmez: girişte yine telefonunuzdaki kodu yazacaksınız. Telefonunuzu da kaybettiyseniz teknik sorumluya söyleyin.</p>
+{% endblock %}

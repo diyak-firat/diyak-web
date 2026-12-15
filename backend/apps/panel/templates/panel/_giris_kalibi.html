@@ -4,6 +4,11 @@
 {% block govde %}
 <main id="icerik" class="giris-kutusu">
   <p class="giris-marka">DİYAK Panel</p>
+  {% if messages %}
+  <ul class="bildirimler" role="status">
+    {% for m in messages %}<li class="bildirim">{{ m }}</li>{% endfor %}
+  </ul>
+  {% endif %}
   {% block icerik %}{% endblock %}
 </main>
 <script src="{% static 'panel/tek_gonderim.js' %}" defer></script>

@@ -15,7 +15,7 @@ from django.utils import timezone
 from apps.denetim.kayit import kaydet
 from apps.denetim.models import Eylem
 
-from .models import GOREV_BASKAN, Davet, Rol, RolAtamasi
+from .models import GOREV_BASKAN, Davet, Rol, RolAtamasi, SifreBelirleme
 from .yetki import hesabi_kapatabilir_mi, rol_atayabilir_mi, rolunu_degistirebilir_mi, teknik_mi
 
 
@@ -205,3 +205,55 @@ def kilidi_ac(teknik, kullanici) -> None:
         raise PermissionDenied("Hesap kilidini yalnızca teknik sorumlu açabilir.")
     reset(username=kullanici.email.lower())
     kaydet(Eylem.KILIT_ACMA, kullanici=teknik, nesne=kullanici)
+
+
+def sifre_baglantisi_olustur(teknik, kullanici) -> tuple[SifreBelirleme, str]:
+    """Şifre belirleme bağlantısı oluşturur ve belirteci döndürür (yalnızca bir kez; e-postayla gider).
+
+    Yalnızca teknik sorumlu, başka ve açık bir hesap için. Kişinin kullanılmamış eski bağlantıları
+    geçersiz olur. Şifreyi yalnızca kişi belirler; 2FA'ya dokunulmaz.
+    """
+    if not teknik_mi(teknik) or kullanici.pk == teknik.pk:
+        raise PermissionDenied("Şifre belirleme bağlantısını yalnızca teknik sorumlu, başka bir hesap için gönderebilir.")
+    if not kullanici.is_active:
+        raise ValidationError("Kapatılmış bir hesaba şifre belirleme bağlantısı gönderilemez.")
+    token = secrets.token_urlsafe(32)
+    with transaction.atomic():
+        SifreBelirleme.objects.filter(kullanici=kullanici, kullanildi__isnull=True).delete()
+        kayit = SifreBelirleme.objects.create(kullanici=kullanici, token_ozeti=_ozet(token), olusturan=teknik)
+        kaydet(Eylem.SIFRE_BAGLANTISI, kullanici=teknik, nesne=kullanici)
+    return kayit, token
+
+
+def sifre_baglantisi_bul(token: str) -> SifreBelirleme | None:
+    """Geçerli (kullanılmamış, süresi dolmamış, hesabı açık) bağlantıyı döndürür; yoksa ``None``."""
+    if not token:
+        return None
+    kayit = SifreBelirleme.objects.select_related("kullanici").filter(token_ozeti=_ozet(token)).first()
+    if kayit is None or not kayit.gecerli_mi():
+        return None
+    return kayit
+
+
+def sifreyi_belirle(token: str, sifre: str):
+    """Bağlantıyla yeni şifreyi kaydeder, bağlantıyı kapatır, hatalı giriş kilidini kaldırır.
+
+    Şifre değişince kişinin açık oturumları düşer. Geçersiz bağlantıda ``ValidationError``.
+    """
+    from axes.utils import reset
+
+    with transaction.atomic():
+        kayit = (
+            SifreBelirleme.objects.select_for_update().select_related("kullanici").filter(token_ozeti=_ozet(token or "")).first()
+        )
+        if kayit is None or not kayit.gecerli_mi():
+            raise ValidationError("Bağlantı geçersiz veya süresi dolmuş. Teknik sorumludan yenisini isteyin.")
+        kullanici = kayit.kullanici
+        validate_password(sifre, user=kullanici)
+        kullanici.set_password(sifre)
+        kullanici.save(update_fields=["password"])
+        kayit.kullanildi = timezone.now()
+        kayit.save(update_fields=["kullanildi"])
+        kaydet(Eylem.SIFRE_DEGISTIRME, kullanici=kullanici, ayrinti={"kaynak": "sifre_baglantisi"})
+    reset(username=kullanici.email.lower())
+    return kullanici

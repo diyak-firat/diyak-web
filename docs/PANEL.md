@@ -490,6 +490,7 @@ Bu kurallar zorunludur. Gevşetmek için önce kullanıcıya sorulur.
 - Oturum 8 saatte veya 1 saat hareketsizlikte sona erer. Çerezler `Secure`, `HttpOnly`, `SameSite=Lax`.
 - Şifre en az 12 karakter, Django'nun şifre doğrulayıcıları açık (yaygın şifre listesi dahil).
 - Hesaplar davetle açılır. Kendi kendine kayıt olunamaz. Davet bağlantısı tek kullanımlık ve 48 saat geçerli.
+- Herkese açık "şifremi unuttum" yoktur. Şifresini unutan kişiye teknik sorumlu, Kullanıcılar ekranından e-postayla **şifre belirleme bağlantısı** gönderir (K-47): tek kullanımlık, 48 saat geçerli, yalnızca başka ve açık bir hesap için. Şifreyi yalnızca kişi belirler; teknik sorumlu şifreyi görmez veya koymaz. 2FA'ya dokunulmaz. Yeni bağlantı eskisini geçersiz kılar; şifre belirlenince kişinin açık oturumları düşer ve hatalı giriş kilidi kalkar. Bağlantı ve şifre belirleme işlem kaydına yazılır. Davet ve şifre bağlantılarının anahtarı sunucu kayıtlarında gizlenir.
 - Rol atamalarının bitiş tarihi vardır; süresi dolan rol hiçbir yetki vermez.
 
 **Yetki**

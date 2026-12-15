@@ -409,3 +409,14 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Sunucuda aynı anda tek görsel işlenir (dosya kilidi; gunicorn worker'ları arasında da geçerlidir).
 **Gerekçe:** 1 çekirdek / 2 GB sunucu ölçümü (2026-12-13). Açılmış görsel dosya boyutundan bağımsız olarak piksel başına 3–4 bayt tutar; eski kodda 49 MP'lik görsel 400–560 MB, 3,8 MB'lık 49 MP WebP 949 MB kullanıyordu ve 3 worker aynı anda görsel işleyebiliyordu. Yeni kodda 24 MP JPEG 13–43 MB, 24 MP PNG yaklaşık 120–215 MB, 12 MP WebP yaklaşık 190 MB; kilit sayesinde bu tepeler üst üste binmez. Pillow'un WebP çözücüsü açarken görüntüyü birkaç kez kopyaladığı için WebP'nin sınırı düşüktür. HEIC desteklenmez (eklentisi kurulu değil), reddedilir.
 **Bedeli:** Aynı anda yüklenen ikinci görsel bir saniyeden kısa bir süre bekler. 25 MP'den büyük fotoğraflar (ör. 48–50 MP tam çözünürlük modu) ve 12 MP'den büyük WebP'ler reddedilir; kullanıcıya küçültmesi veya JPEG kaydetmesi söylenir.
+
+### K-47 · Şifre belirleme bağlantısı yalnızca teknik sorumludan
+**Tarih:** 2026-12-15
+**Karar:**
+- Herkese açık "şifremi unuttum" yoktur. Şifresini unutan kişiye teknik sorumlu Kullanıcılar ekranından e-postayla şifre belirleme bağlantısı gönderir (`accounts.SifreBelirleme`).
+- Bağlantı tek kullanımlık ve 48 saat geçerlidir; belirtecin yalnızca SHA-256 özeti saklanır (davetteki gibi). Yeni bağlantı kişinin kullanılmamış eski bağlantısını siler. Kapatılmış hesapta bağlantı çalışmaz.
+- Teknik sorumlu kendi hesabına gönderemez. Şifreyi yalnızca kişi belirler; teknik sorumlu şifreyi görmez, koymaz.
+- 2FA'ya dokunulmaz: bağlantı yalnızca şifreyi değiştirir, girişte yine kod istenir. Telefon da kaybolduysa 2FA ayrıca sıfırlanır.
+- Şifre belirlenince kişinin açık oturumları düşer, hatalı giriş kilidi kalkar, "şifreniz değiştirildi" e-postası gider. Bağlantının gönderilmesi (`sifre_baglantisi`) ve şifrenin belirlenmesi (`sifre_degistirme`, `kaynak: sifre_baglantisi`) işlem kaydına yazılır. Bağlantı adresi (`/sifre/<anahtar>/`) sunucu kayıtlarında gizlenir.
+**Gerekçe:** Kullanıcı kararı (2026-12-14). İlk gün bir hesap şifre yazımı yüzünden kilitlendi ve şifre değiştirmenin panelden yolu yoktu (`manage.py changepassword` sunucu erişimi ister). Herkese açık sıfırlama, e-posta adresini bilen herkese bir saldırı yüzeyi açar ve küçük bir ekip için gereksizdir; teknik sorumlu kişiyi zaten tanır.
+**Bedeli:** Teknik sorumlu ulaşılamazsa şifresini unutan kişi bekler. İkinci teknik sorumlu (STATUS C) bu bekleyişi kısaltır.

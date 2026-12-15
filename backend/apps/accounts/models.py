@@ -167,3 +167,44 @@ class Davet(models.Model):
     def gecerli_mi(self, simdi=None) -> bool:
         simdi = simdi or timezone.now()
         return self.kullanildi is None and simdi < self.son_gecerlilik
+
+
+class SifreBelirleme(models.Model):
+    """Şifresini unutan kişiye teknik sorumlunun gönderdiği, tek kullanımlık ve 48 saat geçerli
+    şifre belirleme bağlantısı (PANEL.md §9). Herkese açık "şifremi unuttum" yoktur.
+
+    Davetteki gibi belirtecin kendisi saklanmaz, yalnızca SHA-256 özeti saklanır. 2FA'ya dokunmaz.
+    """
+
+    GECERLILIK = timedelta(hours=48)
+
+    kullanici = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", verbose_name="kullanıcı"
+    )
+    token_ozeti = models.CharField("belirteç özeti", max_length=64, unique=True, editable=False)
+    olusturan = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name="gönderen",
+    )
+    olusturma = models.DateTimeField("oluşturma", auto_now_add=True)
+    kullanildi = models.DateTimeField("kullanıldı", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "şifre belirleme bağlantısı"
+        verbose_name_plural = "şifre belirleme bağlantıları"
+        ordering = ["-olusturma"]
+
+    def __str__(self) -> str:
+        return f"{self.kullanici} · {self.olusturma:%d.%m.%Y %H:%M}"
+
+    @property
+    def son_gecerlilik(self):
+        return self.olusturma + self.GECERLILIK
+
+    def gecerli_mi(self, simdi=None) -> bool:
+        simdi = simdi or timezone.now()
+        return self.kullanildi is None and simdi < self.son_gecerlilik and self.kullanici.is_active

@@ -81,7 +81,7 @@ Ortak kullanılan bilgisayarlarda işiniz bitince menünün altındaki **"Çık�
 **Teknik sorumluya yazın.** Teknik sorumlu, kimliğinizden emin olduktan sonra (yüz yüze ya da bildiği bir telefon numarasından) 2FA'nızı sıfırlar. Sonraki girişinizde şifrenizden sonra yeni bir karekod gelir; [3. bölümdeki](#3-iki-adımlı-doğrulamayı-2fa-kurmak) adımları yeni telefonunuzla tekrarlarsınız.
 
 - Teknik sorumlu sizin şifrenizi öğrenmez ve bilmesine gerek yoktur. Kimse sizden şifrenizi veya doğrulama kodunuzu istemez; isteyen olursa bu bir dolandırıcılık girişimidir.
-- Şifrenizi unuttuysanız da teknik sorumluya yazın.
+- **Şifrenizi unuttuysanız** teknik sorumluya yazın. Teknik sorumlu e-postanıza 48 saat geçerli, tek kullanımlık bir **şifre belirleme bağlantısı** gönderir. Bağlantıyı açın, yeni şifrenizi iki kez yazın, ardından giriş sayfasından yeni şifrenizle girin. İki adımlı doğrulama değişmez: girişte yine telefonunuzdaki kodu yazarsınız. Hatalı denemeler yüzünden giriş kilitlendiyse şifreyi belirleyince kilit de kalkar. Bağlantıyı kimseyle paylaşmayın.
 - Eski telefonunuz hâlâ elinizdeyse, sıfırlamadan sonra uygulamadaki eski "DİYAK Panel" hesabını silebilirsiniz.
 
 ## 6. Roller: kim ne yapabilir
@@ -133,7 +133,8 @@ Topluluktan ayrılan veya panele artık girmemesi gereken kişi için: kişi say
 ### Yalnızca teknik sorumlu için
 
 - **2FA'yı sıfırla:** telefonunu kaybeden kişi için ([5. bölüm](#5-telefonunuz-kaybolursa-veya-değişirse)). **Önce kişinin kimliğinden emin olun.** Kendi 2FA'nızı sıfırlayamazsınız; bunu diğer teknik sorumlu yapar.
-- **Giriş kilidini aç:** art arda hatalı şifre nedeniyle kilitlenen hesap için. Kişi sayfasında "Giriş kilidi: Kilitli" yazıyorsa düğme görünür.
+- **Giriş kilidini aç:** art arda hatalı şifre nedeniyle kilitlenen hesap için. Kişi sayfasında "Giriş kilidi: Kilitli" yazıyorsa düğme görünür. Kişi şifresini hatırlıyorsa bu yeter.
+- **Şifre belirleme bağlantısı gönder:** şifresini unutan kişi için ([5. bölüm](#5-telefonunuz-kaybolursa-veya-değişirse)). Kişi sayfası → düğme → onay. Kişinin e-postasına 48 saat geçerli, tek kullanımlık bir bağlantı gider; yeni şifreyi kişi kendisi belirler, siz görmezsiniz. Yalnızca kişi unuttuğunu size kendisi söylediyse gönderin. Yeniden gönderirseniz eski bağlantı geçersiz olur. Kendi hesabınız için gönderemezsiniz; Hesabım → Şifremi değiştir'i kullanın ya da diğer teknik sorumludan isteyin.
 - **Sorun bildirimleri:** panelin her sayfasındaki **Sorun bildir** e-postayla etkin teknik sorumlulara gelir. E-postada sayfa yolu, kişi, saat ve tarayıcı bulunur. Bildirimde kişisel veri varsa sorunu çözdükten sonra e-postayı silin.
 
 Bu işlemlerin hepsi işlem kaydına yazılır.
@@ -142,7 +143,7 @@ Bu işlemlerin hepsi işlem kaydına yazılır.
 
 Yönetim Kurulu, Danışman ve Teknik sorumlu görür. Kim, neyi, ne zaman yaptı:
 
-- **Hesap olayları:** girişler, hatalı denemeler, yeni cihazdan girişler, davetler, rol atama ve kaldırmalar, hesap kapatmalar, 2FA sıfırlamaları, şifre değişiklikleri.
+- **Hesap olayları:** girişler, hatalı denemeler, yeni cihazdan girişler, davetler, rol atama ve kaldırmalar, hesap kapatmalar, 2FA sıfırlamaları, şifre belirleme bağlantıları, şifre değişiklikleri.
 - **İçerik olayları:** onaya gönderme, onaylama, düzeltme isteme, yayımlama ve yayından kaldırma, silme ve silme istekleri, sıralama.
 - **Form ve veri olayları:** formu açma ve kapama, yanıtları görüntüleme ve CSV indirme, yanıt silme, aydınlatma metni değişiklikleri, sorun bildirimleri (metni değil, yalnızca olayı).
 

@@ -42,6 +42,17 @@ def davet_epostasi_gonder(davet, token: str) -> bool:
     return gonder("DİYAK Panel daveti", metin, [davet.eposta])
 
 
+def sifre_baglantisi_epostasi_gonder(kayit, token: str) -> bool:
+    metin = render_to_string(
+        "panel/eposta/sifre_belirleme.txt",
+        {
+            "baglanti": settings.PANEL_ADRESI + reverse("panel:sifre_baglantisi", args=[token]),
+            "son_gecerlilik": kayit.son_gecerlilik,
+        },
+    )
+    return gonder("DİYAK Panel: şifre belirleme bağlantısı", metin, [kayit.kullanici.email])
+
+
 def _yk_epostalari(haric=None) -> list[str]:
     from apps.accounts.models import Rol, RolAtamasi
 
