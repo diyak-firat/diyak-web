@@ -3,9 +3,12 @@
 from base64 import b32encode
 
 import segno
+from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
+from django.utils import timezone
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -23,11 +26,13 @@ from apps.denetim.models import Eylem
 
 from .cihaz import cihazi_tani
 from .erisim import ikinci_adim_adresi, onayli_cihazi_var, panel_gerekli
-from .forms import DavetKabulFormu, GirisFormu, KodFormu
+from .eposta import gonder
+from .forms import DavetKabulFormu, GirisFormu, KodFormu, SifreBelirlemeFormu
 from .middleware import OTURUM_DOLDU
 
 SONRAKI = "panel_sonraki"
 DAVET = "panel_davet"
+SIFRE_BAGLANTISI = "panel_sifre_baglantisi"
 
 
 def _sonraki_adres(request) -> str:
@@ -157,6 +162,40 @@ def davet_kabul(request):
             login(request, kullanici, backend="django.contrib.auth.backends.ModelBackend")
             return redirect("panel:kurulum")
     return render(request, "panel/davet_kabul.html", {"form": form, "davet": davet_kaydi})
+
+
+@never_cache
+def sifre_baglantisi(request, token: str):
+    """Davetteki gibi: belirteç oturuma alınır ve adres çubuğundan silinir."""
+    if servisler.sifre_baglantisi_bul(token) is None:
+        return render(request, "panel/sifre_gecersiz.html", status=404)
+    if request.user.is_authenticated:
+        logout(request)
+    request.session[SIFRE_BAGLANTISI] = token
+    return redirect("panel:sifre_belirle")
+
+
+@never_cache
+@sensitive_post_parameters("sifre1", "sifre2")
+def sifre_belirle(request):
+    token = request.session.get(SIFRE_BAGLANTISI, "")
+    kayit = servisler.sifre_baglantisi_bul(token)
+    if kayit is None:
+        request.session.pop(SIFRE_BAGLANTISI, None)
+        return render(request, "panel/sifre_gecersiz.html", status=404)
+    form = SifreBelirlemeFormu(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            kullanici = servisler.sifreyi_belirle(token, form.cleaned_data["sifre1"])
+        except ValidationError as hata:
+            form.add_error("sifre1", hata)
+        else:
+            request.session.pop(SIFRE_BAGLANTISI, None)
+            metin = render_to_string("panel/eposta/sifre_degisti.txt", {"zaman": timezone.localtime()})
+            gonder("DİYAK Panel: şifreniz değiştirildi", metin, [kullanici.email])
+            messages.success(request, "Şifreniz belirlendi. E-postanız ve yeni şifrenizle giriş yapın.")
+            return redirect("panel:giris")
+    return render(request, "panel/sifre_belirle.html", {"form": form, "kayit": kayit})
 
 
 def _satir(tur, baslik, adres, kisi, zaman, nesne=None) -> dict:

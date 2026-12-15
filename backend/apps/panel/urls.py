@@ -12,6 +12,8 @@ urlpatterns = [
     path("cikis/", views.cikis, name="cikis"),
     path("davet/", views.davet_kabul, name="davet_kabul"),
     path("davet/<str:token>/", views.davet, name="davet"),
+    path("sifre/", views.sifre_belirle, name="sifre_belirle"),
+    path("sifre/<str:token>/", views.sifre_baglantisi, name="sifre_baglantisi"),
     path("duyurular/", duyurular.liste, name="duyurular"),
     path("duyurular/yeni/", duyurular.yeni, name="duyuru_yeni"),
     path("duyurular/<int:pk>/", duyurular.detay, name="duyuru"),
@@ -121,5 +123,6 @@ urlpatterns = [
     path("kullanicilar/<int:pk>/roller/<int:atama_pk>/kaldir/", kullanicilar.rol_kaldir, name="kullanici_rol_kaldir"),
     path("kullanicilar/<int:pk>/kapat/", kullanicilar.kapat, name="kullanici_kapat"),
     path("kullanicilar/<int:pk>/iki-adim-sifirla/", kullanicilar.iki_adim_sifirla, name="kullanici_iki_adim_sifirla"),
+    path("kullanicilar/<int:pk>/sifre-baglantisi/", kullanicilar.sifre_baglantisi, name="kullanici_sifre_baglantisi"),
     path("kullanicilar/<int:pk>/kilidi-ac/", kullanicilar.kilidi_ac, name="kullanici_kilidi_ac"),
 ]

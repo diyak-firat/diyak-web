@@ -1,0 +1,11 @@
+{% autoescape off %}Merhaba,
+
+DİYAK yönetim panelindeki hesabınız için teknik sorumlu bir şifre belirleme bağlantısı gönderdi. Yeni şifrenizi bu bağlantıdan belirleyin:
+{{ baglanti }}
+
+Bağlantı tek kullanımlıktır ve {{ son_gecerlilik|date:"j F Y H:i" }} tarihine kadar geçerlidir. Şifrenizi belirleyene kadar eski şifreniz çalışmaya devam eder. İki adımlı doğrulama değişmez.
+
+Bunu siz istemediyseniz bağlantıyı kullanmayın ve teknik sorumluya haber verin.
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

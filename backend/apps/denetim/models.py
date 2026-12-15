@@ -21,6 +21,7 @@ class Eylem(models.TextChoices):
     KILIT_ACMA = "kilit_acma", "Hesap kilidini açma"
     HESAP_KAPATMA = "hesap_kapatma", "Hesap kapatma"
     SIFRE_DEGISTIRME = "sifre_degistirme", "Şifre değiştirme"
+    SIFRE_BAGLANTISI = "sifre_baglantisi", "Şifre belirleme bağlantısı"
     ONAYA_GONDERME = "onaya_gonderme", "Onaya gönderme"
     ONAYLAMA = "onaylama", "Onaylama"
     DUZELTME_ISTEME = "duzeltme_isteme", "Düzeltme isteme"

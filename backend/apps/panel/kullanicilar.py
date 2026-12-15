@@ -19,7 +19,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from apps.accounts import servisler, yetki
 from apps.accounts.models import ATAMA_YETKILI_GOREVLER, Davet, RolAtamasi
 
-from .eposta import davet_epostasi_gonder
+from .eposta import davet_epostasi_gonder, sifre_baglantisi_epostasi_gonder
 from .erisim import panel_gerekli
 from .forms import DavetFormu, RolAtamaFormu
 
@@ -207,6 +207,33 @@ def iki_adim_sifirla(request, pk: int):
         "karekod okutması istenecek. Bunu yalnızca kişinin kimliğinden emin olduktan sonra yapın "
         "(ör. yüz yüze veya bildiğiniz bir telefon numarasından).",
         "2FA'yı sıfırla",
+    )
+
+
+@yonetici_gerekli
+def sifre_baglantisi(request, pk: int):
+    hedef = _hedef(pk)
+    if not yetki.teknik_mi(request.user) or hedef.pk == request.user.pk or not hedef.is_active:
+        raise PermissionDenied
+    if request.method == "POST":
+        kayit, token = servisler.sifre_baglantisi_olustur(request.user, hedef)
+        if sifre_baglantisi_epostasi_gonder(kayit, token):
+            messages.success(request, f"Şifre belirleme bağlantısı {hedef.email} adresine gönderildi. Bağlantı 48 saat geçerli.")
+        else:
+            messages.error(
+                request,
+                f"Bağlantı oluşturuldu ama e-posta {hedef.email} adresine gönderilemedi. Bir süre sonra yeniden "
+                "gönderin; eski bağlantı kendiliğinden geçersiz olur.",
+            )
+        return redirect("panel:kullanici", pk=hedef.pk)
+    return _onay_sayfasi(
+        request,
+        hedef,
+        "Şifre belirleme bağlantısı gönder",
+        f"{hedef.email} adresine 48 saat geçerli, tek kullanımlık bir bağlantı gidecek; yeni şifreyi kişi kendisi "
+        "belirleyecek. Mevcut şifresi o zamana kadar çalışmaya devam eder, 2FA değişmez. Bunu yalnızca kişi "
+        "şifresini unuttuğunu size kendisi söylediyse yapın.",
+        "Bağlantıyı gönder",
     )
 
 

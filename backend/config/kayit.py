@@ -1,7 +1,7 @@
 """Kayıtlarda (günlük) gizli adres parçalarının gizlenmesi.
 
-Davet bağlantısı (`/davet/<anahtar>/`) 48 saat boyunca hesap açmaya yarar; anahtar sunucunun istek
-kayıtlarına ve Django'nun "Not Found" uyarısına yazılmamalı (PANEL.md §9). Gizlenen parça ``***`` olur.
+Davet (`/davet/<anahtar>/`) ve şifre belirleme (`/sifre/<anahtar>/`) bağlantıları 48 saat geçerlidir;
+anahtar sunucunun istek kayıtlarına ve Django'nun "Not Found" uyarısına yazılmamalı (PANEL.md §9). Gizlenen parça ``***`` olur.
 
 - ``GizliYolSuzgeci``: Django günlüğü (``LOGGING``) için süzgeç.
 - ``GunicornKayitci``: gunicorn istek kaydı için (``--logger-class config.kayit.GunicornKayitci``).
@@ -10,7 +10,7 @@ kayıtlarına ve Django'nun "Not Found" uyarısına yazılmamalı (PANEL.md §9)
 import logging
 import re
 
-_DAVET = re.compile(r"(/davet/)[^/?#\s\"]+")
+_DAVET = re.compile(r"(/(?:davet|sifre)/)[^/?#\s\"]+")
 
 
 def gizle(metin: str) -> str:

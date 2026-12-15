@@ -29,9 +29,7 @@ class KodFormu(forms.Form):
         return self.cleaned_data["kod"].strip()
 
 
-class DavetKabulFormu(forms.Form):
-    ad = forms.CharField(label="Ad", max_length=150)
-    soyad = forms.CharField(label="Soyad", max_length=150)
+class SifreBelirlemeFormu(forms.Form):
     sifre1 = forms.CharField(
         label="Şifre",
         strip=False,
@@ -47,6 +45,13 @@ class DavetKabulFormu(forms.Form):
         if temiz.get("sifre1") and temiz.get("sifre1") != temiz.get("sifre2"):
             self.add_error("sifre2", "İki şifre aynı değil.")
         return temiz
+
+
+class DavetKabulFormu(SifreBelirlemeFormu):
+    field_order = ["ad", "soyad", "sifre1", "sifre2"]
+
+    ad = forms.CharField(label="Ad", max_length=150)
+    soyad = forms.CharField(label="Soyad", max_length=150)
 
 
 class _RolAlanlari(forms.Form):
