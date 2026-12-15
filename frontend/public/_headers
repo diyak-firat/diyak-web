@@ -10,3 +10,8 @@
 /medya/kaynaklar/*
   Content-Disposition: attachment
   Content-Security-Policy: default-src 'none'; sandbox
+
+# Cloudflare'in verdiği *.pages.dev adresi sitenin kopyasıdır; arama motorları yalnızca kendi alan
+# adımızı (diyak.org.tr) dizinlesin. Önizleme derlemelerine Cloudflare zaten noindex ekler.
+https://diyak.pages.dev/*
+  X-Robots-Tag: noindex

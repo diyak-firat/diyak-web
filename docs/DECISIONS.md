@@ -420,3 +420,13 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Şifre belirlenince kişinin açık oturumları düşer, hatalı giriş kilidi kalkar, "şifreniz değiştirildi" e-postası gider. Bağlantının gönderilmesi (`sifre_baglantisi`) ve şifrenin belirlenmesi (`sifre_degistirme`, `kaynak: sifre_baglantisi`) işlem kaydına yazılır. Bağlantı adresi (`/sifre/<anahtar>/`) sunucu kayıtlarında gizlenir.
 **Gerekçe:** Kullanıcı kararı (2026-12-14). İlk gün bir hesap şifre yazımı yüzünden kilitlendi ve şifre değiştirmenin panelden yolu yoktu (`manage.py changepassword` sunucu erişimi ister). Herkese açık sıfırlama, e-posta adresini bilen herkese bir saldırı yüzeyi açar ve küçük bir ekip için gereksizdir; teknik sorumlu kişiyi zaten tanır.
 **Bedeli:** Teknik sorumlu ulaşılamazsa şifresini unutan kişi bekler. İkinci teknik sorumlu (STATUS C) bu bekleyişi kısaltır.
+
+### K-48 · Site haritası bağımlılıksız, derlenen sayfalardan
+**Tarih:** 2026-12-15
+**Karar:**
+- `sitemap.xml` ve `robots.txt` derleme sonunda küçük bir Astro eklentisiyle yazılır (`frontend/src/entegrasyon/site-haritasi.mjs`); `@astrojs/sitemap` eklenmez. Harita, Astro'nun derlediği HTML sayfalarının listesinden üretilir: 404, RSS ve panelden kopyalanan dosyalar girmez; içeriği olmayan bölüm (K-43) zaten üretilmediği için haritada da yoktur. Yeni sayfa için elle bir şey yapılmaz.
+- Ana sayfada (Türkçe ve İngilizce) schema.org `Organization` bilgisi: ad, kısa ve resmî ad, logo (`public/logo.png`, `design/logo/diyak-profil.svg`'den 512 px), açıklama, üst kurum Fırat Üniversitesi; e-posta ve sosyal medya yalnızca doldurulmuşsa.
+- Ana sayfanın başlığı "DİYAK · <topluluğun adı> · Fırat Üniversitesi"dir; diğer sayfalarınki değişmedi.
+- `diyak.pages.dev` adresine `X-Robots-Tag: noindex` (`public/_headers`); arama motorları yalnızca `diyak.org.tr`'yi dizinler.
+**Gerekçe:** Kullanıcı kararı (2026-12-15): yeni bağımlılık yerine elle yazılmış harita. Site küçük, `lastmod` ve hreflang'lı harita girdileri gerekmez (sayfalarda `hreflang` bağlantıları zaten var).
+**Bedeli:** Haritada `lastmod` yok; arama motorları değişikliği taramayla bulur.

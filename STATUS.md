@@ -23,7 +23,11 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
    - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan; Owner / Super Admin)
    - [ ] GitHub organizasyonunda en az iki owner; organizasyon genelinde **Secret scanning** ve **Push protection** (`diyak-web`'de açık)
    - [ ] Ortak şifreler, 2FA gizli anahtarları ve kurtarma kodları için parola yöneticisi veya private `diyak-ops`; erişim teknik sorumlular ve Başkan (repoya asla girmez)
-5. [ ] **Google'da bulunma** (geliştirme + hesap): site haritası (`sitemap.xml`) ve `robots.txt`; sayfa başlıkları ve açıklamaları gözden geçirilir; topluluk için yapılandırılmış veri (Organization); Google Search Console ve Bing Webmaster Tools'a alan adı doğrulaması (Cloudflare'de TXT kaydı) ve site haritasının gönderilmesi; FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder). Site haritası için Astro eklentisi yeni bağımlılık demek; önce sorulur
+5. [ ] **Google'da bulunma** (hesap işleri; geliştirme tamam):
+   - [ ] Google Search Console: `diyak.org.tr` alan adı mülkü, doğrulama Cloudflare'de TXT kaydıyla; Site haritaları → `https://diyak.org.tr/sitemap.xml` gönderilir
+   - [ ] Bing Webmaster Tools: Search Console'dan içe aktarılır (DuckDuckGo ve Yahoo Bing'den beslenir); Yandex Webmaster isteğe bağlı, Türkiye'de az da olsa kullanılıyor
+   - [ ] FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder)
+   - [ ] Sosyal medya adresleri `frontend/src/config/site.ts`'e girilince yapılandırılmış veriye (`sameAs`) de kendiliğinden eklenir (B)
 6. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
 7. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
 
@@ -63,6 +67,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Arama motorları için site tarafı** (K-48): derlemede `sitemap.xml` ve `robots.txt` (bağımlılıksız eklenti, derlenen sayfalardan; boş bölüm haritada da yok), ana sayfada kurum bilgisi (schema.org Organization, `logo.png`), ana sayfa başlığı topluluğun adını taşıyor, `diyak.pages.dev` için `noindex`
 - [x] **Geri yükleme provası betiği** `ops/geri_yukleme_provasi.sh` (OPERASYON.md §8 yeniden yazıldı): eski komutlardaki dosya deseni (`gunluk_*.age` → `*.dump.age`) ve olmayan tablo adı düzeltildi; hata olursa durur, yalnızca sayıları yazar, geçici veritabanını her durumda siler. Sahte veriyle uçtan uca denendi, shellcheck CI'da
 - [x] **Şifre belirleme bağlantısı** (K-47): şifresini unutan kişiye teknik sorumlu Kullanıcılar ekranından e-postayla 48 saat geçerli, tek kullanımlık bağlantı gönderir; şifreyi kişi belirler, 2FA'ya dokunulmaz, oturumlar düşer, giriş kilidi kalkar, işlem kaydına yazılır; anahtar sunucu kayıtlarında gizli. PANEL.md §9, PANEL-KULLANIM §5 ve §8
 - [x] Formların hazır Sınıf sorusuna "5. sınıf" ve "6. sınıf" (tıp; diş hekimliği, veteriner, eczacılık)
