@@ -15,21 +15,19 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### A. Tam açılıştan önce
 
-1. [ ] **Yedeğin açıldığını dene** (teknik sorumlu): `age -d -i <parolalı anahtar> <gunluk_…dump.age> | head -c 5` → `PGDMP`. Anahtar ve parolanın çalıştığının kanıtı
-2. [ ] **İlk geri yükleme provası** (OPERASYON.md §8): en yeni günlük yedek geçici bir PostgreSQL'e yüklenir, kayıt sayıları bakılır; sonuç aşağıdaki "Operasyon kayıtları"na
-3. [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
-4. [ ] **Erişim izleme:** site veya panel çökerse haber gelsin (healthchecks.io yalnızca yedekleri izliyor). Ücretsiz bir uptime servisinde `diyak.org.tr` ve `panel.diyak.org.tr/api/saglik/`; uyarı topluluğun adresine ve teknik sorumluya
-5. [ ] **E-posta kotası** (geliştirme): SenderTR'nin günlük ve aylık gönderim sınırları öğrenilir; e-postalar önem sırasına konur (1: davet, şifre belirleme, yeni cihaz uyarısı; 2: sorun bildirimi; 3: onay, düzeltme ve silme bildirimleri; 4: rol bitiş hatırlatması), günlük ve aylık sayaç tutulur, sınıra yaklaşınca düşük öncelikliler gönderilmez ve kayda yazılır. Toplu alıcılı bildirimler (Yönetim Kurulu) gerekirse tek e-postada birleştirilir
-6. [ ] **Şifre belirleme bağlantısı** (geliştirme; kullanıcı onayı 2026-12-14): şifresini unutan kişiye teknik sorumlu Kullanıcılar ekranından e-postayla 48 saat geçerli, tek kullanımlık bağlantı gönderir; şifreyi yalnızca kişi belirler, 2FA'ya dokunulmaz, işlem kaydına yazılır. Herkese açık "şifremi unuttum" yok. PANEL.md §9 ve PANEL-KULLANIM §5 güncellenir. O zamana kadar: `manage.py changepassword` ile geçici şifre
-7. [ ] **Hazır Sınıf listesine "5. sınıf" ve "6. sınıf"** (geliştirme; `formlar/sema.py`): tıp, diş, veteriner, eczacılık. Açık "Üyelik kaydı" formuna elle eklendi
-8. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
+1. [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
+2. [ ] **Erişim izleme:** site veya panel çökerse haber gelsin (healthchecks.io yalnızca yedekleri izliyor). Ücretsiz bir uptime servisinde `diyak.org.tr` ve `panel.diyak.org.tr/api/saglik/`; uyarı topluluğun adresine ve teknik sorumluya
+3. [ ] **E-posta kotası** (geliştirme): SenderTR'nin günlük ve aylık gönderim sınırları öğrenilir; e-postalar önem sırasına konur (1: davet, şifre belirleme, yeni cihaz uyarısı; 2: sorun bildirimi; 3: onay, düzeltme ve silme bildirimleri; 4: rol bitiş hatırlatması), günlük ve aylık sayaç tutulur, sınıra yaklaşınca düşük öncelikliler gönderilmez ve kayda yazılır. Toplu alıcılı bildirimler (Yönetim Kurulu) gerekirse tek e-postada birleştirilir
+4. [ ] **Şifre belirleme bağlantısı** (geliştirme; kullanıcı onayı 2026-12-14): şifresini unutan kişiye teknik sorumlu Kullanıcılar ekranından e-postayla 48 saat geçerli, tek kullanımlık bağlantı gönderir; şifreyi yalnızca kişi belirler, 2FA'ya dokunulmaz, işlem kaydına yazılır. Herkese açık "şifremi unuttum" yok. PANEL.md §9 ve PANEL-KULLANIM §5 güncellenir. O zamana kadar: `manage.py changepassword` ile geçici şifre
+5. [ ] **Hazır Sınıf listesine "5. sınıf" ve "6. sınıf"** (geliştirme; `formlar/sema.py`): tıp, diş, veteriner, eczacılık. Açık "Üyelik kaydı" formuna elle eklendi
+6. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
    - [ ] Topluluğun e-posta adresi her servisin sahibi veya kurtarma adresi: Cloudflare, VPS sağlayıcısı, SenderTR, healthchecks.io, uptime servisi, GitHub organizasyonu
    - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan; Owner / Super Admin)
    - [ ] GitHub organizasyonunda en az iki owner; organizasyon genelinde **Secret scanning** ve **Push protection** (`diyak-web`'de açık)
    - [ ] Ortak şifreler, 2FA gizli anahtarları ve kurtarma kodları için parola yöneticisi veya private `diyak-ops`; erişim teknik sorumlular ve Başkan (repoya asla girmez)
-9. [ ] **Google'da bulunma** (geliştirme + hesap): site haritası (`sitemap.xml`) ve `robots.txt`; sayfa başlıkları ve açıklamaları gözden geçirilir; topluluk için yapılandırılmış veri (Organization); Google Search Console ve Bing Webmaster Tools'a alan adı doğrulaması (Cloudflare'de TXT kaydı) ve site haritasının gönderilmesi; FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder). Site haritası için Astro eklentisi yeni bağımlılık demek; önce sorulur
-10. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
-11. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
+7. [ ] **Google'da bulunma** (geliştirme + hesap): site haritası (`sitemap.xml`) ve `robots.txt`; sayfa başlıkları ve açıklamaları gözden geçirilir; topluluk için yapılandırılmış veri (Organization); Google Search Console ve Bing Webmaster Tools'a alan adı doğrulaması (Cloudflare'de TXT kaydı) ve site haritasının gönderilmesi; FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder). Site haritası için Astro eklentisi yeni bağımlılık demek; önce sorulur
+8. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
+9. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
 
 ### B. İçerik (yönetimle)
 
@@ -41,6 +39,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### C. Daha sonra
 
+- [ ] **Kuantum sonrası yedek anahtarı:** sunucudaki age 1.3+ olunca (Ubuntu 26.04 veya resmî sürüm) `age-keygen` varsayılanıyla (`age1pq1…`) yeni anahtarlar; şu an klasik X25519 (age uyarı veriyor; yedekler en fazla 6 ay saklandığı için düşük risk)
 - [ ] **DMARC sıkılaştırma** (~2027-01-13): SenderTR raporları temizse `_dmarc` kaydında `p=none` → `p=quarantine`
 - [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak; canlının Caddy'si üzerinden `deneme-panel.` adresiyle (OPERASYON.md §12)
 - [ ] İkinci teknik sorumlu: panel hesabı, VPN ve sunucu kullanıcısı (OPERASYON.md §2, "Teknik erişim")
@@ -58,7 +57,7 @@ Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/RE
 
 Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt sayıları · sorun`
 
-- (henüz yok)
+- 2026-12-15 · `gunluk_2026-12-14_0300` · 35 tablo, 57 migration; 1 kullanıcı, 1 rol, 0 form, 0 yanıt, 1 aydınlatma metni, 7 işlem kaydı; dosya arşivi açıldı (0 dosya) · sorun yok. Anahtar ve parola doğrulandı (A1). Not: `docs/OPERASYON.md` §8'deki komutlarda hata var (dosya deseni, tablo adı), düzeltilmiş betikle yapıldı
 
 ## Bekleyen kararlar
 
@@ -66,6 +65,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Yedek doğrulandı** (2026-12-15): yedek anahtarı ve parolası çalışıyor, ilk geri yükleme provası başarılı (ayrıntı: Operasyon kayıtları)
 - [x] **Panelin e-posta gönderimi:** SenderTR (yurt içi), 587 + STARTTLS; gönderen `noreply@diyak.org.tr` (gelen kutusu yok), yanıtlar `EPOSTA_YANIT_ADRESI`'ne (Reply-To, #96). DKIM ve DMARC (`p=none`) Cloudflare'de; kök alan adında SPF bilerek yok (dönüş adresi SenderTR'nin `bounce.` alt alanında). Değerler sunucudaki `.env`'de
 - [x] **Çalışan sistemin ilk günü** (2026-12-14): Başkan ve Başkan Yardımcısı hesapları ve 2FA, "Üyelik kaydı" formu yayında (`form.diyak.org.tr/kayit/uyelik-kaydi/`, FÜ aydınlatma metni), ilk günlük yedek alındı ve bilgisayara çekildi. Davet formunun çift gönderimi düzeltildi, kayıtlarda davet anahtarı gizlendi (#102)
 - [x] **İzleme** (healthchecks.io, topluluğun hesabı): saatlik, günlük ve aylık yedek, gece görevleri (`GECE_IZLEME_ADRESI`) ve bilgisayara çekme; sinyal gelmezse e-posta. `www.` → kök alan adı yönlendirmesi (301)
