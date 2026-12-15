@@ -1,13 +1,15 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import medyaKopyala from './src/entegrasyon/medya.mjs';
+import siteHaritasiYaz from './src/entegrasyon/site-haritasi.mjs';
 
 export default defineConfig({
   // Topluluğun alan adı (K-42). RSS, canonical ve hreflang bağlantıları bundan üretilir.
   site: 'https://diyak.org.tr',
   output: 'static',
   // Panelden okunan içeriğin görselleri ve PDF'leri derlemede siteye kopyalanır (K-38, lib/api.mjs).
-  integrations: [medyaKopyala()],
+  // Derleme sonunda sitemap.xml ve robots.txt yazılır (src/entegrasyon/site-haritasi.mjs).
+  integrations: [medyaKopyala(), siteHaritasiYaz()],
   trailingSlash: 'ignore',
   // İngilizce sürüm /en/ altında, yalnızca sabit sayfalar (src/i18n/index.ts). Türkçe adreslerin öneki yok.
   i18n: {

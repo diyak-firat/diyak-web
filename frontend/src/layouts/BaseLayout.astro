@@ -13,6 +13,7 @@ import Header from '../components/Header.astro';
 import { bolumler } from '../lib/bolumler';
 import Footer from '../components/Footer.astro';
 import { site } from '../config/site';
+import { dolu } from '../lib/baglanti';
 import { dilAl, metinler, obirDil, type Sayfa } from '../i18n';
 
 interface Props {
@@ -25,11 +26,39 @@ interface Props {
 const t = metinler(Astro.currentLocale);
 const dil = dilAl(Astro.currentLocale);
 const { baslik, aciklama = t.site.aciklama, sayfa = 'diger' } = Astro.props;
-const tamBaslik = baslik ? `${baslik} · ${site.kisaAd}` : `${site.kisaAd} · ${t.site.universite}`;
+// Ana sayfanın başlığı topluluğun ne olduğunu söyler (arama sonuçlarında görünen ilk satır).
+const tamBaslik = baslik
+  ? `${baslik} · ${site.kisaAd}`
+  : `${site.kisaAd} · ${t.site.tamAd} · ${t.site.universite}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogGorsel = new URL('/og.png', Astro.site);
 // Sayfa iki dilde de varsa arama motorlarına öbür dildeki karşılığı bildirilir.
 const { es } = obirDil(Astro.url.pathname, dil);
+
+// Ana sayfada arama motorları için kurum bilgisi (schema.org Organization). Yalnızca doldurulmuş
+// e-posta ve sosyal medya bağlantıları yazılır (lib/baglanti.ts).
+const sosyalAdresler = site.sosyal.map((s) => s.url).filter(dolu);
+const kurum =
+  sayfa === 'ana'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: t.site.tamAd,
+        alternateName: [site.kisaAd, t.site.resmiAd],
+        url: new URL('/', Astro.site).href,
+        logo: new URL('/logo.png', Astro.site).href,
+        description: t.site.aciklama,
+        ...(dolu(site.eposta) ? { email: site.eposta } : {}),
+        ...(sosyalAdresler.length ? { sameAs: sosyalAdresler } : {}),
+        parentOrganization: {
+          '@type': 'CollegeOrUniversity',
+          name: t.site.universite,
+          url: 'https://www.firat.edu.tr',
+        },
+      }
+    : null;
+// </script> kaçışı: JSON içindeki "<" karakterleri \u003c olur.
+const kurumJson = kurum && JSON.stringify(kurum).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -77,6 +106,7 @@ const { es } = obirDil(Astro.url.pathname, dil);
     <meta property="og:image:alt" content={t.site.ogGorselAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content={Astro.generator} />
+    {kurumJson && <script type="application/ld+json" set:html={kurumJson} />}
   </head>
   <body>
     <a class="skip-link" href="#icerik">
