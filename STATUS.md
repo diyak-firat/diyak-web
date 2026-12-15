@@ -19,15 +19,14 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 2. [ ] **Erişim izleme:** site veya panel çökerse haber gelsin (healthchecks.io yalnızca yedekleri izliyor). Ücretsiz bir uptime servisinde `diyak.org.tr` ve `panel.diyak.org.tr/api/saglik/`; uyarı topluluğun adresine ve teknik sorumluya
 3. [ ] **E-posta kotası** (geliştirme): SenderTR'nin günlük ve aylık gönderim sınırları öğrenilir; e-postalar önem sırasına konur (1: davet, şifre belirleme, yeni cihaz uyarısı; 2: sorun bildirimi; 3: onay, düzeltme ve silme bildirimleri; 4: rol bitiş hatırlatması), günlük ve aylık sayaç tutulur, sınıra yaklaşınca düşük öncelikliler gönderilmez ve kayda yazılır. Toplu alıcılı bildirimler (Yönetim Kurulu) gerekirse tek e-postada birleştirilir
 4. [ ] **Şifre belirleme bağlantısı** (geliştirme; kullanıcı onayı 2026-12-14): şifresini unutan kişiye teknik sorumlu Kullanıcılar ekranından e-postayla 48 saat geçerli, tek kullanımlık bağlantı gönderir; şifreyi yalnızca kişi belirler, 2FA'ya dokunulmaz, işlem kaydına yazılır. Herkese açık "şifremi unuttum" yok. PANEL.md §9 ve PANEL-KULLANIM §5 güncellenir. O zamana kadar: `manage.py changepassword` ile geçici şifre
-5. [ ] **Hazır Sınıf listesine "5. sınıf" ve "6. sınıf"** (geliştirme; `formlar/sema.py`): tıp, diş, veteriner, eczacılık. Açık "Üyelik kaydı" formuna elle eklendi
-6. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
+5. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
    - [ ] Topluluğun e-posta adresi her servisin sahibi veya kurtarma adresi: Cloudflare, VPS sağlayıcısı, SenderTR, healthchecks.io, uptime servisi, GitHub organizasyonu
    - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan; Owner / Super Admin)
    - [ ] GitHub organizasyonunda en az iki owner; organizasyon genelinde **Secret scanning** ve **Push protection** (`diyak-web`'de açık)
    - [ ] Ortak şifreler, 2FA gizli anahtarları ve kurtarma kodları için parola yöneticisi veya private `diyak-ops`; erişim teknik sorumlular ve Başkan (repoya asla girmez)
-7. [ ] **Google'da bulunma** (geliştirme + hesap): site haritası (`sitemap.xml`) ve `robots.txt`; sayfa başlıkları ve açıklamaları gözden geçirilir; topluluk için yapılandırılmış veri (Organization); Google Search Console ve Bing Webmaster Tools'a alan adı doğrulaması (Cloudflare'de TXT kaydı) ve site haritasının gönderilmesi; FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder). Site haritası için Astro eklentisi yeni bağımlılık demek; önce sorulur
-8. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
-9. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
+6. [ ] **Google'da bulunma** (geliştirme + hesap): site haritası (`sitemap.xml`) ve `robots.txt`; sayfa başlıkları ve açıklamaları gözden geçirilir; topluluk için yapılandırılmış veri (Organization); Google Search Console ve Bing Webmaster Tools'a alan adı doğrulaması (Cloudflare'de TXT kaydı) ve site haritasının gönderilmesi; FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder). Site haritası için Astro eklentisi yeni bağımlılık demek; önce sorulur
+7. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
+8. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
 
 ### B. İçerik (yönetimle)
 
@@ -65,6 +64,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Formların hazır Sınıf sorusuna "5. sınıf" ve "6. sınıf" (tıp; diş hekimliği, veteriner, eczacılık)
 - [x] **Yedek doğrulandı** (2026-12-15): yedek anahtarı ve parolası çalışıyor, ilk geri yükleme provası başarılı (ayrıntı: Operasyon kayıtları)
 - [x] **Panelin e-posta gönderimi:** SenderTR (yurt içi), 587 + STARTTLS; gönderen `noreply@diyak.org.tr` (gelen kutusu yok), yanıtlar `EPOSTA_YANIT_ADRESI`'ne (Reply-To, #96). DKIM ve DMARC (`p=none`) Cloudflare'de; kök alan adında SPF bilerek yok (dönüş adresi SenderTR'nin `bounce.` alt alanında). Değerler sunucudaki `.env`'de
 - [x] **Çalışan sistemin ilk günü** (2026-12-14): Başkan ve Başkan Yardımcısı hesapları ve 2FA, "Üyelik kaydı" formu yayında (`form.diyak.org.tr/kayit/uyelik-kaydi/`, FÜ aydınlatma metni), ilk günlük yedek alındı ve bilgisayara çekildi. Davet formunun çift gönderimi düzeltildi, kayıtlarda davet anahtarı gizlendi (#102)

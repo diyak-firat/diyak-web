@@ -76,7 +76,8 @@ BAGLANTI_DESENI = re.compile(r"(https?://|www\.|mailto:|javascript:)", re.IGNORE
 KONTROL_KARAKTERI = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 # "Mezun" yok: tüzüğe göre mezunlar üye olamaz, üye mezun olunca üyeliği düşer (kullanıcı kararı, 2026-12-12).
-SINIF_SECENEKLERI = ["Hazırlık", "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "Yüksek lisans", "Doktora"]
+# 5. ve 6. sınıf: tıp (6 yıl); diş hekimliği, veteriner, eczacılık (5 yıl).
+SINIF_SECENEKLERI = ["Hazırlık", "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "5. sınıf", "6. sınıf", "Yüksek lisans", "Doktora"]
 
 
 def varsayilan_tanim() -> dict:
