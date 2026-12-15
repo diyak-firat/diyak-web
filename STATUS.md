@@ -56,7 +56,7 @@ Panel: [docs/PANEL.md](docs/PANEL.md) · Kurulum: [backend/README.md](backend/RE
 
 Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt sayıları · sorun`
 
-- 2026-12-15 · `gunluk_2026-12-14_0300` · 35 tablo, 57 migration; 1 kullanıcı, 1 rol, 0 form, 0 yanıt, 1 aydınlatma metni, 7 işlem kaydı; dosya arşivi açıldı (0 dosya) · sorun yok. Anahtar ve parola doğrulandı (A1). Not: `docs/OPERASYON.md` §8'deki komutlarda hata var (dosya deseni, tablo adı), düzeltilmiş betikle yapıldı
+- 2026-12-15 · `gunluk_2026-12-14_0300` · 35 tablo, 57 migration; 1 kullanıcı, 1 rol, 0 form, 0 yanıt, 1 aydınlatma metni, 7 işlem kaydı; dosya arşivi açıldı (0 dosya) · sorun yok. Anahtar ve parola doğrulandı (A1). Prova betiği sonradan repoya girdi (`ops/geri_yukleme_provasi.sh`)
 
 ## Bekleyen kararlar
 
@@ -64,6 +64,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Geri yükleme provası betiği** `ops/geri_yukleme_provasi.sh` (OPERASYON.md §8 yeniden yazıldı): eski komutlardaki dosya deseni (`gunluk_*.age` → `*.dump.age`) ve olmayan tablo adı düzeltildi; hata olursa durur, yalnızca sayıları yazar, geçici veritabanını her durumda siler. Sahte veriyle uçtan uca denendi, shellcheck CI'da
 - [x] Formların hazır Sınıf sorusuna "5. sınıf" ve "6. sınıf" (tıp; diş hekimliği, veteriner, eczacılık)
 - [x] **Yedek doğrulandı** (2026-12-15): yedek anahtarı ve parolası çalışıyor, ilk geri yükleme provası başarılı (ayrıntı: Operasyon kayıtları)
 - [x] **Panelin e-posta gönderimi:** SenderTR (yurt içi), 587 + STARTTLS; gönderen `noreply@diyak.org.tr` (gelen kutusu yok), yanıtlar `EPOSTA_YANIT_ADRESI`'ne (Reply-To, #96). DKIM ve DMARC (`p=none`) Cloudflare'de; kök alan adında SPF bilerek yok (dönüş adresi SenderTR'nin `bounce.` alt alanında). Değerler sunucudaki `.env`'de
