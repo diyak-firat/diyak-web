@@ -434,33 +434,30 @@ journalctl --user -u diyak-yedek.service         # son çalışmaların kaydı
 
 ## 8. Geri yükleme provası (ayda bir)
 
-Hiç denenmemiş yedek, çalıştığı bilinmeyen yedektir. Prova **canlı veritabanına dokunmadan**, yerel bir Docker PostgreSQL'e yapılır. Gizli anahtar sunucuya hiç gitmez.
+Hiç denenmemiş yedek, çalıştığı bilinmeyen yedektir. Prova **canlı veritabanına dokunmadan**, yedeği çeken bilgisayarda geçici bir Docker PostgreSQL'e yapılır. Gizli anahtar sunucuya hiç gitmez.
+
+Repodaki `ops/geri_yukleme_provasi.sh` betiği bütün adımları yapar:
+
+1. Geçici bir PostgreSQL 17 konteyneri (`diyak-prova`) başlatır.
+2. En yeni günlük yedeği (`~/diyak-yedek/gunluk_*.dump.age`) açar ve `pg_restore --exit-on-error` ile yükler; bir hata olursa durur.
+3. Tablo sayısını ve önemli tabloların kayıt sayılarını yazar (migration, kullanıcı, rol, form, yanıt, aydınlatma metni, işlem kaydı). Kayıtların kendisini yazmaz.
+4. Aynı yedeğin dosya arşivini (`*.medya.tar.age`) açar ve içindeki dosya sayısını yazar.
+5. Bitince, hata olsa da, konteyneri siler: içinde kişisel veri vardır.
 
 ```bash
-# 1. Geçici bir PostgreSQL başlat
-docker run -d --name diyak-prova -e POSTGRES_PASSWORD=prova postgres:17
-sleep 5
+# Repo klasöründe:
+ops/geri_yukleme_provasi.sh                                            # en yeni günlük yedek
+ops/geri_yukleme_provasi.sh ~/diyak-yedek/aylik_2027-01-01_0330.dump.age  # belirli bir yedek
 
-# 2. En yeni günlük yedeği aç ve geri yükle (age, anahtar parolasını sorar)
-SON="$(ls -t ~/diyak-yedek/gunluk_*.age | head -n 1)"
-echo "Prova yedeği: $SON"
-docker exec diyak-prova createdb -U postgres diyak
-age -d -i ~/diyak-yedek-anahtari.age "$SON" \
-  | docker exec -i diyak-prova pg_restore -U postgres -d diyak --no-owner
-
-# 3. Mantıklı mı? Tablo ve kayıt sayılarına bak
-docker exec diyak-prova psql -U postgres -d diyak -c '\dt'
-docker exec diyak-prova psql -U postgres -d diyak -c 'SELECT count(*) FROM uyelik_basvuru;'
-
-# 4. Dosya arşivi açılıyor mu? Dosya sayısı panelde yüklenenlerle uyumlu olmalı
-SON_MEDYA="${SON%.dump.age}.medya.tar.age"
-age -d -i ~/diyak-yedek-anahtari.age "$SON_MEDYA" | tar -tf - | grep -vc '/$'
-
-# 5. Temizle: içinde kişisel veri var
-docker rm -f diyak-prova
+# Anahtar veya yedekler başka yerdeyse:
+ANAHTAR=~/anahtarlar/diyak-yedek-anahtari.age YEDEKLER=~/diyak-yedek ops/geri_yukleme_provasi.sh
 ```
 
-Prova sonucu (tarih, yedek adı, kayıt sayıları, sorun) STATUS.md'deki operasyon bölümüne bir satır olarak yazılır.
+Varsayılanlar: anahtar `~/diyak-yedek-anahtari.age` (§4), yedekler `~/diyak-yedek` (§7). age anahtar parolasını iki kez sorar (veritabanı ve dosya arşivi).
+
+**Sonuç mantıklı mı?** Migration sayısı repodaki migration sayısıyla, kullanıcı ve form sayıları paneldekiyle, dosya sayısı panelde yüklenenlerle uyumlu olmalı. Bir tablonun karşısında `YOK` yazıyorsa ya tablo adı değişmiştir (betikteki `TABLOLAR` listesi güncellenir) ya da yedek eksiktir.
+
+Prova sonucu (tarih, yedek adı, kayıt sayıları, sorun) STATUS.md'deki "Operasyon kayıtları" bölümüne bir satır olarak yazılır.
 
 ## 9. Arıza anında
 
