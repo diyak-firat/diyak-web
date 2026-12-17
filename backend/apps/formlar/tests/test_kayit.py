@@ -70,6 +70,19 @@ def test_acik_form_giris_gerektirmez(client, metin):
     assert "Sağlık Kültür ve Spor Daire Başkanlığı" in icerik  # Tüzük 9/7
 
 
+def test_head_istegi_kabul_edilir_ve_hicbir_sey_degistirmez(client, metin):
+    # İzleme servisi (UptimeRobot) düz HTTP denetiminde HEAD gönderir.
+    form = form_yap(metin)
+    sayfa = client.head(adres(form))
+    assert sayfa.status_code == 200
+    assert not Yanit.objects.exists()
+    assert client.head(adres(form_yap(metin, durum=FormDurumu.TASLAK, baslik="Taslak"))).status_code == 404
+
+
+def test_desteklenmeyen_yontem_reddedilir(client, metin):
+    assert client.put(adres(form_yap(metin))).status_code == 405
+
+
 def test_kapali_ve_acilmamis_form(client, metin):
     kapali = form_yap(metin, durum=FormDurumu.KAPALI)
     assert "Kayıtlar kapandı" in client.get(adres(kapali)).content.decode()
