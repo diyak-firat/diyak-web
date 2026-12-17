@@ -15,11 +15,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### A. Tam açılıştan önce
 
-1. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
-   - [ ] Topluluğun e-posta adresi her servisin sahibi veya kurtarma adresi: Cloudflare, VPS sağlayıcısı, SenderTR, healthchecks.io, UptimeRobot, GitHub organizasyonu
-   - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan; Owner / Super Admin)
-   - [ ] GitHub organizasyonunda en az iki owner; organizasyon genelinde **Secret scanning** ve **Push protection** (`diyak-web`'de açık)
-   - [ ] Ortak şifreler, 2FA gizli anahtarları ve kurtarma kodları için parola yöneticisi veya private `diyak-ops`; erişim teknik sorumlular ve Başkan (repoya asla girmez)
+1. [ ] GitHub organizasyonu genelinde **Secret scanning** ve **Push protection** açılır (`diyak-web`'de açık; yeni repolar için)
 2. [ ] **Google'da bulunma** (hesap işleri; geliştirme tamam):
    - [ ] Google Search Console: `diyak.org.tr` alan adı mülkü, doğrulama Cloudflare'de TXT kaydıyla; Site haritaları → `https://diyak.org.tr/sitemap.xml` gönderilir
    - [ ] Bing Webmaster Tools: Search Console'dan içe aktarılır (DuckDuckGo ve Yahoo Bing'den beslenir); Yandex Webmaster isteğe bağlı, Türkiye'de az da olsa kullanılıyor
@@ -38,6 +34,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### C. Daha sonra
 
+- [ ] **Servislerde ikinci yetkili:** Cloudflare, VPS sağlayıcısı, SenderTR, healthchecks.io ve UptimeRobot'ta teknik sorumlunun yanında ikinci bir yetkili (Başkan veya ikinci teknik sorumlu; Owner / Super Admin)
 - [ ] **E-posta kredisi** (~2027-03-06, panel hatırlatır): SenderTR'nin hediye paketi ~13 Mart 2027'de biter; kredi alınır, ödeme topluluk adına. Alınınca sınırlar (günde 1000, ayda 30 000) kullanımın çok üstünde: `.env`'deki `EPOSTA_*` değerleri boşaltılır (OPERASYON.md §10)
 - [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
 - [ ] **Kuantum sonrası yedek anahtarı:** sunucudaki age 1.3+ olunca (Ubuntu 26.04 veya resmî sürüm) `age-keygen` varsayılanıyla (`age1pq1…`) yeni anahtarlar; şu an klasik X25519 (age uyarı veriyor; yedekler en fazla 6 ay saklandığı için düşük risk)
@@ -66,6 +63,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Hesaplar topluluğa bağlı** (2026-12-17): servislerin sahibi veya kurtarma adresi topluluğun e-postası, GitHub organizasyonunda 3 owner, ortak şifreler ve 2FA bilgileri parola yöneticisinde (kullanılan her servis bağlı)
 - [x] **E-posta kotası ve akşam özeti** (K-49): her e-postanın önceliği var (kritik / önemli / bildirim / düşük); alıcı başına günlük sayaç, `.env`'deki günlük, aylık ve kredi sınırlarının %100 / %90 / %70 / %50'sinde ilgili öncelik durur ve işlem kaydına düşer. Onay bekleyenler, silme ve düzeltme istekleri anında değil, 18:00'de kişi başına tek özetle (geri çekilen iş girmez). Kredinin %60'ında ve 6 Mart 2027'de teknik sorumluya uyarı; kullanım teknik sorumlunun ana ekranında. SenderTR krediyi alıcı başına düşüyor (sunucuda denendi: 1 e-posta, 2 alıcı = 2 kredi)
 - [x] **Erişim izleme** (2026-12-17): UptimeRobot, topluluğun hesabı; site ve panelin sağlık adresi ve üyelik formunun sayfası 5 dakikada bir, uyarı topluluğun adresine (OPERASYON.md §10). Sağlık adresi ve kayıt sayfası artık HEAD de kabul ediyor (UptimeRobot HEAD gönderiyordu, 405 alıyordu; #112, #113)
 - [x] **Arama motorları için site tarafı** (K-48): derlemede `sitemap.xml` ve `robots.txt` (bağımlılıksız eklenti, derlenen sayfalardan; boş bölüm haritada da yok), ana sayfada kurum bilgisi (schema.org Organization, `logo.png`), ana sayfa başlığı topluluğun adını taşıyor, `diyak.pages.dev` için `noindex`
