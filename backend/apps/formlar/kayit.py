@@ -115,7 +115,7 @@ def _alanlar_ve_degerler(form: Form, veri=None, hatalar=None) -> list[dict]:
     return alanlar
 
 
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET", "HEAD", "POST"])  # HEAD: izleme servisi (UptimeRobot)
 def form_sayfasi(request, slug: str):
     form = _gorunur_form(slug)
     hatirlanan = _hatirlanan_yanit(request, form)
