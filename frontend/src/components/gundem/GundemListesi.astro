@@ -10,7 +10,9 @@ interface Props {
   yilaGore?: boolean;
 }
 const { gonderiler, yilaGore = false } = Astro.props;
-const filtreler = ['Tümü', ...ETIKETLER];
+// Süzgeçte yalnızca listede gönderisi olan etiketler bulunur; tek etiket varsa süzgeç hiç görünmez.
+const etiketler = ETIKETLER.filter((e) => gonderiler.some((g) => g.data.etiket === e));
+const filtreler = etiketler.length > 1 ? ['Tümü', ...etiketler] : [];
 
 // Gönderiler zaten en yeni önce sıralı geldiği için gruplar da yeniden eskiye dizilir.
 const gruplar: { yil: number | null; gonderiler: Gonderi[] }[] = [];
@@ -23,18 +25,20 @@ for (const g of gonderiler) {
 ---
 
 <div data-gundem>
-  <div class="filters" role="group" aria-label="Gündemi filtrele" data-filtreler hidden>
-    {filtreler.map((f) => (
-      <button
-        type="button"
-        class="filter"
-        data-filtre={f}
-        aria-pressed={f === 'Tümü' ? 'true' : 'false'}
-      >
-        {f}
-      </button>
-    ))}
-  </div>
+  {filtreler.length > 0 && (
+    <div class="filters" role="group" aria-label="Gündemi filtrele" data-filtreler hidden>
+      {filtreler.map((f) => (
+        <button
+          type="button"
+          class="filter"
+          data-filtre={f}
+          aria-pressed={f === 'Tümü' ? 'true' : 'false'}
+        >
+          {f}
+        </button>
+      ))}
+    </div>
+  )}
 
   <div class="list">
     {gruplar.map((grup) => (

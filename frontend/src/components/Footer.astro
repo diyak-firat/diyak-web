@@ -11,6 +11,9 @@ const sosyal = site.sosyal.filter((s) => dolu(s.url));
 // İngilizce sayfada yalnızca Türkçe olan sayfalara giden bağlantılar hreflang="tr" taşır.
 const trNotu = t.lang === 'en' ? 'tr' : undefined;
 const ekipAdresi = t.menu.find((m) => m.sayfa === 'ekip')!.href;
+// E-posta ve danışman yoksa İletişim sütunu hiç görünmez (başlığın altı boş kalmasın).
+const epostaVar = dolu(site.eposta);
+const iletisimVar = epostaVar || Boolean(ekip?.danisman);
 
 const yil = new Date().getFullYear();
 ---
@@ -53,17 +56,19 @@ const yil = new Date().getFullYear();
             ))}
           </div>
         )}
-        <div class="footer-col">
-          <span class="head">{a.iletisim}</span>
-          {dolu(site.eposta) && <a href={`mailto:${site.eposta}`}>{site.eposta}</a>}
-          {ekip?.danisman && (
-            <span>
-              {a.danisman}
-              <br />
-              {ekip.danisman.ad}
-            </span>
-          )}
-        </div>
+        {iletisimVar && (
+          <div class="footer-col">
+            <span class="head">{a.iletisim}</span>
+            {epostaVar && <a href={`mailto:${site.eposta}`}>{site.eposta}</a>}
+            {ekip?.danisman && (
+              <span>
+                {a.danisman}
+                <br />
+                {ekip.danisman.ad}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
     <div class="footer-bottom">
