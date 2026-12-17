@@ -526,6 +526,7 @@ Gece görevi, hiçbir kayıtta geçmeyen ve 7 günden eski yüklenmiş dosyalar�
 
 ## 10. İzleme ve bakım
 
+- **Erişim:** UptimeRobot (ücretsiz plan, topluluğun hesabı) 5 dakikada bir `https://diyak.org.tr/` ve `https://panel.diyak.org.tr/api/saglik/` adreslerini denetler; erişilemezse topluluğun adresine ve teknik sorumluya e-posta gider. Sağlık adresi GET ve HEAD kabul eder, veritabanına ulaşamazsa 503 döner.
 - **Disk:** %80'i geçince uyarı gelsin. Disk dolarsa PostgreSQL yazmayı durdurur ve yeni başvurular kaydedilemez. Yer kaplayanlar: `docker system df` (imajlar, önbellek, volume'ler), `du -sh /yedek` (yedekler; dosya arşivleri yaklaşık 30 tam kopya). Yayın betiği eski imajları kendisi temizler; elle: `docker image prune -f && docker builder prune -f --filter until=168h`.
 - **Bellek:** `free -h` ve `docker stats --no-stream`. Swap sürekli kullanılıyorsa paket yükseltilir.
 - **Küçük sürüm güncellemeleri:** `docker compose pull db && docker compose up -d db` (ayda bir, öncesinde elle yedek).
