@@ -7,6 +7,8 @@
     "profiller": [
       { "ad": "ORCID", "url": "#" },
       { "ad": "LinkedIn", "url": "#" },
+      { "ad": "Kaggle", "url": "#" },
+      { "ad": "Hugging Face", "url": "#" },
       { "ad": "Google Scholar", "url": "#" },
       { "ad": "Scopus", "url": "#" },
       { "ad": "DergiPark", "url": "#" },

@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts import yetki
 from apps.ekip import servisler
-from apps.ekip.models import BAGLANTI_TURLERI, Degisiklik, DegisiklikDurumu, Donem, Grup, Kisi
+from apps.ekip.models import BAGLANTI_TURLERI, Degisiklik, DegisiklikDurumu, Donem, Grup, GrupTuru, Kisi
 from apps.onay import akis
 
 from .erisim import panel_gerekli
@@ -156,7 +156,9 @@ def _kisi_formu(request, grup, kisi):
             "yayin_onayi": kisi.yayin_onayi_tarihi is not None,
             **{f"baglanti_{t}": u for t, u in kisi.baglantilar.items()},
         }
-    form = KisiFormu(request.POST or None, request.FILES or None, initial=baslangic)
+    form = KisiFormu(
+        request.POST or None, request.FILES or None, initial=baslangic, danisman=grup.tur == GrupTuru.DANISMAN
+    )
     if request.method == "POST" and form.is_valid():
         try:
             kisi = servisler.kisi_kaydet(

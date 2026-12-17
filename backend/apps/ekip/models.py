@@ -18,6 +18,8 @@ BAGLANTI_TURLERI = {
     "orcid": "ORCID",
     "linkedin": "LinkedIn",
     "github": "GitHub",
+    "kaggle": "Kaggle",
+    "huggingface": "Hugging Face",
     "scholar": "Google Scholar",
     "scopus": "Scopus",
     "dergipark": "DergiPark",
@@ -25,6 +27,8 @@ BAGLANTI_TURLERI = {
     "yok": "YÖK Akademik",
     "web": "Kişisel sayfa",
 }
+# Şimdilik yalnızca akademik danışmanın kartında açık olan bağlantılar.
+YALNIZCA_DANISMAN = {"kaggle", "huggingface"}
 
 
 def baglantilari_dogrula(deger) -> None:
@@ -108,6 +112,13 @@ class Kisi(models.Model):
 
     def __str__(self) -> str:
         return self.ad
+
+    def clean(self) -> None:
+        if self.grup_id and self.grup.tur != GrupTuru.DANISMAN:
+            yasak = sorted(t for t in (self.baglantilar or {}) if t in YALNIZCA_DANISMAN)
+            if yasak:
+                adlar = ", ".join(BAGLANTI_TURLERI[t] for t in yasak)
+                raise ValidationError({"baglantilar": f"{adlar} bağlantısı yalnızca akademik danışmana eklenebilir."})
 
 
 class DegisiklikDurumu(models.TextChoices):
