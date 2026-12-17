@@ -94,8 +94,8 @@ export const en: Metinler = {
     ust: 'About us',
     baslik: ['We want Turkish to be ', 'a strong language of science', ' in language technology.'],
     paragraflar: [
-      'DİYAK is a student society at Fırat University working on computational linguistics and natural language processing. We build corpora, datasets and open-source tools for Turkish, and we help our members turn their work into conference papers and journal articles.',
-      'We also see it as our job to take AI literacy beyond the campus, to every part of society.',
+      'DİYAK is a student society founded at Fırat University in 2026, working on computational linguistics, natural language processing and large language models. For Turkish, a language with limited resources, we aim to build corpora, datasets and open-source language processing tools, and to turn the work we carry out under the guidance of faculty members into conference papers and journal articles.',
+      'We organise seminars, hands-on workshops, reading groups and talks with experts, and we take part in national and international competitions as teams. We also see it as our job to take AI literacy beyond the campus, to every part of society.',
     ],
     ilkelerBaslik: 'Our principles',
     ilkeler: [
@@ -105,15 +105,16 @@ export const en: Metinler = {
       },
       {
         ad: 'Openness',
-        metin: 'The datasets and tools we build are open source and available to everyone.',
+        metin: 'We share the datasets and tools we build as open source.',
       },
       {
         ad: 'Responsibility',
-        metin: 'We are careful with personal data, copyright and fair use.',
+        metin:
+          'We take care to protect personal data and respect copyright, and to use AI fairly and without bias.',
       },
       {
         ad: 'Equal opportunity',
-        metin: 'No department or year requirements: anyone who is curious can contribute.',
+        metin: 'No department or year requirements: any curious student can contribute.',
       },
     ],
     katilBaslik: 'Join the society',

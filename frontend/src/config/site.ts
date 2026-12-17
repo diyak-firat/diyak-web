@@ -33,7 +33,7 @@ export const site = {
   sosyal: [
     { ad: 'LinkedIn', url: '#' },
     { ad: 'Instagram', url: 'https://www.instagram.com/fu.diyak/' },
-    { ad: 'GitHub', url: '#' },
+    { ad: 'GitHub', url: 'https://github.com/diyak-firat' },
     { ad: 'Hugging Face', url: '#' },
     { ad: 'Kaggle', url: '#' },
   ],

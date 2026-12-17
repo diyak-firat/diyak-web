@@ -111,8 +111,8 @@ export const tr = {
       ' olması için çalışıyoruz.',
     ],
     paragraflar: [
-      "DİYAK, Fırat Üniversitesi'nde hesaplamalı dilbilim ve doğal dil işleme üzerine çalışan bir öğrenci topluluğudur. Türkçe için derlem, veri kümesi ve açık kaynak araçlar geliştiriyor; üyelerimizin çalışmalarını bildiri ve makaleye dönüştürmelerini destekliyoruz.",
-      'Yapay zekâ okuryazarlığını kampüsün dışına, toplumun her kesimine taşımayı da görev ediniyoruz.',
+      "DİYAK, 2026'da Fırat Üniversitesi'nde kurulan, hesaplamalı dilbilim, doğal dil işleme ve büyük dil modelleri üzerine çalışan bir öğrenci topluluğudur. Kaynak bakımından kısıtlı bir dil olan Türkçe için derlem, veri kümesi ve açık kaynak dil işleme araçları geliştirmeyi; öğretim elemanlarının rehberliğinde yürüttüğümüz çalışmaları bildiri ve makaleye dönüştürmeyi hedefliyoruz.",
+      'Seminer, uygulamalı çalıştay, okuma grubu ve uzman söyleşileri düzenliyor; ulusal ve uluslararası yarışmalara takım olarak katılıyoruz. Yapay zekâ okuryazarlığını kampüsün dışına, toplumun her kesimine taşımayı da görev ediniyoruz.',
     ],
     ilkelerBaslik: 'İlkelerimiz',
     ilkeler: [
@@ -122,15 +122,16 @@ export const tr = {
       },
       {
         ad: 'Açıklık',
-        metin: 'Ürettiğimiz veri kümeleri ve araçlar açık kaynaktır, herkese ulaşır.',
+        metin: 'Ürettiğimiz veri kümelerini ve araçları açık kaynak olarak paylaşırız.',
       },
       {
         ad: 'Sorumluluk',
-        metin: 'Kişisel verilere, telif haklarına ve adil kullanıma özen gösteririz.',
+        metin:
+          'Kişisel verilerin korunmasına, telif haklarına, önyargısız ve adil kullanıma özen gösteririz.',
       },
       {
         ad: 'Fırsat eşitliği',
-        metin: 'Bölüm ya da sınıf şartı yok; merak eden herkes katkı sunabilir.',
+        metin: 'Bölüm ya da sınıf şartı yok; merak eden her öğrenci katkı sunabilir.',
       },
     ],
     katilBaslik: 'Topluluğa katılın',
