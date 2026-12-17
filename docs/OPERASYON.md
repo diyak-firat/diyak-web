@@ -625,25 +625,25 @@ yerel (Docker, sahte veri) → PR + inceleme → deneme ortamı (ac, dene, kapat
 ### Canlıya ilk geçiş
 
 **1. Hazırlık (deneme ortamında)**
-- [ ] Hesap açma, davet, 2FA, duyuru, form, onay ve yanıt akışları sahte hesaplarla uçtan uca denendi.
-- [ ] Yetkisiz erişim testleri geçiyor, `manage.py check --deploy` temiz.
-- [ ] Yedek betiği deneme veritabanıyla çalıştırıldı, geri yükleme provası (bölüm 8) yapıldı.
+- [x] Hesap açma, davet, 2FA, duyuru, form, onay ve yanıt akışları sahte hesaplarla uçtan uca denendi. (İlk geçişte deneme ortamı yoktu; yerelde ve sessiz açılışta canlıda denendi, 2026-12.)
+- [x] Yetkisiz erişim testleri geçiyor, `manage.py check --deploy` temiz. (Her PR'da CI'da.)
+- [x] Yedek betiği deneme veritabanıyla çalıştırıldı, geri yükleme provası (bölüm 8) yapıldı. (Yerel tanıtım verisiyle; canlı yedekle ilk prova 2026-12-15.)
 
 **2. Canlı ortamın kurulması**
-- [ ] Alan adı, `panel.` alt alan adı ve TLS sertifikası çalışıyor.
-- [ ] Teknik erişim için VPN (WireGuard) kuruldu; Django Admin ve SSH yalnızca VPN'den erişilebiliyor.
-- [ ] Canlı `.env` ve `secrets/` dosyaları oluşturuldu (deneme ortamınınkilerden farklı).
-- [ ] Yedek anahtarları en az iki kişi için üretildi, `alicilar.txt` dolduruldu (bölüm 4).
-- [ ] Otomatik yedek ve cron çalışıyor, izleme servisi sinyal alıyor (bölüm 5).
-- [ ] Yedekler en az bir, mümkünse iki geliştirici bilgisayarına çekiliyor ve çekme sinyali geliyor (bölüm 7).
-- [ ] E-posta gönderimi test edildi (bir test hesabına davet).
-- [ ] Aydınlatma metni ve açık rıza metni hukuk birimiyle hazırlandı ve panele girildi.
+- [x] Alan adı, `panel.` alt alan adı ve TLS sertifikası çalışıyor.
+- [x] Teknik erişim için VPN (WireGuard) kuruldu; Django Admin ve SSH yalnızca VPN'den erişilebiliyor.
+- [x] Canlı `.env` ve `secrets/` dosyaları oluşturuldu (deneme ortamınınkilerden farklı).
+- [ ] Yedek anahtarları en az iki kişi için üretildi, `alicilar.txt` dolduruldu (bölüm 4). (Şimdilik tek anahtar; ikincisi STATUS.md'de, C.)
+- [x] Otomatik yedek ve cron çalışıyor, izleme servisi sinyal alıyor (bölüm 5).
+- [x] Yedekler en az bir, mümkünse iki geliştirici bilgisayarına çekiliyor ve çekme sinyali geliyor (bölüm 7). (Şimdilik bir bilgisayar.)
+- [x] E-posta gönderimi test edildi (bir test hesabına davet).
+- [x] Aydınlatma metni ve açık rıza metni hukuk birimiyle hazırlandı ve panele girildi. (Fırat Üniversitesi'nin öğrenci topluluğu üyesi aydınlatma metni, bütün formlarda.)
 
 **3. İlk hesap**
-- [ ] Canlı veritabanı boş olarak başlatıldı (`migrate`). İçinde hiç test verisi yok.
-- [ ] Teknik sorumlu `manage.py ilk_yonetici` ile Başkan hesabını açtı.
-- [ ] Başkan ilk girişte 2FA'yı kurdu, Başkan Yardımcısı'nı ve diğer Yönetim Kurulu üyelerini davet etti; onlar da birim üyelerini davet etti.
-- [ ] İlk elle yedek alındı: `sudo /opt/diyak/ops/yedekle.sh elle ilk-kurulum`
+- [x] Canlı veritabanı boş olarak başlatıldı (`migrate`). İçinde hiç test verisi yok.
+- [x] Teknik sorumlu `manage.py ilk_yonetici` ile Başkan hesabını açtı.
+- [x] Başkan ilk girişte 2FA'yı kurdu, Başkan Yardımcısı'nı ve diğer Yönetim Kurulu üyelerini davet etti; onlar da birim üyelerini davet etti. (Davet zinciri çalışıyor; kalan üyeler sessiz açılışta davet ediliyor.)
+- [x] İlk elle yedek alındı: `sudo /opt/diyak/ops/yedekle.sh elle ilk-kurulum`
 
 **4. Sessiz açılış (1–2 hafta)**
 - Panel yalnızca ekip tarafından kullanılır: duyurular yazılır, ekip sayfası doldurulur, bir deneme formu ekip içinde doldurulur.
