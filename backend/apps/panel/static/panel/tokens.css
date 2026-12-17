@@ -4,6 +4,7 @@
  *
  * Bu dosyanın bir kopyası panelde de kullanılır (backend/apps/panel/static/panel/tokens.css).
  * Sitenin koyu tema değerleri ayrı dosyadadır: tokens-koyu.css (K-44); panel açık temada kalır.
+ * Sitenin kırık beyaz zemini de ayrıdır: tokens-site.css (K-51); panel saf beyazda kalır.
  * .koyu-zemin: lacivert zeminli bloklar, koyu temada da bu açık tema değerlerini korur.
  */
 :root {

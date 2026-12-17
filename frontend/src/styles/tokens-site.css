@@ -1,0 +1,12 @@
+/*
+ * Sitenin açık temasındaki zemin tonları (K-51). tokens.css panelle ortaktır (panelde birebir kopyası
+ * var); panel saf beyaz zeminde kalır, site hafif kırık beyaz zemin kullanır. Yalnızca bu dört değer
+ * değişir, adlar aynıdır. Koyu tema (tokens-koyu.css) bundan sonra yüklenir ve bu değerleri ezer.
+ */
+:root,
+.koyu-zemin {
+  --line: #e3e2dc;
+  --tint: #f2f1ec;
+  --chip: #ebeae4;
+  --paper: #faf9f6;
+}

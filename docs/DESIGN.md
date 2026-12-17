@@ -24,13 +24,15 @@ Tüm renkler `frontend/src/styles/tokens.css` içinde tanımlıdır. Kodda sabit
 | `--ink` | `#1A1A1F` | Gövde metni |
 | `--text` | `#3A3C4A` | İkincil metin |
 | `--muted` | `#55586A` | Tarih, etiket, açıklama |
-| `--line` | `#E3E3E8` | Ayırıcı çizgiler |
+| `--line` | `#E3E2DC` | Ayırıcı çizgiler (panelde `#E3E3E8`) |
 | `--line-strong` | `#C9CBDA` | Çerçeveli düğmeler |
-| `--tint` | `#F5F5F7` | Açık gri bant ve kutular |
-| `--chip` | `#EEEEF3` | Etiket zemini, fotoğraf yer tutucusu |
-| `--paper` | `#FFFFFF` | Sayfa zemini |
+| `--tint` | `#F2F1EC` | Açık bant ve kutular (panelde `#F5F5F7`) |
+| `--chip` | `#EBEAE4` | Etiket zemini, fotoğraf yer tutucusu (panelde `#EEEEF3`) |
+| `--paper` | `#FAF9F6` | Sayfa zemini, kırık beyaz (panelde `#FFFFFF`) |
 | `--on-navy` | `#C9CBDA` | Koyu zemindeki metin |
 | `--on-navy-muted` | `#A3A6C2` | Koyu zemindeki küçük etiketler |
+
+Sitenin zemini hafif kırık beyazdır (K-51): `--paper`, `--tint`, `--chip` ve `--line` sitede `frontend/src/styles/tokens-site.css` ile ezilir. Panel ve kayıt sayfası saf beyazda kalır; ortak `tokens.css`'teki değerler panelinkidir. Görsel hazırlanırken beyaz zeminli logo ve şema yerine saydam zemin tercih edilir.
 
 ### Koyu tema
 
