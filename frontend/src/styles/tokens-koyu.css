@@ -1,13 +1,11 @@
 /*
- * Sitenin koyu teması (K-44). Ziyaretçinin sistemi koyu temadaysa tokens.css'teki değişkenlerin değerleri
- * değişir; adlar aynı kalır, bileşenlerde ayrı kural yazılmaz. Elle seçim düğmesi yoktur.
+ * Sitenin koyu teması (K-44, K-50). Yalnızca dokunmatik cihazlarda (telefon, tablet) ve cihaz koyu temadaysa
+ * tokens.css'teki değişkenlerin değerleri değişir; bilgisayarda (fareyle kullanılan her cihazda) site her
+ * zaman açık temadadır. Adlar aynı kalır, bileşenlerde ayrı kural yazılmaz. Elle seçim düğmesi yoktur.
  * --paper sayfa zemini, --navy başlık ve bağlantı rengi olarak koyu temada açık tona döner. Lacivert
  * zeminli bloklar (Hakkımızda, alt bilgi) .koyu-zemin sınıfını taşır ve açık temanın değerlerini korur.
  * Panel bu dosyayı kullanmaz.
  */
-:root {
-  color-scheme: light dark;
-}
 
 /*
  * Koyu temada yüzeyler neredeyse nötr koyu gridir; renk yalnızca mercan vurguda kalır.
@@ -15,8 +13,9 @@
  * (.koyu-zemin: Hakkımızda, alt bilgi) koyu temada sayfayla aynı nötr tonlardadır: Hakkımızda bir ton
  * açık, üyelik paneli bir ton daha açık, alt bilgi sayfadan bir ton koyu.
  */
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark) and (hover: none) and (pointer: coarse) {
   :root {
+    color-scheme: dark;
     --navy: #f0f0f4;
     --navy-2: #d4d5dc;
     --navy-3: #161935;

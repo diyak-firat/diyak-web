@@ -18,8 +18,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 1. [ ] **Google'da bulunma** (Search Console ve Bing tamam):
    - [ ] FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (yönetimle görüşülüyor; GitHub organizasyon profilinde var; dış bağlantılar sıralamaya yardım eder)
    - [ ] Sosyal medya adresleri `frontend/src/config/site.ts`'e girilince yapılandırılmış veriye (`sameAs`) de kendiliğinden eklenir (B)
-2. [ ] **İlk duyuru:** "sitemiz açıldı, üyelik kaydı başladı" (panelden; ekip sayfasını yönetim hazırlıyor)
-3. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
+2. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
 
 ### B. İçerik (yönetimle)
 
@@ -60,6 +59,9 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Koyu tema yalnızca telefon ve tablette** (K-50): bilgisayarda site her zaman açık temada; dokunmatik cihazda cihaz koyu temadaysa koyu (`hover: none` ve `pointer: coarse`)
+- [x] Alt bilgide boş İletişim sütunu gizlendi; gündem süzgecinde yalnızca gönderisi olan etiketler, tek etiket varsa süzgeç yok (#120)
+- [x] **İlk duyuru yayında** (2026-12-17): "DİYAK | Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu", kapak görseli `og-gorsel.html`'den 1600×840
 - [x] GitHub organizasyonunda Secret scanning ve Push protection açık (herkese açık repolarda); organizasyon profilinde (`diyak-firat/.github`) site bağlantısı (2026-12-17)
 - [x] **Search Console ve Bing Webmaster Tools** (2026-12-17): `diyak.org.tr` alan adı mülkü (topluluğun Google hesabı, Cloudflare'de TXT), site haritası gönderildi (ilk gün "Getirilemedi"; haritada şimdilik ana sayfa ve `/en/`, içerik geldikçe kendiliğinden büyür); Bing Search Console'dan içe aktarıldı. Yandex isteğe bağlı, yapılmadı
 - [x] **Hesaplar topluluğa bağlı** (2026-12-17): servislerin sahibi veya kurtarma adresi topluluğun e-postası, GitHub organizasyonunda 3 owner, ortak şifreler ve 2FA bilgileri parola yöneticisinde (kullanılan her servis bağlı)
