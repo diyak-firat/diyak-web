@@ -66,7 +66,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
-- [x] **Erişim izleme** (2026-12-17): UptimeRobot, topluluğun hesabı; site ve panelin sağlık adresi 5 dakikada bir, uyarı topluluğun adresine ve teknik sorumluya (OPERASYON.md §10). Sağlık adresi artık HEAD de kabul ediyor (UptimeRobot HEAD gönderiyordu, 405 alıyordu)
+- [x] **Erişim izleme** (2026-12-17): UptimeRobot, topluluğun hesabı; site ve panelin sağlık adresi ve üyelik formunun sayfası 5 dakikada bir, uyarı topluluğun adresine (OPERASYON.md §10). Sağlık adresi ve kayıt sayfası artık HEAD de kabul ediyor (UptimeRobot HEAD gönderiyordu, 405 alıyordu; #112, #113)
 - [x] **Arama motorları için site tarafı** (K-48): derlemede `sitemap.xml` ve `robots.txt` (bağımlılıksız eklenti, derlenen sayfalardan; boş bölüm haritada da yok), ana sayfada kurum bilgisi (schema.org Organization, `logo.png`), ana sayfa başlığı topluluğun adını taşıyor, `diyak.pages.dev` için `noindex`
 - [x] **Geri yükleme provası betiği** `ops/geri_yukleme_provasi.sh` (OPERASYON.md §8 yeniden yazıldı): eski komutlardaki dosya deseni (`gunluk_*.age` → `*.dump.age`) ve olmayan tablo adı düzeltildi; hata olursa durur, yalnızca sayıları yazar, geçici veritabanını her durumda siler. Sahte veriyle uçtan uca denendi, shellcheck CI'da
 - [x] **Şifre belirleme bağlantısı** (K-47): şifresini unutan kişiye teknik sorumlu Kullanıcılar ekranından e-postayla 48 saat geçerli, tek kullanımlık bağlantı gönderir; şifreyi kişi belirler, 2FA'ya dokunulmaz, oturumlar düşer, giriş kilidi kalkar, işlem kaydına yazılır; anahtar sunucu kayıtlarında gizli. PANEL.md §9, PANEL-KULLANIM §5 ve §8
