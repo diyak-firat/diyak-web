@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
+from apps.panel.ozet import ozet_gonder
 from apps.accounts.models import Rol
 from apps.ekip import servisler
 from apps.ekip.models import Degisiklik, DegisiklikDurumu, Donem, Grup, GrupTuru, Kisi
@@ -191,11 +192,12 @@ def test_tam_akis_ve_eposta(client, tam_giris, editor, yk, grup, kisi):
     client.post(reverse("panel:ekip_onaya_gonder"), {"ozet": "İletişim Birimi güncellendi"})
     d = Degisiklik.objects.get()
     assert d.durum == DegisiklikDurumu.ONAY_BEKLIYOR
+    ozet_gonder()
     assert mail.outbox[-1].to == ["yk@ornek.org"] and f"/ekip/degisiklik/{d.pk}/" in mail.outbox[-1].body
     tam_giris(yk)
     sayfa = client.get(reverse("panel:ekip_degisiklik", args=[d.pk])).content.decode()
     assert "Ayşe Yılmaz" in sayfa and "Onaysız" not in sayfa and "eklenen: Ayşe Yılmaz" in sayfa
-    assert client.get(reverse("panel:ana")).context["ekip_bekleyen"] == d
+    assert [r["tur"] for r in client.get(reverse("panel:ana")).context["onay_satirlari"]] == ["Ekip değişikliği"]
     client.post(reverse("panel:ekip_degisiklik_onayla", args=[d.pk]))
     assert [k["ad"] for g in client.get(reverse("api_ekip")).json()["gruplar"] for k in g["kisiler"]] == ["Ayşe Yılmaz"]
 
@@ -207,7 +209,9 @@ def test_duzeltme_ve_geri_cekme(client, tam_giris, editor, yk, kullanici_yap, gr
     tam_giris(yk)
     client.post(reverse("panel:ekip_degisiklik_duzeltme", args=[d.pk]), {"not_": "Fotoğraf eksik."})
     d.refresh_from_db()
+    ozet_gonder()
     assert d.durum == DegisiklikDurumu.TASLAK and mail.outbox[-1].to == ["editor@ornek.org"]
+    assert "Ekip değişikliği" in mail.outbox[-1].body and "/ekip/" in mail.outbox[-1].body
     tam_giris(editor)
     assert "Fotoğraf eksik." in client.get(reverse("panel:ekip_degisiklik", args=[d.pk])).content.decode()
     client.post(reverse("panel:ekip_onaya_gonder"), {"ozet": "Fotoğraf eklendi"})

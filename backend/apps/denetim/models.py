@@ -41,6 +41,8 @@ class Eylem(models.TextChoices):
     SIRALAMA_REDDI = "siralama_reddi", "Sıralama isteğini reddetme"
     AYDINLATMA_METNI = "aydinlatma_metni", "Aydınlatma metni değişikliği"
     SORUN_BILDIRIMI = "sorun_bildirimi", "Sorun bildirimi"
+    EPOSTA_ATLANDI = "eposta_atlandi", "Kota nedeniyle gönderilmeyen e-posta"
+    EPOSTA_KREDI_UYARISI = "eposta_kredi_uyarisi", "E-posta kredisi uyarısı"
 
 
 class IslemKaydi(models.Model):

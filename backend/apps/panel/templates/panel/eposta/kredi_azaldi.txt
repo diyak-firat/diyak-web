@@ -1,0 +1,10 @@
+{% autoescape off %}Merhaba,
+
+Panelin e-posta gönderim kredisinin yaklaşık {{ kalan }} / {{ toplam }} kadarı kaldı (sağlayıcı alıcı başına bir kredi düşer). Kredinin %70'i kullanılınca akşam özeti ve diğer bildirimler gönderilmez; davet, şifre belirleme ve güvenlik uyarıları kredi bitene kadar gider.
+
+Sağlayıcının panelinden kredi alın, ardından sunucudaki .env'de kota değerlerini güncelleyin (OPERASYON.md §10). Güncel kullanım panelin ana ekranında görünür.
+
+Panel: {{ panel_adresi }}/
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

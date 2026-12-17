@@ -14,6 +14,7 @@ from apps.denetim.kayit import kaydet
 from apps.denetim.models import Eylem
 
 from .eposta import gonder
+from .kota import Oncelik
 
 CEREZ = "diyak_cihaz"
 TUZ = "panel.cihaz"
@@ -39,7 +40,7 @@ def cihazi_tani(request, response, kullanici, uyar: bool = True) -> None:
             "panel/eposta/yeni_cihaz.txt",
             {"kullanici": kullanici, "zaman": timezone.localtime(), "panel_adresi": settings.PANEL_ADRESI},
         )
-        gonder("DİYAK Panel: yeni cihazdan giriş", metin, [kullanici.email])
+        gonder("DİYAK Panel: yeni cihazdan giriş", metin, [kullanici.email], Oncelik.KRITIK)
     bilinenler = (bilinenler + [kullanici.pk])[-10:]
     response.set_signed_cookie(
         CEREZ,

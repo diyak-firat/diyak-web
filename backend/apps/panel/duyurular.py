@@ -15,12 +15,7 @@ from apps.duyurular.models import Durum, Duyuru, Etiket, SilmeIstegi
 from apps.onay import akis
 
 from .erisim import panel_gerekli
-from .eposta import (
-    duzeltme_epostasi_gonder,
-    onay_epostasi_gonder,
-    silme_istegi_epostasi_gonder,
-    silme_karari_epostasi_gonder,
-)
+from .eposta import silme_karari_epostasi_gonder
 from .forms import DuyuruFormu, DuzeltmeFormu, SilmeIstegiFormu
 
 goruntuleyen = panel_gerekli(yetki.icerigi_gorebilir_mi)
@@ -111,7 +106,6 @@ def _kaydet_ve_ilerle(request, form, duyuru):
                 duyuru = akis.onayla(request.user, duyuru)
                 messages.success(request, "Duyuru yayımlandı. Site birkaç dakika içinde güncellenir.")
             else:
-                onay_epostasi_gonder(duyuru, gonderen=request.user)
                 messages.success(request, "Duyuru Yönetim Kurulu onayına gönderildi.")
         else:
             messages.success(request, "Kaydedildi.")
@@ -203,7 +197,6 @@ def duzeltme_iste(request, pk: int):
         return redirect("panel:duyuru", pk=pk)
     try:
         duyuru = akis.duzeltme_iste(request.user, duyuru, form.cleaned_data["not_"])
-        duzeltme_epostasi_gonder(duyuru)
         messages.success(request, "Duyuru düzeltme notuyla hazırlayana geri gönderildi.")
     except ValidationError as hata:
         _hata_mesaji(request, hata)
@@ -216,7 +209,6 @@ def onaya_gonder(request, pk: int):
     duyuru = get_object_or_404(Duyuru, pk=pk)
     try:
         duyuru = akis.onaya_gonder(request.user, duyuru)
-        onay_epostasi_gonder(duyuru, gonderen=request.user)
         messages.success(request, "Duyuru Yönetim Kurulu onayına gönderildi.")
     except ValidationError as hata:
         _hata_mesaji(request, hata)
@@ -319,8 +311,7 @@ def silme_istegi(request, pk: int):
         raise PermissionDenied
     form = SilmeIstegiFormu(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        istek = servisler.silme_istegi_gonder(request.user, duyuru, form.cleaned_data["gerekce"])
-        silme_istegi_epostasi_gonder(istek)
+        servisler.silme_istegi_gonder(request.user, duyuru, form.cleaned_data["gerekce"])
         messages.success(request, "Silme isteği Başkan ve Başkan Yardımcısı'na gönderildi.")
         return redirect("panel:duyuru", pk=pk)
     return render(request, "panel/duyurular/silme_istegi.html", {"duyuru": duyuru, "form": form})

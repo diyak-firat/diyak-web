@@ -6,6 +6,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.panel.ozet import ozet_gonder
 from apps.accounts.models import GOREV_BASKAN, Rol
 from apps.blog import servisler
 from apps.blog.models import Durum, IstekDurumu, SilmeIstegi, Yazi
@@ -200,8 +201,10 @@ def test_editor_yazi_olusturur_ve_onaya_gonderir(client, tam_giris, editor, yk, 
     assert y.konular == ["NLP", "Türkçe"]
     assert y.makale_yil == 2019
     assert KOD in y.govde
+    assert mailoutbox == []
+    ozet_gonder()
     assert [m.to for m in mailoutbox] == [["yk@ornek.org"]]
-    assert "blog yazısı" in mailoutbox[0].subject
+    assert "Blog yazısı" in mailoutbox[0].body
 
 
 def test_hatali_form_kaydedilmez(client, tam_giris, editor):

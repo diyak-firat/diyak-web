@@ -19,6 +19,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from apps.accounts.models import Davet, Rol
 from apps.denetim.models import Eylem, IslemKaydi
 from apps.panel.eposta import gonder
+from apps.panel.kota import Oncelik
 from conftest import SIFRE
 
 from .yardimci import guncel_kod
@@ -51,7 +52,7 @@ def mesajlar(yanit):
 def test_gonder_hatayi_yutar_ve_adresi_kaydetmez(settings, caplog, sunucu):
     settings.EMAIL_BACKEND = f"{__name__}.{sunucu}"
     with caplog.at_level(logging.ERROR, logger="apps.panel.eposta"):
-        assert gonder("DİYAK Panel: deneme", "metin", ["ayse@ornek.org"]) is False
+        assert gonder("DİYAK Panel: deneme", "metin", ["ayse@ornek.org"], Oncelik.KRITIK) is False
     assert "E-posta gönderilemedi" in caplog.text
     assert "ornek.org" not in caplog.text
 

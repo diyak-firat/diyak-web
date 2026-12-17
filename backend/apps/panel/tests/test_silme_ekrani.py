@@ -7,6 +7,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.panel.ozet import ozet_gonder
 from apps.accounts.models import Rol
 from apps.duyurular import servisler
 from apps.duyurular.models import Durum, Duyuru, Etiket, SilmeIstegi
@@ -93,7 +94,10 @@ def test_editor_istek_gonderir_baskana_eposta_gider(client, tam_giris, editor, y
     assert client.post(adres, {"gerekce": ""}).status_code == 200 and not SilmeIstegi.objects.exists()
     client.post(adres, {"gerekce": "Etkinlik ertelendi."})
     assert SilmeIstegi.objects.get().gerekce == "Etkinlik ertelendi."
+    assert mail.outbox == []
+    ozet_gonder()
     assert [m.to for m in mail.outbox] == [[baskan.email]]
+    assert "Silme isteği · duyuru" in mail.outbox[0].body
     assert "Etkinlik ertelendi" not in mail.outbox[0].body  # gerekçe e-postaya girmez, panelde görünür
     sayfa = client.get(reverse("panel:duyuru", args=[yayinda.pk])).content.decode()
     assert "Silme isteği bekliyor" in sayfa and "Silme isteği gönder" not in sayfa
@@ -102,7 +106,7 @@ def test_editor_istek_gonderir_baskana_eposta_gider(client, tam_giris, editor, y
 
 def test_baskan_istegi_onay_penceresiyle_onaylar(client, tam_giris, baskan, editor, yayinda, istek):
     tam_giris(baskan)
-    assert istek in client.get(reverse("panel:ana")).context["silme_istekleri"]
+    assert [r["tur"] for r in client.get(reverse("panel:ana")).context["onay_satirlari"]] == ["Silme isteği · duyuru"]
     sayfa = client.get(reverse("panel:duyuru", args=[yayinda.pk])).content.decode()
     onay = reverse("panel:duyuru_silme_onayla", args=[yayinda.pk, istek.pk])
     assert "data-silme-penceresi" in sayfa and f'action="{onay}"' in sayfa

@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
+from apps.panel.ozet import ozet_gonder
 from apps.accounts.models import Rol
 from apps.denetim.models import Eylem, IslemKaydi
 from apps.duyurular import servisler as duyuru_servisi
@@ -172,6 +173,8 @@ def test_editor_form_olusturur_ve_onaya_gonderir(client, tam_giris, editor, yk, 
     assert yanit["Location"] == reverse("panel:form", args=[form.pk])
     assert form.durum == FormDurumu.ONAY_BEKLIYOR and list(form.sahipler.all()) == [editor]
     assert form.tesekkur_mesaji == "Üyelik kaydınızı yaptınız!" and form.coklu_yanit
+    assert mail.outbox == []
+    ozet_gonder()
     assert [m.to for m in mail.outbox] == [[yk.email]]
 
 
@@ -208,7 +211,7 @@ def test_duyurudan_kayit_formu_ekle(client, tam_giris, editor):
 
 def test_onay_kontrol_listesi_tam_olmali(client, tam_giris, yk, bekleyen):
     tam_giris(yk)
-    assert list(client.get(reverse("panel:ana")).context["form_bekleyenler"]) == [bekleyen]
+    assert [r["baslik"] for r in client.get(reverse("panel:ana")).context["onay_satirlari"]] == [bekleyen.baslik]
     adres = reverse("panel:form_onayla", args=[bekleyen.pk])
     client.post(adres, {"gerekli": "on", "ozel_nitelikli": "on"})
     bekleyen.refresh_from_db()

@@ -3,7 +3,7 @@
 from datetime import timedelta
 from pathlib import Path
 
-from .ortam import env
+from .ortam import env, env_sayi, env_tarih
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -113,6 +113,19 @@ EPOSTA_YANIT_ADRESI = env("EPOSTA_YANIT_ADRESI", "").strip()
 # Yönetim Kurulu'na giden "onay bekliyor" bildirimini almayacak adresler (virgülle). Başka kimse
 # onaylıyorsa bildirimin kotadan yemesini önler; kişinin rolü ve yetkileri değişmez.
 YK_BILDIRIMI_HARIC = frozenset(a.strip().lower() for a in env("YK_BILDIRIMI_HARIC", "").split(",") if a.strip())
+# E-posta kotası (apps/panel/kota.py). SMTP sağlayıcısı (SenderTR) krediyi alıcı başına düşer. Boş bırakılan
+# sınır uygulanmaz: kredi satın alınıp sınırlar kotanın çok üstüne çıkınca değerler boşaltılır.
+# EPOSTA_KREDI: EPOSTA_KREDI_TARIHI günü sağlayıcının panelinde görünen kalan kredi; o günden beri gönderilenler
+# düşülür (iki değer birlikte güncellenerek sayaç sağlayıcıyla eşitlenir). EPOSTA_KREDI_HATIRLATMA günü
+# (veya sonra, bir kez) Teknik sorumlulara "kredi alın" e-postası gider.
+EPOSTA_GUNLUK_SINIR = env_sayi("EPOSTA_GUNLUK_SINIR")
+EPOSTA_AYLIK_SINIR = env_sayi("EPOSTA_AYLIK_SINIR")
+EPOSTA_KREDI = env_sayi("EPOSTA_KREDI")
+EPOSTA_KREDI_TARIHI = env_tarih("EPOSTA_KREDI_TARIHI")
+EPOSTA_KREDI_HATIRLATMA = env_tarih("EPOSTA_KREDI_HATIRLATMA")
+# Akşam özeti (apps/panel/ozet.py): onay bekleyen işler, silme istekleri ve düzeltme istekleri her gün bu
+# saatte (Türkiye saati) tek e-postada; gece_zamanlayici çalıştırır.
+OZET_SAATI = env("OZET_SAATI", "18:00")
 # Gece görevleri (gece_zamanlayici): her gün bu saatte (Türkiye saati, SS:DD). Yedekler saat başında
 # alındığından buçukta çalışır. İzleme adresi (healthchecks.io vb.) gizlidir, yalnızca sunucudaki .env'de.
 GECE_SAATI = env("GECE_SAATI", "03:30")

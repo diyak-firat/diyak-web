@@ -17,12 +17,7 @@ from apps.duyurular.temizle import BELGE_KLASORU, GORSEL_KLASORU, KOD_DILLERI
 from apps.onay import akis
 
 from .erisim import panel_gerekli
-from .eposta import (
-    duzeltme_epostasi_gonder,
-    onay_epostasi_gonder,
-    silme_istegi_epostasi_gonder,
-    silme_karari_epostasi_gonder,
-)
+from .eposta import silme_karari_epostasi_gonder
 from .forms import DuzeltmeFormu, SilmeIstegiFormu, YaziFormu
 
 goruntuleyen = panel_gerekli(yetki.icerigi_gorebilir_mi)
@@ -94,7 +89,6 @@ def _kaydet_ve_ilerle(request, form, yazi):
                 akis.onayla(request.user, yazi)
                 messages.success(request, "Yazı yayımlandı. Site birkaç dakika içinde güncellenir.")
             else:
-                onay_epostasi_gonder(yazi, gonderen=request.user, tur=TUR, adres_adi=ADRES)
                 messages.success(request, "Yazı Yönetim Kurulu onayına gönderildi.")
         else:
             messages.success(request, "Kaydedildi.")
@@ -169,7 +163,6 @@ def onaya_gonder(request, pk: int):
     yazi = get_object_or_404(Yazi, pk=pk)
     try:
         yazi = akis.onaya_gonder(request.user, yazi)
-        onay_epostasi_gonder(yazi, gonderen=request.user, tur=TUR, adres_adi=ADRES)
         messages.success(request, "Yazı Yönetim Kurulu onayına gönderildi.")
     except ValidationError as hata:
         _hata_mesaji(request, hata)
@@ -198,7 +191,6 @@ def duzeltme_iste(request, pk: int):
         return redirect(ADRES, pk=pk)
     try:
         yazi = akis.duzeltme_iste(request.user, yazi, form.cleaned_data["not_"])
-        duzeltme_epostasi_gonder(yazi, tur=TUR, adres_adi=ADRES)
         messages.success(request, "Yazı düzeltme notuyla hazırlayana geri gönderildi.")
     except ValidationError as hata:
         _hata_mesaji(request, hata)
@@ -276,8 +268,7 @@ def silme_istegi(request, pk: int):
         raise PermissionDenied
     form = SilmeIstegiFormu(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        istek = servisler.silme_istegi_gonder(request.user, yazi, form.cleaned_data["gerekce"])
-        silme_istegi_epostasi_gonder(istek, nesne=yazi, tur=TUR, adres_adi=ADRES)
+        servisler.silme_istegi_gonder(request.user, yazi, form.cleaned_data["gerekce"])
         messages.success(request, "Silme isteği Başkan ve Başkan Yardımcısı'na gönderildi.")
         return redirect(ADRES, pk=pk)
     return render(request, "panel/blog/silme_istegi.html", {"yazi": yazi, "form": form})

@@ -40,3 +40,30 @@ def env_list(ad: str, varsayilan: list[str] | None = None) -> list[str]:
     if deger is None:
         return list(varsayilan or [])
     return [parca.strip() for parca in deger.split(",") if parca.strip()]
+
+
+def env_sayi(ad: str) -> int | None:
+    """Boş veya tanımsızsa None (ör. uygulanmayan sınır); sayı değilse başlangıçta hata verir."""
+    deger = os.environ.get(ad, "").strip()
+    if not deger:
+        return None
+    try:
+        sayi = int(deger)
+    except ValueError as hata:
+        raise ImproperlyConfigured(f"{ad} bir tam sayı olmalı, verilen: {deger!r}") from hata
+    if sayi < 0:
+        raise ImproperlyConfigured(f"{ad} negatif olamaz.")
+    return sayi
+
+
+def env_tarih(ad: str):
+    """YYYY-AA-GG; boş veya tanımsızsa None."""
+    from datetime import date
+
+    deger = os.environ.get(ad, "").strip()
+    if not deger:
+        return None
+    try:
+        return date.fromisoformat(deger)
+    except ValueError as hata:
+        raise ImproperlyConfigured(f"{ad} YYYY-AA-GG biçiminde olmalı, verilen: {deger!r}") from hata

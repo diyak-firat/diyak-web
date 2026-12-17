@@ -40,15 +40,11 @@ from apps.formlar.sema import (
 from apps.onay import akis
 
 from .erisim import panel_gerekli
-from .eposta import duzeltme_epostasi_gonder, onay_epostasi_gonder
 from .forms import DuzeltmeFormu, FormAyarFormu, FormEkiFormu, FormOnayFormu
 
 goruntuleyen = panel_gerekli(yetki.icerigi_gorebilir_mi)
 hazirlayan = panel_gerekli(yetki.icerik_hazirlayabilir_mi)
 onaylayan = panel_gerekli(yetki.onaylayabilir_mi)
-
-EPOSTA_ADI = {"tur": "form", "adres_adi": "panel:form"}
-
 
 def _hatalar(request, hata: ValidationError) -> None:
     for m in hata.messages:
@@ -169,7 +165,6 @@ def _kaydet_ve_ilerle(request, ayar, form):
     if islem == "onaya_gonder" and form.durum == FormDurumu.TASLAK:
         try:
             form = akis.onaya_gonder(request.user, form)
-            onay_epostasi_gonder(form, gonderen=request.user, **EPOSTA_ADI)
             messages.success(request, "Form Yönetim Kurulu onayına gönderildi.")
         except ValidationError as hata:
             messages.success(request, "Taslak kaydedildi.")
@@ -282,7 +277,6 @@ def duzeltme_iste(request, pk: int):
         return redirect("panel:form", pk=pk)
     try:
         form = akis.duzeltme_iste(request.user, form, duzeltme.cleaned_data["not_"])
-        duzeltme_epostasi_gonder(form, **EPOSTA_ADI)
         messages.success(request, "Form düzeltme notuyla hazırlayana geri gönderildi.")
     except ValidationError as hata:
         _hatalar(request, hata)
@@ -295,7 +289,6 @@ def onaya_gonder(request, pk: int):
     form = get_object_or_404(Form, pk=pk)
     try:
         form = akis.onaya_gonder(request.user, form)
-        onay_epostasi_gonder(form, gonderen=request.user, **EPOSTA_ADI)
         messages.success(request, "Form Yönetim Kurulu onayına gönderildi.")
     except ValidationError as hata:
         _hatalar(request, hata)

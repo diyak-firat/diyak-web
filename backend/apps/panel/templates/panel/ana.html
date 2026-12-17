@@ -91,6 +91,32 @@
 </section>
 {% endif %}
 
+{% if eposta_kotasi is not None %}
+<section class="bolum" aria-labelledby="eposta-kotasi">
+  <h2 id="eposta-kotasi">E-posta kotası</h2>
+  {% if eposta_kotasi %}
+  <div class="tablo-kutu">
+    <table class="ana-tablo">
+      <thead><tr><th scope="col">Sınır</th><th scope="col">Kullanılan</th><th scope="col">Kalan</th><th scope="col">Durum</th></tr></thead>
+      <tbody>
+        {% for s in eposta_kotasi %}
+        <tr>
+          <td>{{ s.ad|capfirst }}</td>
+          <td class="tarih">{{ s.kullanilan }} / {{ s.sinir }} (%{{ s.yuzde }})</td>
+          <td class="tarih">{{ s.kalan }}</td>
+          <td>{% if s.kalan == 0 %}Doldu: yalnızca gönderilemeyen e-postalar kayda düşer{% elif s.bildirimler_durdu %}Akşam özeti ve bildirimler durdu; davet ve güvenlik e-postaları gidiyor{% else %}Olağan{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="ikincil">Alıcı başına sayılır. Sınırlar ve kredi sunucudaki .env'de (OPERASYON.md §10). Gönderilmeyen e-postalar İşlem kaydında.</p>
+  {% else %}
+  <p class="bos-durum">E-posta için sınır tanımlı değil.</p>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="bolum" aria-labelledby="rollerim">
   <h2 id="rollerim">Rolleriniz</h2>
   <div class="etiketler">
