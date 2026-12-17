@@ -17,13 +17,11 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 1. [ ] **Google'da bulunma** (Search Console ve Bing tamam):
    - [ ] FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (yönetimle görüşülüyor; GitHub organizasyon profilinde var; dış bağlantılar sıralamaya yardım eder)
-   - [ ] Sosyal medya adresleri `frontend/src/config/site.ts`'e girilince yapılandırılmış veriye (`sameAs`) de kendiliğinden eklenir (B)
 
 ### B. İçerik (yönetimle)
 
-- [ ] Topluluğun İngilizce adı (şu an "Natural Language Processing and Artificial Intelligence Research Society"; `frontend/src/i18n/en.ts`) ve İngilizce metinlerin gözden geçirilmesi
-- [ ] Topluluk e-postası ve sosyal medya bağlantıları → `frontend/src/config/site.ts` (doldurulana kadar sitede gizli)
-- [ ] Kuruluş yılı ve Hakkımızda metni
+- [ ] Diğer sosyal medya hesapları (LinkedIn, GitHub, Hugging Face, Kaggle; `frontend/src/config/site.ts`, doldurulana kadar sitede gizli)
+- [ ] Hakkımızda metni (tüzükten taslak hazırlandı, onay bekliyor)
 - [ ] Akademik danışmanın bilgileri (yazılı yayın onayıyla, Ekip ekranından); `ekip.json` yer tutucu kalır
 - [ ] Repodaki örnek gündem gönderileri ve blog yazısı (`ornek: true`) yalnızca API'siz derlemede görünür; gerçek içerik panelden girilir
 
@@ -58,6 +56,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **İletişim ve kurum bilgileri** (2026-12-17): topluluk e-postası ve Instagram alt bilgide ve kurum bilgisinde (`email`, `sameAs`), kuruluş yılı 2026 (`foundingDate`); İngilizce ad ("Natural Language Processing and Artificial Intelligence Research Society") onaylandı
 - [x] Ekip: akademik danışmana Kaggle ve Hugging Face bağlantıları (panelde yalnızca danışmanın formunda; sitede diğer profiller gibi düğme)
 - [x] **OPERASYON.md §12 "Canlıya ilk geçiş" listesi işaretlendi** (2026-12-17): akışlar canlıda denendi, davet zinciri çalışıyor (kalan üyeler davet ediliyor); açık kalan tek madde ikinci yedek anahtarı (C)
 - [x] Kısa sayfalarda (tek gönderili gündem, 404) alt bilgi ekranın ortasında kalıyordu; artık sayfanın altına oturuyor

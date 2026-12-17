@@ -10,7 +10,8 @@ export const site = {
   bagliBirim: 'Sağlık Kültür ve Spor Daire Başkanlığı · Öğrenci Toplulukları Birimi',
   aciklama:
     'Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu. Türkçe için açık veri kümeleri, modeller ve araçlar üretiyoruz.',
-  eposta: '[topluluk@firat.edu.tr]',
+  eposta: 'firat.diyak@gmail.com',
+  kurulusYili: 2026,
   belgeler: {
     tuzuk: '/belgeler/tuzuk.pdf',
   },
@@ -31,7 +32,7 @@ export const site = {
   ] as { kisa: string; ad: string; adEn: string; url: string; logo: string | null }[],
   sosyal: [
     { ad: 'LinkedIn', url: '#' },
-    { ad: 'Instagram', url: '#' },
+    { ad: 'Instagram', url: 'https://www.instagram.com/fu.diyak/' },
     { ad: 'GitHub', url: '#' },
     { ad: 'Hugging Face', url: '#' },
     { ad: 'Kaggle', url: '#' },

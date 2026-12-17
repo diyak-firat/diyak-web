@@ -48,6 +48,7 @@ const kurum =
         url: new URL('/', Astro.site).href,
         logo: new URL('/logo.png', Astro.site).href,
         description: t.site.aciklama,
+        foundingDate: String(site.kurulusYili),
         ...(dolu(site.eposta) ? { email: site.eposta } : {}),
         ...(sosyalAdresler.length ? { sameAs: sosyalAdresler } : {}),
         parentOrganization: {
