@@ -19,11 +19,20 @@ html {
 
 body {
   margin: 0;
+  /* Kısa sayfalarda alt bilgi ekranın altına oturur: main kalan yüksekliği doldurur. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.5;
+}
+
+main {
+  flex: 1 0 auto;
 }
 
 a {
