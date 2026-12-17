@@ -450,3 +450,10 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 **Gerekçe:** Kullanıcı kararı (2026-12-17): bilgisayarda koyu tema profesyonel durmuyor; sitenin masaüstündeki yüzü tasarımın asıl hali olan açık tema olmalı. Telefonda cihaz temasına uymak gece okumada göz yormaz ve beklenen davranıştır.
 **Bedeli:** Bilgisayarda koyu tema kullanan ziyaretçi siteyi açık görür. Fare bağlanmış tablet gibi sınırdaki cihazlarda tarayıcının bildirdiği birincil giriş aygıtı belirler.
 
+
+## K-51 · Sitenin zemini kırık beyaz, panel beyaz
+
+**Tarih:** 2026-12-17
+**Karar:** Sitenin açık temasında sayfa zemini `#FAF9F6` (kırık beyaz); açık bant, etiket ve çizgi tonları da aynı sıcaklığa çekildi (`--tint #F2F1EC`, `--chip #EBEAE4`, `--line #E3E2DC`). Değerler yalnızca sitenin yüklediği `tokens-site.css`'tedir; ortak `tokens.css` ve paneldeki kopyası değişmez, panel ve kayıt sayfası saf beyazda kalır. Koyu tema (K-44, K-50) etkilenmez.
+**Gerekçe:** Kullanıcı kararı (2026-12-17), yerelde birkaç ton karşılaştırıldıktan sonra: saf beyaz uzun metinde sert duruyordu; hafif kırık beyaz yayın ve dergi havasına, serif başlıklara uyar. Ton bilerek hafif tutuldu (sarıya kaçan zemin alışkanlığa göre değişen bir tercih). Panel bir çalışma aracı olduğu için tablolar ve formlar beyazda daha net okunur. Kontrast: gövde metni 16:1, en soluk metin (`--muted`) en koyu zeminde (`--chip`) 5.8:1.
+**Bedeli:** Beyaz zeminli görseller (logo, şema) sitede kutu gibi görünür; saydam zemin tercih edilir. Site ile panel arasında küçük bir ton farkı olur.
