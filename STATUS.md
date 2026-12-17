@@ -59,6 +59,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Kısa sayfalarda (tek gönderili gündem, 404) alt bilgi ekranın ortasında kalıyordu; artık sayfanın altına oturuyor
 - [x] **Sitenin zemini kırık beyaz** (K-51): `#FAF9F6`, bant, etiket ve çizgi tonları da aynı sıcaklıkta (`tokens-site.css`); panel ve kayıt sayfası saf beyazda
 - [x] **Koyu tema yalnızca telefon ve tablette** (K-50): bilgisayarda site her zaman açık temada; dokunmatik cihazda cihaz koyu temadaysa koyu (`hover: none` ve `pointer: coarse`)
 - [x] Alt bilgide boş İletişim sütunu gizlendi; gündem süzgecinde yalnızca gönderisi olan etiketler, tek etiket varsa süzgeç yok (#120)
