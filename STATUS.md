@@ -18,7 +18,6 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 1. [ ] **Google'da bulunma** (Search Console ve Bing tamam):
    - [ ] FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (yönetimle görüşülüyor; GitHub organizasyon profilinde var; dış bağlantılar sıralamaya yardım eder)
    - [ ] Sosyal medya adresleri `frontend/src/config/site.ts`'e girilince yapılandırılmış veriye (`sameAs`) de kendiliğinden eklenir (B)
-2. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
 
 ### B. İçerik (yönetimle)
 
@@ -59,6 +58,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **OPERASYON.md §12 "Canlıya ilk geçiş" listesi işaretlendi** (2026-12-17): akışlar canlıda denendi, davet zinciri çalışıyor (kalan üyeler davet ediliyor); açık kalan tek madde ikinci yedek anahtarı (C)
 - [x] Kısa sayfalarda (tek gönderili gündem, 404) alt bilgi ekranın ortasında kalıyordu; artık sayfanın altına oturuyor
 - [x] **Sitenin zemini kırık beyaz** (K-51): `#FAF9F6`, bant, etiket ve çizgi tonları da aynı sıcaklıkta (`tokens-site.css`); panel ve kayıt sayfası saf beyazda
 - [x] **Koyu tema yalnızca telefon ve tablette** (K-50): bilgisayarda site her zaman açık temada; dokunmatik cihazda cihaz koyu temadaysa koyu (`hover: none` ve `pointer: coarse`)
