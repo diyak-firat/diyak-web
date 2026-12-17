@@ -15,12 +15,11 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### A. Tam açılıştan önce
 
-1. [ ] GitHub organizasyonu genelinde **Secret scanning** ve **Push protection** açılır (`diyak-web`'de açık; yeni repolar için)
-2. [ ] **Google'da bulunma** (Search Console ve Bing tamam):
-   - [ ] FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder)
+1. [ ] **Google'da bulunma** (Search Console ve Bing tamam):
+   - [ ] FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (yönetimle görüşülüyor; GitHub organizasyon profilinde var; dış bağlantılar sıralamaya yardım eder)
    - [ ] Sosyal medya adresleri `frontend/src/config/site.ts`'e girilince yapılandırılmış veriye (`sameAs`) de kendiliğinden eklenir (B)
-3. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
-4. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
+2. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
+3. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
 
 ### B. İçerik (yönetimle)
 
@@ -61,6 +60,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] GitHub organizasyonunda Secret scanning ve Push protection açık (herkese açık repolarda); organizasyon profilinde (`diyak-firat/.github`) site bağlantısı (2026-12-17)
 - [x] **Search Console ve Bing Webmaster Tools** (2026-12-17): `diyak.org.tr` alan adı mülkü (topluluğun Google hesabı, Cloudflare'de TXT), site haritası gönderildi (ilk gün "Getirilemedi"; haritada şimdilik ana sayfa ve `/en/`, içerik geldikçe kendiliğinden büyür); Bing Search Console'dan içe aktarıldı. Yandex isteğe bağlı, yapılmadı
 - [x] **Hesaplar topluluğa bağlı** (2026-12-17): servislerin sahibi veya kurtarma adresi topluluğun e-postası, GitHub organizasyonunda 3 owner, ortak şifreler ve 2FA bilgileri parola yöneticisinde (kullanılan her servis bağlı)
 - [x] **E-posta kotası ve akşam özeti** (K-49): her e-postanın önceliği var (kritik / önemli / bildirim / düşük); alıcı başına günlük sayaç, `.env`'deki günlük, aylık ve kredi sınırlarının %100 / %90 / %70 / %50'sinde ilgili öncelik durur ve işlem kaydına düşer. Onay bekleyenler, silme ve düzeltme istekleri anında değil, 18:00'de kişi başına tek özetle (geri çekilen iş girmez). Kredinin %60'ında ve 6 Mart 2027'de teknik sorumluya uyarı; kullanım teknik sorumlunun ana ekranında. SenderTR krediyi alıcı başına düşüyor (sunucuda denendi: 1 e-posta, 2 alıcı = 2 kredi)
