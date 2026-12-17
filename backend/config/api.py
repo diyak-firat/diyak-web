@@ -8,11 +8,13 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 
-@api_view(["GET"])
+@api_view(["GET", "HEAD"])
 @permission_classes([AllowAny])
 @throttle_classes([])
 def saglik(request: Request) -> Response:
     """İzleme servisi için: uygulama ayakta ve veritabanına ulaşıyor mu?
+
+    HEAD de kabul edilir: UptimeRobot gibi servisler düz HTTP denetiminde HEAD gönderir.
 
     Ayrıntı (hata metni, sürüm, sunucu adı) dışarı verilmez.
     """

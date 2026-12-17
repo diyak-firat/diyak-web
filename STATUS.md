@@ -15,20 +15,19 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### A. Tam açılıştan önce
 
-1. [ ] **Erişim izleme:** site veya panel çökerse haber gelsin (healthchecks.io yalnızca yedekleri izliyor). Ücretsiz bir uptime servisinde `diyak.org.tr` ve `panel.diyak.org.tr/api/saglik/`; uyarı topluluğun adresine ve teknik sorumluya
-2. [ ] **E-posta kotası** (geliştirme): SenderTR'nin günlük ve aylık gönderim sınırları öğrenilir; e-postalar önem sırasına konur (1: davet, şifre belirleme, yeni cihaz uyarısı; 2: sorun bildirimi; 3: onay, düzeltme ve silme bildirimleri; 4: rol bitiş hatırlatması), günlük ve aylık sayaç tutulur, sınıra yaklaşınca düşük öncelikliler gönderilmez ve kayda yazılır. Toplu alıcılı bildirimler (Yönetim Kurulu) gerekirse tek e-postada birleştirilir
-3. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
-   - [ ] Topluluğun e-posta adresi her servisin sahibi veya kurtarma adresi: Cloudflare, VPS sağlayıcısı, SenderTR, healthchecks.io, uptime servisi, GitHub organizasyonu
+1. [ ] **E-posta kotası** (geliştirme): SenderTR'nin günlük ve aylık gönderim sınırları öğrenilir; e-postalar önem sırasına konur (1: davet, şifre belirleme, yeni cihaz uyarısı; 2: sorun bildirimi; 3: onay, düzeltme ve silme bildirimleri; 4: rol bitiş hatırlatması), günlük ve aylık sayaç tutulur, sınıra yaklaşınca düşük öncelikliler gönderilmez ve kayda yazılır. Toplu alıcılı bildirimler (Yönetim Kurulu) gerekirse tek e-postada birleştirilir
+2. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
+   - [ ] Topluluğun e-posta adresi her servisin sahibi veya kurtarma adresi: Cloudflare, VPS sağlayıcısı, SenderTR, healthchecks.io, UptimeRobot, GitHub organizasyonu
    - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan; Owner / Super Admin)
    - [ ] GitHub organizasyonunda en az iki owner; organizasyon genelinde **Secret scanning** ve **Push protection** (`diyak-web`'de açık)
    - [ ] Ortak şifreler, 2FA gizli anahtarları ve kurtarma kodları için parola yöneticisi veya private `diyak-ops`; erişim teknik sorumlular ve Başkan (repoya asla girmez)
-4. [ ] **Google'da bulunma** (hesap işleri; geliştirme tamam):
+3. [ ] **Google'da bulunma** (hesap işleri; geliştirme tamam):
    - [ ] Google Search Console: `diyak.org.tr` alan adı mülkü, doğrulama Cloudflare'de TXT kaydıyla; Site haritaları → `https://diyak.org.tr/sitemap.xml` gönderilir
    - [ ] Bing Webmaster Tools: Search Console'dan içe aktarılır (DuckDuckGo ve Yahoo Bing'den beslenir); Yandex Webmaster isteğe bağlı, Türkiye'de az da olsa kullanılıyor
    - [ ] FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder)
    - [ ] Sosyal medya adresleri `frontend/src/config/site.ts`'e girilince yapılandırılmış veriye (`sameAs`) de kendiliğinden eklenir (B)
-5. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
-6. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
+4. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
+5. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
 
 ### B. İçerik (yönetimle)
 
@@ -67,6 +66,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Erişim izleme** (2026-12-17): UptimeRobot, topluluğun hesabı; site ve panelin sağlık adresi 5 dakikada bir, uyarı topluluğun adresine ve teknik sorumluya (OPERASYON.md §10). Sağlık adresi artık HEAD de kabul ediyor (UptimeRobot HEAD gönderiyordu, 405 alıyordu)
 - [x] **Arama motorları için site tarafı** (K-48): derlemede `sitemap.xml` ve `robots.txt` (bağımlılıksız eklenti, derlenen sayfalardan; boş bölüm haritada da yok), ana sayfada kurum bilgisi (schema.org Organization, `logo.png`), ana sayfa başlığı topluluğun adını taşıyor, `diyak.pages.dev` için `noindex`
 - [x] **Geri yükleme provası betiği** `ops/geri_yukleme_provasi.sh` (OPERASYON.md §8 yeniden yazıldı): eski komutlardaki dosya deseni (`gunluk_*.age` → `*.dump.age`) ve olmayan tablo adı düzeltildi; hata olursa durur, yalnızca sayıları yazar, geçici veritabanını her durumda siler. Sahte veriyle uçtan uca denendi, shellcheck CI'da
 - [x] **Şifre belirleme bağlantısı** (K-47): şifresini unutan kişiye teknik sorumlu Kullanıcılar ekranından e-postayla 48 saat geçerli, tek kullanımlık bağlantı gönderir; şifreyi kişi belirler, 2FA'ya dokunulmaz, oturumlar düşer, giriş kilidi kalkar, işlem kaydına yazılır; anahtar sunucu kayıtlarında gizli. PANEL.md §9, PANEL-KULLANIM §5 ve §8

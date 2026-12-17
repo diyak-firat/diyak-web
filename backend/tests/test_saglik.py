@@ -26,3 +26,15 @@ def test_saglik_veritabani_yoksa_503_ve_ayrinti_vermez(client):
 def test_saglik_yazma_istegini_reddeder(client):
     yanit = client.post(reverse("saglik"), data={}, content_type="application/json")
     assert yanit.status_code == 405
+
+
+@pytest.mark.django_db
+def test_saglik_head_istegini_kabul_eder(client):
+    # İzleme servisleri (UptimeRobot) düz HTTP denetiminde HEAD gönderir.
+    assert client.head(reverse("saglik")).status_code == 200
+
+
+@pytest.mark.django_db
+def test_saglik_head_veritabani_yoksa_503(client):
+    with mock.patch("config.api.connection.cursor", side_effect=OperationalError("x")):
+        assert client.head(reverse("saglik")).status_code == 503
