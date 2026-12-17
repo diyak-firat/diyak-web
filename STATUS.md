@@ -20,8 +20,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### B. İçerik (yönetimle)
 
-- [ ] Diğer sosyal medya hesapları (LinkedIn, GitHub, Hugging Face, Kaggle; `frontend/src/config/site.ts`, doldurulana kadar sitede gizli)
-- [ ] Hakkımızda metni (tüzükten taslak hazırlandı, onay bekliyor)
+- [ ] Diğer sosyal medya hesapları (LinkedIn, Hugging Face, Kaggle; `frontend/src/config/site.ts`, doldurulana kadar sitede gizli)
 - [ ] Akademik danışmanın bilgileri (yazılı yayın onayıyla, Ekip ekranından); `ekip.json` yer tutucu kalır
 - [ ] Repodaki örnek gündem gönderileri ve blog yazısı (`ornek: true`) yalnızca API'siz derlemede görünür; gerçek içerik panelden girilir
 
@@ -56,6 +55,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **Hakkımızda metni** (2026-12-17, onaylandı): tüzüğün 4. ve 5. maddelerinden, kuruluş yılıyla; İngilizcesi de güncellendi. Alt bilgiye GitHub organizasyonu eklendi
 - [x] **İletişim ve kurum bilgileri** (2026-12-17): topluluk e-postası ve Instagram alt bilgide ve kurum bilgisinde (`email`, `sameAs`), kuruluş yılı 2026 (`foundingDate`); İngilizce ad ("Natural Language Processing and Artificial Intelligence Research Society") onaylandı
 - [x] Ekip: akademik danışmana Kaggle ve Hugging Face bağlantıları (panelde yalnızca danışmanın formunda; sitede diğer profiller gibi düğme)
 - [x] **OPERASYON.md §12 "Canlıya ilk geçiş" listesi işaretlendi** (2026-12-17): akışlar canlıda denendi, davet zinciri çalışıyor (kalan üyeler davet ediliyor); açık kalan tek madde ikinci yedek anahtarı (C)
