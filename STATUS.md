@@ -3,7 +3,7 @@
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
 **Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Tam açılıştan önceki işler: "Sıradaki", A bölümü.
-**Son güncelleme:** 2026-12-15
+**Son güncelleme:** 2026-12-17
 
 ## Şu an
 
@@ -15,21 +15,20 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### A. Tam açılıştan önce
 
-1. [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
-2. [ ] **Erişim izleme:** site veya panel çökerse haber gelsin (healthchecks.io yalnızca yedekleri izliyor). Ücretsiz bir uptime servisinde `diyak.org.tr` ve `panel.diyak.org.tr/api/saglik/`; uyarı topluluğun adresine ve teknik sorumluya
-3. [ ] **E-posta kotası** (geliştirme): SenderTR'nin günlük ve aylık gönderim sınırları öğrenilir; e-postalar önem sırasına konur (1: davet, şifre belirleme, yeni cihaz uyarısı; 2: sorun bildirimi; 3: onay, düzeltme ve silme bildirimleri; 4: rol bitiş hatırlatması), günlük ve aylık sayaç tutulur, sınıra yaklaşınca düşük öncelikliler gönderilmez ve kayda yazılır. Toplu alıcılı bildirimler (Yönetim Kurulu) gerekirse tek e-postada birleştirilir
-4. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
+1. [ ] **Erişim izleme:** site veya panel çökerse haber gelsin (healthchecks.io yalnızca yedekleri izliyor). Ücretsiz bir uptime servisinde `diyak.org.tr` ve `panel.diyak.org.tr/api/saglik/`; uyarı topluluğun adresine ve teknik sorumluya
+2. [ ] **E-posta kotası** (geliştirme): SenderTR'nin günlük ve aylık gönderim sınırları öğrenilir; e-postalar önem sırasına konur (1: davet, şifre belirleme, yeni cihaz uyarısı; 2: sorun bildirimi; 3: onay, düzeltme ve silme bildirimleri; 4: rol bitiş hatırlatması), günlük ve aylık sayaç tutulur, sınıra yaklaşınca düşük öncelikliler gönderilmez ve kayda yazılır. Toplu alıcılı bildirimler (Yönetim Kurulu) gerekirse tek e-postada birleştirilir
+3. [ ] **Hesaplar topluluğa bağlanır** (servisler tek kişiye bağlı kalmasın):
    - [ ] Topluluğun e-posta adresi her servisin sahibi veya kurtarma adresi: Cloudflare, VPS sağlayıcısı, SenderTR, healthchecks.io, uptime servisi, GitHub organizasyonu
    - [ ] Her serviste en az iki yetkili (teknik sorumlu + Başkan; Owner / Super Admin)
    - [ ] GitHub organizasyonunda en az iki owner; organizasyon genelinde **Secret scanning** ve **Push protection** (`diyak-web`'de açık)
    - [ ] Ortak şifreler, 2FA gizli anahtarları ve kurtarma kodları için parola yöneticisi veya private `diyak-ops`; erişim teknik sorumlular ve Başkan (repoya asla girmez)
-5. [ ] **Google'da bulunma** (hesap işleri; geliştirme tamam):
+4. [ ] **Google'da bulunma** (hesap işleri; geliştirme tamam):
    - [ ] Google Search Console: `diyak.org.tr` alan adı mülkü, doğrulama Cloudflare'de TXT kaydıyla; Site haritaları → `https://diyak.org.tr/sitemap.xml` gönderilir
    - [ ] Bing Webmaster Tools: Search Console'dan içe aktarılır (DuckDuckGo ve Yahoo Bing'den beslenir); Yandex Webmaster isteğe bağlı, Türkiye'de az da olsa kullanılıyor
    - [ ] FÜ SKS'nin topluluklar sayfasında ve topluluğun sosyal medya hesaplarında site bağlantısı (dış bağlantılar sıralamaya yardım eder)
    - [ ] Sosyal medya adresleri `frontend/src/config/site.ts`'e girilince yapılandırılmış veriye (`sameAs`) de kendiliğinden eklenir (B)
-6. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
-7. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
+5. [ ] **İlk içerik:** ekip sayfası (yazılı yayın onayıyla, panelin Ekip ekranından), ilk duyurular
+6. [ ] OPERASYON.md §12 "Canlıya ilk geçiş" listesinin kalanları işaretlenir
 
 ### B. İçerik (yönetimle)
 
@@ -41,6 +40,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ### C. Daha sonra
 
+- [ ] **İkinci yedek anahtarı ve ikinci bilgisayar kopyası** (OPERASYON.md §4, §7): şu an yedeği tek kişinin anahtarı açıyor ve tek bilgisayara çekiliyor. İkinci kişi (Başkan veya ikinci teknik sorumlu) `age-keygen -pq=false` ile anahtar üretir, açık anahtarı `alicilar.txt`'ye eklenir
 - [ ] **Kuantum sonrası yedek anahtarı:** sunucudaki age 1.3+ olunca (Ubuntu 26.04 veya resmî sürüm) `age-keygen` varsayılanıyla (`age1pq1…`) yeni anahtarlar; şu an klasik X25519 (age uyarı veriyor; yedekler en fazla 6 ay saklandığı için düşük risk)
 - [ ] **DMARC sıkılaştırma** (~2027-01-13): SenderTR raporları temizse `_dmarc` kaydında `p=none` → `p=quarantine`
 - [ ] Deneme ortamı aynı sunucuda, ayrı Docker Compose projesi olarak; canlının Caddy'si üzerinden `deneme-panel.` adresiyle (OPERASYON.md §12)
