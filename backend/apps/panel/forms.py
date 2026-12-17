@@ -284,11 +284,13 @@ class KisiFormu(forms.Form):
         help_text="İşaretli değilse kişi sitede görünmez (KVKK). Onay belgesini topluluk dosyasında saklayın.",
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, danisman: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
-        from apps.ekip.models import BAGLANTI_TURLERI
+        from apps.ekip.models import BAGLANTI_TURLERI, YALNIZCA_DANISMAN
 
         for tur, ad in BAGLANTI_TURLERI.items():
+            if tur in YALNIZCA_DANISMAN and not danisman:
+                continue
             self.fields[f"baglanti_{tur}"] = forms.URLField(
                 label=ad, required=False, max_length=300, assume_scheme="https",
                 widget=forms.URLInput(attrs={"placeholder": "https://…"}),

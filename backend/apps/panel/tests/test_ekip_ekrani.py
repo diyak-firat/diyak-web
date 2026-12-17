@@ -186,6 +186,35 @@ def test_hatali_foto_ve_baglanti_formda_gorunur(client, tam_giris, editor, grup)
     assert not Kisi.objects.exists()
 
 
+def test_kaggle_ve_hugging_face_yalnizca_danismanda(client, tam_giris, editor, donem, grup):
+    """Kaggle ve Hugging Face alanları şimdilik yalnızca akademik danışmanın formunda."""
+    danisman = donem.gruplar.get(tur=GrupTuru.DANISMAN)
+    tam_giris(editor)
+    sayfa = client.get(reverse("panel:ekip_kisi_yeni", args=[danisman.pk])).content.decode()
+    assert 'name="baglanti_kaggle"' in sayfa and 'name="baglanti_huggingface"' in sayfa
+    sayfa = client.get(reverse("panel:ekip_kisi_yeni", args=[grup.pk])).content.decode()
+    assert "baglanti_kaggle" not in sayfa and "baglanti_huggingface" not in sayfa
+
+    client.post(
+        reverse("panel:ekip_kisi_yeni", args=[danisman.pk]),
+        kisi_formu(baglanti_kaggle="https://www.kaggle.com/ornek", baglanti_huggingface="https://huggingface.co/ornek"),
+    )
+    assert Kisi.objects.get(grup=danisman).baglantilar == {
+        "kaggle": "https://www.kaggle.com/ornek", "huggingface": "https://huggingface.co/ornek",
+    }
+    # Başka gruptaki forma elle eklenen alan yok sayılır.
+    client.post(reverse("panel:ekip_kisi_yeni", args=[grup.pk]), kisi_formu(baglanti_kaggle="https://www.kaggle.com/x"))
+    assert Kisi.objects.get(grup=grup).baglantilar == {}
+
+
+def test_kaggle_danisman_disinda_serviste_reddedilir(editor, grup):
+    from django.core.exceptions import ValidationError
+
+    with pytest.raises(ValidationError, match="yalnızca akademik danışmana"):
+        servisler.kisi_kaydet(editor, grup, {"ad": "x", "gorev": "Üye", "baglantilar": {"kaggle": "https://www.kaggle.com/x"}})
+    assert not Kisi.objects.exists()
+
+
 def test_tam_akis_ve_eposta(client, tam_giris, editor, yk, grup, kisi):
     servisler.kisi_kaydet(editor, grup, {"ad": "Onaysız", "gorev": "Üye"})
     tam_giris(editor)

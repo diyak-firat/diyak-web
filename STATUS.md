@@ -58,6 +58,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] Ekip: akademik danışmana Kaggle ve Hugging Face bağlantıları (panelde yalnızca danışmanın formunda; sitede diğer profiller gibi düğme)
 - [x] **OPERASYON.md §12 "Canlıya ilk geçiş" listesi işaretlendi** (2026-12-17): akışlar canlıda denendi, davet zinciri çalışıyor (kalan üyeler davet ediliyor); açık kalan tek madde ikinci yedek anahtarı (C)
 - [x] Kısa sayfalarda (tek gönderili gündem, 404) alt bilgi ekranın ortasında kalıyordu; artık sayfanın altına oturuyor
 - [x] **Sitenin zemini kırık beyaz** (K-51): `#FAF9F6`, bant, etiket ve çizgi tonları da aynı sıcaklıkta (`tokens-site.css`); panel ve kayıt sayfası saf beyazda
