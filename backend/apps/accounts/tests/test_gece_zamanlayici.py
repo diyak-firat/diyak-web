@@ -76,3 +76,17 @@ def test_izleme_servisine_ulasilamazsa_gorev_basarili_sayilir(monkeypatch, setti
     monkeypatch.setattr(z.urllib.request, "urlopen", ulasilamaz)
     monkeypatch.setattr(z, "call_command", lambda ad: None)
     assert z.bir_kez_calistir() is True
+
+
+def test_aksam_ozeti_ve_gece_gorevleri_sirayla():
+    gorevler = [("gece", (3, 30), "g"), ("özet", (18, 0), "o")]
+    assert z.siradaki(yerel(2026, 12, 8, 12, 0), gorevler)[1:] == ("özet", "o")
+    assert z.siradaki(yerel(2026, 12, 8, 18, 0), gorevler) == (yerel(2026, 12, 9, 3, 30), "gece", "g")
+
+
+def test_ozet_hatasi_sureci_durdurmaz(monkeypatch):
+    def patla(*_a, **_k):
+        raise RuntimeError("x")
+
+    monkeypatch.setattr(z, "call_command", patla)
+    assert z.ozet_calistir() is False

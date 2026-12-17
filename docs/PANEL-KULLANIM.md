@@ -135,6 +135,7 @@ Topluluktan ayrılan veya panele artık girmemesi gereken kişi için: kişi say
 - **2FA'yı sıfırla:** telefonunu kaybeden kişi için ([5. bölüm](#5-telefonunuz-kaybolursa-veya-değişirse)). **Önce kişinin kimliğinden emin olun.** Kendi 2FA'nızı sıfırlayamazsınız; bunu diğer teknik sorumlu yapar.
 - **Giriş kilidini aç:** art arda hatalı şifre nedeniyle kilitlenen hesap için. Kişi sayfasında "Giriş kilidi: Kilitli" yazıyorsa düğme görünür. Kişi şifresini hatırlıyorsa bu yeter.
 - **Şifre belirleme bağlantısı gönder:** şifresini unutan kişi için ([5. bölüm](#5-telefonunuz-kaybolursa-veya-değişirse)). Kişi sayfası → düğme → onay. Kişinin e-postasına 48 saat geçerli, tek kullanımlık bir bağlantı gider; yeni şifreyi kişi kendisi belirler, siz görmezsiniz. Yalnızca kişi unuttuğunu size kendisi söylediyse gönderin. Yeniden gönderirseniz eski bağlantı geçersiz olur. Kendi hesabınız için gönderemezsiniz; Hesabım → Şifremi değiştir'i kullanın ya da diğer teknik sorumludan isteyin.
+- **E-posta kotası:** ana ekranınızda panelin bugün, bu ay ve kredi döneminde kaç e-posta gönderdiği görünür. Sınıra yaklaşınca önce rol hatırlatmaları, sonra akşam özeti ve diğer bildirimler, en son sorun bildirimleri durur; davet, şifre belirleme ve güvenlik uyarıları sınır dolana kadar gider. Gönderilmeyenler İşlem kaydında "Kota nedeniyle gönderilmeyen e-posta" olarak görünür. Kredi azalınca ve kredinin süresi dolmadan önce size e-posta gelir; kredi alındıktan sonra yapılacaklar OPERASYON.md §10'da.
 - **Sorun bildirimleri:** panelin her sayfasındaki **Sorun bildir** e-postayla etkin teknik sorumlulara gelir. E-postada sayfa yolu, kişi, saat ve tarayıcı bulunur. Bildirimde kişisel veri varsa sorunu çözdükten sonra e-postayı silin.
 
 Bu işlemlerin hepsi işlem kaydına yazılır.
@@ -172,7 +173,7 @@ Eyleme ve kişiye göre filtreleyebilirsiniz. Kayıtlar değiştirilemez ve sili
 | **Kullanıcılar** | Başkan, Başkan Yardımcısı, Teknik sorumlu | Davet ve rol verme |
 | **İşlem kaydı**, **Hesabım** | yukarıdaki bölümler | bu belge |
 
-Ortak kural: yayına giden her şey (duyuru, form, ekip değişikliği, kaynak ve kaynak sırası) bir Yönetim Kurulu üyesinin panelde **Onayla**ya basmasıyla yayımlanır. E-postadaki bir bağlantıya tıklamak onay vermez. Onaylanan içerik site yeniden derlendiğinde sitede görünür.
+Ortak kural: yayına giden her şey (duyuru, form, ekip değişikliği, kaynak ve kaynak sırası) bir Yönetim Kurulu üyesinin panelde **Onayla**ya basmasıyla yayımlanır. E-postadaki bir bağlantıya tıklamak onay vermez. Onay bekleyen işler, silme ve düzeltme istekleri e-postayla anında değil, her akşam 18.00'de kişi başına tek bir özetle bildirilir; ana ekranda ise hemen görünür. Onaylanan içerik site yeniden derlendiğinde sitede görünür.
 
 ## 12. Sık sorulanlar
 

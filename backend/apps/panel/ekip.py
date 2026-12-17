@@ -16,7 +16,6 @@ from apps.ekip.models import BAGLANTI_TURLERI, Degisiklik, DegisiklikDurumu, Don
 from apps.onay import akis
 
 from .erisim import panel_gerekli
-from .eposta import duzeltme_epostasi_gonder, onay_epostasi_gonder
 from .forms import DonemFormu, DuzeltmeFormu, EkipOnayFormu, GrupFormu, KisiFormu
 
 goruntuleyen = panel_gerekli(yetki.icerigi_gorebilir_mi)
@@ -222,8 +221,6 @@ def onaya_gonder(request):
     except ValidationError as hata:
         _hatalar(request, hata)
         return redirect("panel:ekip")
-    onay_epostasi_gonder(degisiklik, gonderen=request.user, tur="ekip değişikliği",
-                         adres_adi="panel:ekip_degisiklik", baslik=degisiklik.ozet)
     messages.success(request, "Ekip değişikliği Yönetim Kurulu onayına gönderildi.")
     return redirect("panel:ekip_degisiklik", pk=degisiklik.pk)
 
@@ -273,7 +270,6 @@ def degisiklik_duzeltme(request, pk: int):
         return redirect("panel:ekip_degisiklik", pk=pk)
     try:
         d = akis.duzeltme_iste(request.user, d, form.cleaned_data["not_"])
-        duzeltme_epostasi_gonder(d, tur="ekip değişikliği", adres_adi="panel:ekip", baslik=d.ozet, adres_arg=False)
         messages.success(request, "Değişiklik düzeltme notuyla geri gönderildi.")
     except ValidationError as hata:
         _hatalar(request, hata)

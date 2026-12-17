@@ -1,0 +1,10 @@
+{% autoescape off %}Merhaba,
+
+Panelin e-posta gönderim kredisinin süresi yakında doluyor{% if kalan is not None %} (panelin sayacına göre yaklaşık {{ kalan }} kredi kaldı){% endif %}. Süre dolunca panel e-posta gönderemez: davetler, şifre belirleme bağlantıları ve güvenlik uyarıları da gitmez.
+
+Sağlayıcının panelinden kredi alın, ardından sunucudaki .env'de kota değerlerini güncelleyin (OPERASYON.md §10).
+
+Panel: {{ panel_adresi }}/
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

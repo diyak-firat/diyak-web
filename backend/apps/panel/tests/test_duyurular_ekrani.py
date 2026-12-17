@@ -7,6 +7,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.panel.ozet import ozet_gonder
 from apps.accounts.models import Rol
 from apps.denetim.models import Eylem, IslemKaydi
 from apps.duyurular import servisler
@@ -136,16 +137,17 @@ def test_olmayan_duyuru_404(client, tam_giris, yk):
 # ---------- Akış ----------
 
 
-def test_editor_yazar_onaya_gonderir_yk_eposta_alir(client, tam_giris, editor, yk, kullanici_yap):
+def test_editor_yazar_onaya_gonderir_yk_aksam_ozetinde_alir(client, tam_giris, editor, yk, kullanici_yap):
     kullanici_yap(Rol.YONETIM_KURULU, "Başkan", email="baskan@ornek.org")
     tam_giris(editor)
     yanit = client.post(reverse("panel:duyuru_yeni"), {**form(), "islem": "onaya_gonder"})
     d = Duyuru.objects.get()
     assert yanit["Location"] == reverse("panel:duyuru", args=[d.pk])
     assert d.durum == Durum.ONAY_BEKLIYOR and d.olusturan == editor
-    assert len(mail.outbox) == 1
+    assert mail.outbox == []  # anında değil, akşam özetinde
+    assert ozet_gonder() == 2
+    assert sorted(e.to[0] for e in mail.outbox) == ["baskan@ornek.org", "yk@ornek.org"]
     e = mail.outbox[0]
-    assert sorted(e.to) == ["baskan@ornek.org", "yk@ornek.org"]
     assert "Okuma grubu" in e.body and f"/duyurular/{d.pk}/" in e.body and "Metin" not in e.body
     assert "onay vermez" in e.body
     # Onay bekleyen düzenlenemez: düzenleme POST'u reddedilir.
@@ -171,7 +173,10 @@ def test_yk_duzeltme_ister_hazirlayan_eposta_alir(client, tam_giris, yk, editor,
     client.post(a["duzeltme"], {"not_": "Tarih eksik."})
     bekleyen.refresh_from_db()
     assert bekleyen.durum == Durum.TASLAK and bekleyen.onay_notu == "Tarih eksik."
+    assert mail.outbox == []
+    ozet_gonder()
     assert mail.outbox[-1].to == ["editor@ornek.org"] and "Tarih eksik" not in mail.outbox[-1].body
+    assert "düzeltme istenenler" in mail.outbox[-1].body
     tam_giris(editor)
     sayfa = client.get(a["detay"]).content.decode()
     assert "Tarih eksik." in sayfa and "Yönetim Kurulu düzeltme istedi" in sayfa
@@ -333,10 +338,11 @@ def test_taslak_silme_onay_adimi(client, tam_giris, editor, kullanici_yap, tasla
 def test_ana_ekranda_onay_bekleyenler_ve_taslaklar(client, tam_giris, yk, editor, bekleyen):
     tam_giris(yk)
     yanit = client.get(reverse("panel:ana"))
-    assert list(yanit.context["onay_bekleyenler"]) == [bekleyen]
+    assert [r["baslik"] for r in yanit.context["onay_satirlari"]] == [bekleyen.baslik]
     tam_giris(editor)
     yanit = client.get(reverse("panel:ana"))
-    assert yanit.context["onay_bekleyenler"] is None and list(yanit.context["taslaklarim"]) == [bekleyen]
+    assert yanit.context["onay_satirlari"] is None
+    assert [r["nesne"] for r in yanit.context["taslak_satirlari"]] == [bekleyen]
 
 
 def test_filtreler(client, tam_giris, yk, editor, taslak):

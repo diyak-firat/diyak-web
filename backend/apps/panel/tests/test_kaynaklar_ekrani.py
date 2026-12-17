@@ -7,6 +7,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.panel.ozet import ozet_gonder
 from apps.accounts.models import GOREV_BASKAN, Rol
 from apps.kaynaklar import servisler
 from apps.kaynaklar.models import Durum, IstekDurumu, Kaynak, SiraIstegi, Tur
@@ -200,6 +201,8 @@ def test_editor_kaynak_olusturur_ve_onaya_gonderir(client, tam_giris, editor, yk
     assert yanit["Location"] == reverse("panel:kaynak", args=[k.pk])
     assert k.durum == Durum.ONAY_BEKLIYOR and k.tur == Tur.VERI_KUMESI and k.pdf
     assert k.baglantilar == [{"ad": "GitHub", "url": "https://github.com/ornek/trhaber"}]
+    assert mail.outbox == []
+    ozet_gonder()
     assert [m.to for m in mail.outbox] == [[yk.email]]
     assert "TrHaber-NER" in mail.outbox[0].body and "Etiketli derlem" not in mail.outbox[0].body
 
@@ -273,7 +276,8 @@ def test_editor_sira_istegi_gonderir_yk_onaylar(client, tam_giris, editor, yk, i
     yanit = client.post(reverse("panel:kaynak_sira", args=[Tur.YAYIN]), {"islem": "istek", f"sira_{a.pk}": 2, f"sira_{b.pk}": 1})
     istek = SiraIstegi.objects.get()
     assert yanit["Location"] == reverse("panel:kaynak_sira_istegi", args=[istek.pk])
-    assert istek.yeni == [b.pk, a.pk] and mail.outbox[-1].to == [yk.email]
+    ozet_gonder()
+    assert istek.yeni == [b.pk, a.pk] and mail.outbox[-1].to == [yk.email] and "Sıralama isteği" in mail.outbox[-1].body
     tam_giris(yk)
     sayfa = client.get(reverse("panel:kaynak_sira_istegi", args=[istek.pk]))
     assert "Sırayı onayla" in sayfa.content.decode()
@@ -311,7 +315,9 @@ def test_silme_istegi_ve_baskan_karari(client, tam_giris, editor, baskan, iki_ya
     tam_giris(editor)
     client.post(reverse("panel:kaynak_silme_istegi", args=[a.pk]), {"gerekce": "Yanlış eklendi."})
     istek = a.silme_istekleri.get()
+    ozet_gonder()
     assert mail.outbox[-1].to == [baskan.email] and "Yanlış eklendi" not in mail.outbox[-1].body
+    assert "Silme isteği · kaynak" in mail.outbox[-1].body
     tam_giris(baskan)
     assert "Silme isteği" in client.get(reverse("panel:ana")).content.decode()
     client.post(reverse("panel:kaynak_silme_onayla", args=[a.pk, istek.pk]))

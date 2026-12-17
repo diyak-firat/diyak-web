@@ -22,6 +22,7 @@ from apps.denetim.kayit import kaydet
 from apps.denetim.models import Eylem
 
 from .eposta import gonder
+from .kota import Oncelik
 from .erisim import panel_gerekli
 
 kayitci = logging.getLogger(__name__)
@@ -88,7 +89,7 @@ def sorun_bildir(request):
                     "metin": form.cleaned_data["metin"].strip(),
                 },
             )
-            if gonder("DİYAK Panel: sorun bildirimi", metin, hedefler):
+            if gonder("DİYAK Panel: sorun bildirimi", metin, hedefler, Oncelik.ONEMLI):
                 kaydet(Eylem.SORUN_BILDIRIMI, kullanici=k, ayrinti={"sayfa": yol})
                 messages.success(request, "Bildiriminiz teknik sorumluya iletildi. Teşekkürler.")
                 return redirect(yol or "panel:ana")

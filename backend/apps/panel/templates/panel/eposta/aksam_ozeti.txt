@@ -1,0 +1,20 @@
+{% autoescape off %}Merhaba,
+
+Panelde bugün sizi bekleyen işler:
+{% if yeni %}
+Onayınızı bekleyenler:
+{% for r in yeni %}- {{ r.tur }}: “{{ r.baslik }}”
+  {{ panel_adresi }}{{ r.adres }}
+{% endfor %}{% endif %}{% if duzeltmeler %}
+Hazırladığınız ve düzeltme istenenler (not panelde):
+{% for r in duzeltmeler %}- {{ r.tur }}: “{{ r.baslik }}”
+  {{ panel_adresi }}{{ r.adres }}
+{% endfor %}{% endif %}{% if eski_sayisi %}
+Bunlardan başka, önceki günlerden {{ eski_sayisi }} iş daha onayınızı bekliyor (panelin ana ekranında).
+{% endif %}
+Bu bağlantılar onay vermez; onay yalnızca panele kendi hesabınızla girerek verilir.
+
+Bu e-posta günde en fazla bir kez, yalnızca yeni bir iş varsa gelir.
+
+DİYAK · Fırat Üniversitesi Doğal Dil İşleme ve Yapay Zekâ Araştırmaları Topluluğu
+{% endautoescape %}

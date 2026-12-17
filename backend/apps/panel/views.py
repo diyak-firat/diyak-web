@@ -27,6 +27,7 @@ from apps.denetim.models import Eylem
 from .cihaz import cihazi_tani
 from .erisim import ikinci_adim_adresi, onayli_cihazi_var, panel_gerekli
 from .eposta import gonder
+from .kota import Oncelik
 from .forms import DavetKabulFormu, GirisFormu, KodFormu, SifreBelirlemeFormu
 from .middleware import OTURUM_DOLDU
 
@@ -192,46 +193,15 @@ def sifre_belirle(request):
         else:
             request.session.pop(SIFRE_BAGLANTISI, None)
             metin = render_to_string("panel/eposta/sifre_degisti.txt", {"zaman": timezone.localtime()})
-            gonder("DİYAK Panel: şifreniz değiştirildi", metin, [kullanici.email])
+            gonder("DİYAK Panel: şifreniz değiştirildi", metin, [kullanici.email], Oncelik.KRITIK)
             messages.success(request, "Şifreniz belirlendi. E-postanız ve yeni şifrenizle giriş yapın.")
             return redirect("panel:giris")
     return render(request, "panel/sifre_belirle.html", {"form": form, "kayit": kayit})
 
 
-def _satir(tur, baslik, adres, kisi, zaman, nesne=None) -> dict:
-    return {"tur": tur, "baslik": baslik, "adres": adres, "kisi": kisi, "zaman": zaman, "nesne": nesne}
-
-
-def _onay_satirlari(duyurular, formlar, ekip, duyuru_silme, kaynak, blog) -> list[dict] | None:
-    """Ana ekrandaki "Onay bekleyenler" tablosu: türü ne olursa olsun tek tablo, en eski en üstte."""
-    if duyurular is None and duyuru_silme is None:
-        return None
-    satirlar = [_satir("Duyuru", d.baslik, reverse("panel:duyuru", args=[d.pk]), d.olusturan, d.guncelleme) for d in duyurular or []]
-    satirlar += [_satir("Form", f.baslik, reverse("panel:form", args=[f.pk]), f.olusturan, f.guncelleme) for f in formlar or []]
-    satirlar += [_satir("Kaynak", x.baslik, reverse("panel:kaynak", args=[x.pk]), x.olusturan, x.guncelleme) for x in kaynak["kaynak_bekleyenler"]]
-    satirlar += [_satir("Blog yazısı", y.baslik, reverse("panel:blog_yazi", args=[y.pk]), y.olusturan, y.guncelleme) for y in blog["blog_bekleyenler"]]
-    satirlar += [
-        _satir("Sıralama isteği", i.baslik, reverse("panel:kaynak_sira_istegi", args=[i.pk]), i.isteyen, i.olusturma)
-        for i in kaynak["sira_istekleri"]
-    ]
-    if ekip is not None:
-        satirlar.append(_satir("Ekip değişikliği", ekip.ozet, reverse("panel:ekip_degisiklik", args=[ekip.pk]), ekip.olusturan, ekip.guncelleme))
-    satirlar += [
-        _satir("Silme isteği · duyuru", i.duyuru.baslik, reverse("panel:duyuru", args=[i.duyuru_id]), i.isteyen, i.olusturma)
-        for i in duyuru_silme or []
-    ]
-    satirlar += [
-        _satir("Silme isteği · kaynak", i.kaynak.baslik, reverse("panel:kaynak", args=[i.kaynak_id]), i.isteyen, i.olusturma)
-        for i in kaynak["kaynak_silme_istekleri"]
-    ]
-    satirlar += [
-        _satir("Silme isteği · blog", i.yazi.baslik, reverse("panel:blog_yazi", args=[i.yazi_id]), i.isteyen, i.olusturma)
-        for i in blog["blog_silme_istekleri"]
-    ]
-    return sorted(satirlar, key=lambda r: r["zaman"])
-
-
 def _taslak_satirlari(duyurular, kaynaklar, yazilar) -> list[dict] | None:
+    from .bekleyenler import _satir
+
     if duyurular is None:
         return None
     satirlar = [_satir("Duyuru", d.baslik, reverse("panel:duyuru", args=[d.pk]), None, d.guncelleme, d) for d in duyurular]
@@ -243,54 +213,31 @@ def _taslak_satirlari(duyurular, kaynaklar, yazilar) -> list[dict] | None:
 @panel_gerekli()
 def ana(request):
     from apps.accounts.models import RolAtamasi
-
-    from apps.accounts.yetki import icerik_hazirlayabilir_mi, onaylayabilir_mi
+    from apps.accounts.yetki import icerik_hazirlayabilir_mi, teknik_mi
     from apps.duyurular.models import Durum, Duyuru
-    from apps.ekip.models import Degisiklik, DegisiklikDurumu
 
-    from .formlar import ana_ekran_formlari
+    from . import kota
+    from .bekleyenler import onay_satirlari
     from .blog import ana_ekran_ozeti as blog_ozeti
+    from .formlar import ana_ekran_formlari
     from .kaynaklar import ana_ekran_ozeti as kaynak_ozeti
 
     k = request.user
-    rollerim = RolAtamasi.objects.etkin().filter(kullanici=k).order_by("rol")
-    onay_bekleyenler = Duyuru.objects.filter(durum=Durum.ONAY_BEKLIYOR).order_by("guncelleme") if onaylayabilir_mi(k) else None
-    ekip_bekleyen = (
-        Degisiklik.objects.filter(durum=DegisiklikDurumu.ONAY_BEKLIYOR).select_related("olusturan").first()
-        if onaylayabilir_mi(k)
-        else None
-    )
-    from apps.accounts.yetki import baskan_veya_yardimcisi_mi
-    from apps.duyurular.models import SilmeIstegi, SilmeIstegiDurumu
-
-    silme_istekleri = (
-        SilmeIstegi.objects.filter(durum=SilmeIstegiDurumu.BEKLIYOR).select_related("duyuru", "isteyen")
-        if baskan_veya_yardimcisi_mi(k)
-        else None
-    )
-    from apps.formlar.models import Form, FormDurumu
-
-    form_bekleyenler = Form.objects.filter(durum=FormDurumu.ONAY_BEKLIYOR).order_by("guncelleme") if onaylayabilir_mi(k) else None
+    kaynak = kaynak_ozeti(k)
+    blog = blog_ozeti(k)
     taslaklarim = (
         Duyuru.objects.filter(olusturan=k, durum__in=[Durum.TASLAK, Durum.ONAY_BEKLIYOR]).order_by("-guncelleme")
         if icerik_hazirlayabilir_mi(k)
         else None
     )
-    kaynak = kaynak_ozeti(k)
-    blog = blog_ozeti(k)
     return render(
         request,
         "panel/ana.html",
         {
             "acik_formlar": ana_ekran_formlari(k),
-            "onay_satirlari": _onay_satirlari(onay_bekleyenler, form_bekleyenler, ekip_bekleyen, silme_istekleri, kaynak, blog),
+            "onay_satirlari": onay_satirlari(k, kaynak=kaynak, blog=blog),
             "taslak_satirlari": _taslak_satirlari(taslaklarim, kaynak["kaynak_taslaklarim"], blog["blog_taslaklarim"]),
-            "rollerim": rollerim,
-            "onay_bekleyenler": onay_bekleyenler,
-            "ekip_bekleyen": ekip_bekleyen,
-            "silme_istekleri": silme_istekleri,
-            "form_bekleyenler": form_bekleyenler,
-            "taslaklarim": taslaklarim,
-            **kaynak,
+            "rollerim": RolAtamasi.objects.etkin().filter(kullanici=k).order_by("rol"),
+            "eposta_kotasi": kota.durum() if teknik_mi(k) else None,
         },
     )

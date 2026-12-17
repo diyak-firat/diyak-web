@@ -48,8 +48,9 @@ def rol_hatirlatmasi_gonder(bugun=None) -> int:
         {"bitenler": bitenler, "panel_adresi": settings.PANEL_ADRESI},
     )
     from apps.panel.eposta import gonder
+    from apps.panel.kota import Oncelik
 
-    return 1 if gonder(f"DİYAK Panel: {len(bitenler)} rolün süresi yakında doluyor", metin, alicilar) else 0
+    return 1 if gonder(f"DİYAK Panel: {len(bitenler)} rolün süresi yakında doluyor", metin, alicilar, Oncelik.DUSUK) else 0
 
 
 def eski_kayitlari_sil(simdi=None) -> dict[str, int]:

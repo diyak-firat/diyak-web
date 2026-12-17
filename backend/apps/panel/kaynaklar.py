@@ -16,13 +16,7 @@ from apps.kaynaklar.models import TUR_BASLIKLARI, Durum, IstekDurumu, Kaynak, Si
 from apps.onay import akis
 
 from .erisim import panel_gerekli
-from .eposta import (
-    duzeltme_epostasi_gonder,
-    onay_epostasi_gonder,
-    silme_istegi_epostasi_gonder,
-    silme_karari_epostasi_gonder,
-    sira_karari_epostasi_gonder,
-)
+from .eposta import silme_karari_epostasi_gonder, sira_karari_epostasi_gonder
 from .forms import BAGLANTI_ADI_ONERILERI, DuzeltmeFormu, KaynakFormu, SilmeIstegiFormu, SiraIstegiReddiFormu
 
 goruntuleyen = panel_gerekli(yetki.icerigi_gorebilir_mi)
@@ -109,7 +103,6 @@ def _kaydet_ve_ilerle(request, form, kaynak):
                 akis.onayla(request.user, kaynak)
                 messages.success(request, "Kaynak yayımlandı. Site birkaç dakika içinde güncellenir.")
             else:
-                onay_epostasi_gonder(kaynak, gonderen=request.user, tur=TUR, adres_adi=ADRES)
                 messages.success(request, "Kaynak Yönetim Kurulu onayına gönderildi.")
         else:
             messages.success(request, "Kaydedildi.")
@@ -183,7 +176,6 @@ def onaya_gonder(request, pk: int):
     kaynak = get_object_or_404(Kaynak, pk=pk)
     try:
         kaynak = akis.onaya_gonder(request.user, kaynak)
-        onay_epostasi_gonder(kaynak, gonderen=request.user, tur=TUR, adres_adi=ADRES)
         messages.success(request, "Kaynak Yönetim Kurulu onayına gönderildi.")
     except ValidationError as hata:
         _hata_mesaji(request, hata)
@@ -212,7 +204,6 @@ def duzeltme_iste(request, pk: int):
         return redirect(ADRES, pk=pk)
     try:
         kaynak = akis.duzeltme_iste(request.user, kaynak, form.cleaned_data["not_"])
-        duzeltme_epostasi_gonder(kaynak, tur=TUR, adres_adi=ADRES)
         messages.success(request, "Kaynak düzeltme notuyla hazırlayana geri gönderildi.")
     except ValidationError as hata:
         _hata_mesaji(request, hata)
@@ -291,8 +282,7 @@ def silme_istegi(request, pk: int):
         raise PermissionDenied
     form = SilmeIstegiFormu(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        istek = servisler.silme_istegi_gonder(request.user, kaynak, form.cleaned_data["gerekce"])
-        silme_istegi_epostasi_gonder(istek, nesne=kaynak, tur=TUR, adres_adi=ADRES)
+        servisler.silme_istegi_gonder(request.user, kaynak, form.cleaned_data["gerekce"])
         messages.success(request, "Silme isteği Başkan ve Başkan Yardımcısı'na gönderildi.")
         return redirect(ADRES, pk=pk)
     return render(request, "panel/kaynaklar/silme_istegi.html", {"kaynak": kaynak, "form": form})
@@ -371,7 +361,6 @@ def sira(request, tur: str):
         except ValidationError as hata:
             _hata_mesaji(request, hata)
             return redirect("panel:kaynak_sira", tur=tur)
-        onay_epostasi_gonder(istek, gonderen=k, tur="sıralama isteği", adres_adi="panel:kaynak_sira_istegi")
         messages.success(request, "Sıralama isteği Yönetim Kurulu onayına gönderildi.")
         return redirect("panel:kaynak_sira_istegi", pk=istek.pk)
     return render(

@@ -1,5 +1,5 @@
-"""Gece görevlerini her gün ``GECE_SAATI``'nde (Türkiye saati) çalıştıran süreç. Canlıda Compose'taki
-``gece`` servisi bunu başlatır; sunucuda cron gerekmez.
+"""Gece görevlerini her gün ``GECE_SAATI``'nde, akşam özetini ``OZET_SAATI``'nde (Türkiye saati) çalıştıran
+süreç. Canlıda Compose'taki ``gece`` servisi bunu başlatır; sunucuda cron gerekmez.
 
     python manage.py gece_zamanlayici
 
@@ -24,13 +24,13 @@ from django.utils import timezone
 kayitci = logging.getLogger(__name__)
 
 
-def saati_coz(metin: str) -> tuple[int, int]:
+def saati_coz(metin: str, ad: str = "GECE_SAATI") -> tuple[int, int]:
     try:
         saat, dakika = (int(p) for p in metin.strip().split(":"))
     except ValueError as hata:
-        raise CommandError(f"GECE_SAATI SS:DD biçiminde olmalı (ör. 03:30), verilen: {metin!r}") from hata
+        raise CommandError(f"{ad} SS:DD biçiminde olmalı (ör. 03:30), verilen: {metin!r}") from hata
     if not (0 <= saat < 24 and 0 <= dakika < 60):
-        raise CommandError(f"GECE_SAATI geçersiz: {metin!r}")
+        raise CommandError(f"{ad} geçersiz: {metin!r}")
     return saat, dakika
 
 
@@ -74,17 +74,39 @@ def bir_kez_calistir() -> bool:
     return True
 
 
+def siradaki(simdi: datetime, gorevler: list) -> tuple:
+    """``(ad, (saat, dakika), calistir)`` listesinden ilk çalışacak olan: ``(hedef, ad, calistir)``."""
+    return min(
+        ((sonraki_calisma(simdi, saat, dakika), ad, calistir) for ad, (saat, dakika), calistir in gorevler),
+        key=lambda g: g[0],
+    )
+
+
+def ozet_calistir() -> bool:
+    """Akşam özeti; hata olursa günlüğe yazılır, ertesi gün yeniden denenir (gece izlemesini etkilemez)."""
+    try:
+        call_command("aksam_ozeti")
+    except Exception:  # noqa: BLE001 — süreç durmasın
+        kayitci.exception("Akşam özeti gönderilemedi.")
+        return False
+    return True
+
+
 class Command(BaseCommand):
-    help = "Gece görevlerini her gün GECE_SAATI'nde çalıştırır (Compose'taki gece servisi)."
+    help = "Gece görevlerini GECE_SAATI'nde, akşam özetini OZET_SAATI'nde çalıştırır (Compose'taki gece servisi)."
 
     def handle(self, *args, **opts):
-        saat, dakika = saati_coz(settings.GECE_SAATI)
-        self.stdout.write(f"Gece zamanlayıcısı başladı; çalışma saati her gün {saat:02d}:{dakika:02d}.")
+        gorevler = [
+            ("gece görevleri", saati_coz(settings.GECE_SAATI), bir_kez_calistir),
+            ("akşam özeti", saati_coz(settings.OZET_SAATI, "OZET_SAATI"), ozet_calistir),
+        ]
+        for ad, (saat, dakika), _ in gorevler:
+            self.stdout.write(f"Zamanlayıcı: {ad} her gün {saat:02d}:{dakika:02d}.")
         while True:
-            hedef = sonraki_calisma(timezone.now(), saat, dakika)
+            hedef, ad, calistir = siradaki(timezone.now(), gorevler)
             # Uzun tek bir uykuya bırakmak yerine en çok bir saatlik parçalarla bekler (saat değişikliği,
             # konteynerin askıya alınması gibi durumlarda kaçırmamak için).
             while (kalan := (hedef - timezone.now()).total_seconds()) > 0:
                 time.sleep(min(kalan, 3600))
-            self.stdout.write(f"{timezone.localtime():%d.%m.%Y %H:%M} gece görevleri başlıyor.")
-            bir_kez_calistir()
+            self.stdout.write(f"{timezone.localtime():%d.%m.%Y %H:%M} {ad} başlıyor.")
+            calistir()

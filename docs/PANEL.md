@@ -377,10 +377,10 @@ Her alanın `id` (otomatik, değişmez), `tur`, `etiket` (≤ 200), `aciklama` (
 Yayına giden her şey (duyuru, form, ekip sayfası değişikliği) **Yönetim Kurulu onayından** geçer:
 
 - Onay, Yönetim Kurulu üyesinin panele **kendi hesabıyla, 2FA ile girip** onay ekranında "Onayla"ya basmasıyla verilir. E-postadaki bir bağlantıya tıklayarak onay verilemez.
-- Bir şey onaya gönderildiğinde Yönetim Kurulu üyelerine bilgilendirme e-postası gider: "Onay bekleyen 1 form var". E-postada yalnızca başlık ve panel bağlantısı bulunur, içerik yoktur.
+- Onaya gönderilen işler Yönetim Kurulu üyelerine **akşam özetiyle** bildirilir (her gün `OZET_SAATI`, varsayılan 18:00; K-49): kişi başına tek e-posta, yalnızca son 24 saatte bekleyen hale gelen işler varsa. Özet o anki duruma bakar: geri çekilen iş girmez, kişinin kendi gönderdiği iş kendisine bildirilmez; önceki günlerden kalanlar yalnızca sayı olarak eklenir. E-postada yalnızca tür, başlık ve panel bağlantısı bulunur, içerik yoktur.
 - Tek bir Yönetim Kurulu üyesinin onayı yeterlidir.
 - Yönetim Kurulu üyesi kendi hazırladığı içeriği de onaylayabilir. Bu durum işlem kaydında "kendi içeriğini onayladı" olarak görünür.
-- "Düzeltme iste" denirse içerik not ile birlikte taslağa döner ve hazırlayan kişiye e-posta gider.
+- "Düzeltme iste" denirse içerik not ile birlikte taslağa döner; hazırlayan kişi bunu akşam özetinde öğrenir (o saate kadar yeniden gönderdiyse bildirim gitmez). Not e-postaya girmez, panelde görünür.
 - **Geri çekme:** Hazırlayan (veya bir Yönetim Kurulu üyesi), onay bekleyen içeriği sayfanın başındaki **Geri çek ve düzenle** ile taslağa döndürür, düzenler ve yeniden gönderir. Onay bekleyen içerik doğrudan düzenlenmez.
 - **Okunan hal onaylanır:** Onay ekranı, okunan halin sürümünü (son değişiklik zamanı) taşır. Yönetim Kurulu üyesi okurken içerik geri çekilir veya değişirse onay reddedilir, sayfa güncel haliyle yeniden açılır ve "siz okurken değişti" uyarısı gösterilir.
 
@@ -434,7 +434,7 @@ Editör kişileri ekler, düzenler veya sıralar ve değişikliği onaya gönder
 ### Kaynaklar (K-36)
 
 - Kaynak duyuruyla aynı onay akışından geçer: taslak → onaya gönder → Yönetim Kurulu onaylar (yayımlar). Yayındaki kaynağı yalnızca Yönetim Kurulu düzenler; düzenleme işlem kaydına düşer. Yayından kaldırılan kaynak düzenlenince taslağa döner.
-- **Sıra** yalnızca yayındaki kaynaklar için anlamlıdır; yeni yayımlanan kaynak türünün sonuna eklenir. Yönetim Kurulu "Sırayı düzenle" ekranında sırayı doğrudan kaydeder. Editör aynı ekranda **sıralama isteği** gönderir; Yönetim Kurulu'na e-posta gider (yalnızca tür ve bağlantı). İstek ekranında eski ve yeni sıra yan yana görünür; Yönetim Kurulu onaylar veya not yazarak reddeder. İstek beklerken o türün yayındaki listesi veya sırası değişirse istek **geçersiz** olur ve onaylanamaz; yeniden hazırlanır.
+- **Sıra** yalnızca yayındaki kaynaklar için anlamlıdır; yeni yayımlanan kaynak türünün sonuna eklenir. Yönetim Kurulu "Sırayı düzenle" ekranında sırayı doğrudan kaydeder. Editör aynı ekranda **sıralama isteği** gönderir; Yönetim Kurulu akşam özetinde öğrenir (yalnızca tür ve bağlantı). İstek ekranında eski ve yeni sıra yan yana görünür; Yönetim Kurulu onaylar veya not yazarak reddeder. İstek beklerken o türün yayındaki listesi veya sırası değişirse istek **geçersiz** olur ve onaylanamaz; yeniden hazırlanır.
 - **Silme** duyurulardaki kurallarla (K-32): hiç yayımlanmamış kendi taslağını hazırlayan (Yönetim Kurulu her taslağı) doğrudan siler; diğerleri için silme isteği gönderilir, Başkan veya Başkan Yardımcısı karar verir.
 - PDF formlardaki PDF ekleriyle aynı kurallardan geçer ve yalnızca indirme olarak sunulur; yalnızca yayındaki kaynağın PDF'i herkese açıktır.
 - Sitede gösterim: `/api/kaynaklar/` yalnızca yayındaki kaynakları, sitenin şemasıyla (`id`, `sira`, `tur`, `baslik`, `alt`, `aciklama`, `baglantilar`, `bibtex`) döndürür.
@@ -460,7 +460,7 @@ Etkinlikten sonra form sahibi veya Yönetim Kurulu, yanıt tablosunda her kayıt
 Yanlışlıkla tek tıkla hiçbir şey silinmez:
 
 - Editör ve Yönetim Kurulu yalnızca **hiç yayımlanmamış ve kayıt formu olmayan** kendi taslağını (Yönetim Kurulu her taslağı) doğrudan siler.
-- Diğer her durumda (yayımlanmış duyuru, formu olan etkinlik) **silme isteği** gönderilir: gerekçe yazılır, Başkan ve Başkan Yardımcısı'na e-posta gider (yalnızca başlık ve bağlantı). Biri onaylar veya not yazarak reddeder; isteyene e-posta gider.
+- Diğer her durumda (yayımlanmış duyuru, formu olan etkinlik) **silme isteği** gönderilir: gerekçe yazılır, Başkan ve Başkan Yardımcısı akşam özetinde öğrenir (yalnızca başlık ve bağlantı). Biri onaylar veya not yazarak reddeder; isteyene hemen e-posta gider.
 - Başkan ve Başkan Yardımcısı doğrudan silebilir. Her silmede önce **onay penceresi** çıkar ve neyin silineceğini söyler ("duyuru, etkinlik ve bağlı N kayıt formu silinecek").
 - **Kayıt yanıtı alınmış etkinlik silinmez, iptal edilir:** duyuru `iptal` olur ve sitede görünmez, yanıtı olan formlar kapanır, yanıtsız formlar silinir. Yanıtlar saklama süresi sonunda gece göreviyle silinir. İptal edilen duyuru düzenlenmez.
 - Silme, iptal, istek ve ret işlem kaydına yazılır.
@@ -473,10 +473,24 @@ Yönetim Kurulu ilgili yanıtı panelden siler. Silme işlemi işlem kaydına ya
 
 - Kapanış tarihi geçen formları kapat.
 - Silinme tarihi geçen formların yanıtlarını sil, formu arşivle (saklama süresi aydınlatma metnindeki süre, şu an 10 yıl).
-- Bitiş tarihi geçen rol atamalarını etkisizleştir; 14 gün içinde bitecekler için Başkan'a e-posta gönder.
+- Bitiş tarihi geçen rol atamalarını etkisizleştir; 14 gün içinde bitecekler için Başkan'a e-posta gönder (kotada en düşük öncelik).
 - 1 yıldan eski işlem kayıtlarını sil.
 - Hiçbir kayıtta geçmeyen ve 7 günden eski yüklenmiş dosyaları (editöre yüklenip metinden çıkarılan görsel, değiştirilen kapak veya fotoğraf, silinen kaydın PDF'i) `media/_silinenler/`'e taşı; orada 30 günü dolduranları kalıcı sil. Dosyaların yarısından fazlası kullanılmıyor görünürse dokunma, hata yaz. Elle bakmak için `manage.py kullanilmayan_dosyalar`; eski yedekten dönen kaydın dosyasını yerine koymak için `manage.py silinen_dosyalari_geri_al` (OPERASYON.md §9-E).
-- Canlıda Compose'taki `gece` servisi her gün `GECE_SAATI`'nde (varsayılan 03:30) çalıştırır; `GECE_IZLEME_ADRESI` verilmişse izleme servisine başarılı veya başarısız sinyali gönderir.
+- `EPOSTA_KREDI_HATIRLATMA` günü geldiyse Teknik sorumlulara bir kez "e-posta kredisi alın" e-postası gönder (K-49).
+- Canlıda Compose'taki `gece` servisi her gün `GECE_SAATI`'nde (varsayılan 03:30) çalıştırır; `GECE_IZLEME_ADRESI` verilmişse izleme servisine başarılı veya başarısız sinyali gönderir. Aynı servis akşam özetini `OZET_SAATI`'nde (varsayılan 18:00) gönderir; özetin hatası gece izlemesini etkilemez, günlüğe yazılır.
+
+### E-posta kotası (K-49)
+
+SMTP sağlayıcısının sınırları `.env`'den okunur (`EPOSTA_GUNLUK_SINIR`, `EPOSTA_AYLIK_SINIR`, `EPOSTA_KREDI` ve `EPOSTA_KREDI_TARIHI`); boş bırakılan sınır uygulanmaz. Sağlayıcı krediyi **alıcı başına** düşer; panel de gönderilen her e-postayı alıcı sayısı kadar günlük sayaca (`panel.EpostaSayaci`) yazar. Sınır dolmaya yaklaştıkça önce düşük öncelikliler durur:
+
+| Öncelik | E-postalar | Gider |
+|---|---|---|
+| 1 Kritik | davet, şifre belirleme bağlantısı, yeni cihaz uyarısı, şifreniz değiştirildi, kredi uyarıları | sınırın %100'üne kadar |
+| 2 Önemli | sorun bildirimi | %90'a kadar |
+| 3 Bildirim | akşam özeti, silme kararı, sıralama isteğinin reddi | %70'e kadar |
+| 4 Düşük | rol bitiş hatırlatması | %50'ye kadar |
+
+Gönderilmeyen e-posta işlem kaydına `eposta_atlandi` olarak yazılır (konu, alıcı sayısı, öncelik, sınır; alıcı adresi yazılmaz). Kredinin %60'ı kullanılınca Teknik sorumlulara bir kez uyarı gider. Teknik sorumlu kullanımı ana ekranda görür. Ziyaretçiye (form dolduran kişiye) e-posta gitmez; kotayı yalnızca panel kullanıcıları tüketir.
 
 ## 9. Güvenlik kuralları
 

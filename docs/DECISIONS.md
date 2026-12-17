@@ -430,3 +430,13 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - `diyak.pages.dev` adresine `X-Robots-Tag: noindex` (`public/_headers`); arama motorları yalnızca `diyak.org.tr`'yi dizinler.
 **Gerekçe:** Kullanıcı kararı (2026-12-15): yeni bağımlılık yerine elle yazılmış harita. Site küçük, `lastmod` ve hreflang'lı harita girdileri gerekmez (sayfalarda `hreflang` bağlantıları zaten var).
 **Bedeli:** Haritada `lastmod` yok; arama motorları değişikliği taramayla bulur.
+
+### K-49 · E-posta kotası ve akşam özeti
+**Tarih:** 2026-12-17
+**Karar:**
+- Panelin her e-postasının bir önceliği vardır (kritik, önemli, bildirim, düşük). Gönderilen e-postalar alıcı başına günlük sayaca (`panel.EpostaSayaci`) yazılır; `.env`'deki günlük, aylık ve kredi sınırlarının %100 / %90 / %70 / %50'sine gelince ilgili öncelik gönderilmez ve işlem kaydına düşer. Boş bırakılan sınır uygulanmaz.
+- Kredi, sağlayıcının panelinde görünen kalan kredi ve o günün tarihiyle girilir (`EPOSTA_KREDI`, `EPOSTA_KREDI_TARIHI`); sayaç o günden beri gönderilenleri düşer. İki değer birlikte güncellenerek sayaç sağlayıcıyla eşitlenir. Kredinin %60'ında ve `EPOSTA_KREDI_HATIRLATMA` gününde Teknik sorumlulara birer kez e-posta gider.
+- Onay bekleyen işler, silme istekleri ve düzeltme istekleri anında değil, her gün 18:00'de (`OZET_SAATI`) kişi başına tek e-postalık **akşam özetiyle** bildirilir. Özet o anki duruma bakar; yeni bir şey yoksa gitmez. Silme kararı ve sıralama reddi tek kişiye gittiği ve seyrek olduğu için anında gider.
+- Özeti ayrı bir servis değil, var olan `gece` servisi (`gece_zamanlayici`) çalıştırır.
+**Gerekçe:** Kullanıcı kararı (2026-12-17). SMTP sağlayıcısının (SenderTR) ücretsiz paketi günde 100, ayda 3000 e-posta ve toplam yaklaşık 1000 kredi veriyor; krediyi alıcı başına düştüğü sunucuda denendi (tek e-posta, iki alıcı: 2 kredi). En büyük tüketici, Yönetim Kurulu'nun her onaya gönderimde ayrı ayrı aldığı bildirimdi. Akşam özeti hem krediyi korur hem de onaya gönderilip hemen geri çekilen içerikle Yönetim Kurulu'nu rahatsız etmez. Kredi satın alınınca sınırlar kullanımın çok üstüne çıkar ve boşaltılır.
+**Bedeli:** Yönetim Kurulu onay bekleyen işi en geç akşam öğrenir (ana ekranda hemen görünür). Sayaç sağlayıcıdan bağımsızdır: panel dışından gönderilen e-postalar sayılmaz, kredi değerleri ara sıra sağlayıcının paneline bakılarak eşitlenir. Sağlayıcının günü veya ayı bizimkinden farklı sayıyorsa kritik e-postalar sınırın hemen altında reddedilebilir.
