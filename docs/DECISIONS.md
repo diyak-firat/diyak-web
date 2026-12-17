@@ -440,3 +440,13 @@ Biçim: **Karar** · **Gerekçe** · **Bedeli** (vazgeçtiğimiz şey)
 - Özeti ayrı bir servis değil, var olan `gece` servisi (`gece_zamanlayici`) çalıştırır.
 **Gerekçe:** Kullanıcı kararı (2026-12-17). SMTP sağlayıcısının (SenderTR) ücretsiz paketi günde 100, ayda 3000 e-posta ve toplam yaklaşık 1000 kredi veriyor; krediyi alıcı başına düştüğü sunucuda denendi (tek e-posta, iki alıcı: 2 kredi). En büyük tüketici, Yönetim Kurulu'nun her onaya gönderimde ayrı ayrı aldığı bildirimdi. Akşam özeti hem krediyi korur hem de onaya gönderilip hemen geri çekilen içerikle Yönetim Kurulu'nu rahatsız etmez. Kredi satın alınınca sınırlar kullanımın çok üstüne çıkar ve boşaltılır.
 **Bedeli:** Yönetim Kurulu onay bekleyen işi en geç akşam öğrenir (ana ekranda hemen görünür). Sayaç sağlayıcıdan bağımsızdır: panel dışından gönderilen e-postalar sayılmaz, kredi değerleri ara sıra sağlayıcının paneline bakılarak eşitlenir. Sağlayıcının günü veya ayı bizimkinden farklı sayıyorsa kritik e-postalar sınırın hemen altında reddedilebilir.
+
+### K-50 · Koyu tema yalnızca telefon ve tablette
+**Tarih:** 2026-12-17
+**Karar:**
+- Site bilgisayarda her zaman açık temadadır. Koyu tema (K-44) yalnızca dokunmatik cihazda ve cihaz koyu temadaysa açılır: `@media (prefers-color-scheme: dark) and (hover: none) and (pointer: coarse)`.
+- Ayrım ekran genişliğine göre değil, giriş aygıtına göre yapılır: bilgisayarda pencereyi daraltan kişi koyu temayı görmez; dokunmatik ekranlı dizüstüler fareyle kullanıldığı için açık temada kalır. Tabletler telefon gibi cihazın temasını izler.
+- K-44'ün geri kalanı (renk değerleri, elle seçim olmaması, panelin ve kayıt sayfasının yalnızca açık temada olması) aynen geçerlidir.
+**Gerekçe:** Kullanıcı kararı (2026-12-17): bilgisayarda koyu tema profesyonel durmuyor; sitenin masaüstündeki yüzü tasarımın asıl hali olan açık tema olmalı. Telefonda cihaz temasına uymak gece okumada göz yormaz ve beklenen davranıştır.
+**Bedeli:** Bilgisayarda koyu tema kullanan ziyaretçi siteyi açık görür. Fare bağlanmış tablet gibi sınırdaki cihazlarda tarayıcının bildirdiği birincil giriş aygıtı belirler.
+

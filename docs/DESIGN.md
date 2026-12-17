@@ -34,7 +34,7 @@ Tüm renkler `frontend/src/styles/tokens.css` içinde tanımlıdır. Kodda sabit
 
 ### Koyu tema
 
-Ziyaretçinin sistemi koyu temadaysa site koyu açılır (`prefers-color-scheme`, K-44). Değerler `frontend/src/styles/tokens-koyu.css` dosyasındadır; panel bu dosyayı kullanmaz. Sitede tema seçme düğmesi yoktur. Değişken adları aynıdır, yalnızca değerleri değişir; bileşenlerde ayrı koyu tema kuralı yazılmaz.
+Site **yalnızca telefon ve tablette**, cihaz koyu temadaysa koyu açılır (`prefers-color-scheme: dark` ve dokunmatik cihaz: `hover: none`, `pointer: coarse`; K-44, K-50). Bilgisayarda, işletim sistemi koyu temada olsa da site açık temadadır. Değerler `frontend/src/styles/tokens-koyu.css` dosyasındadır; panel bu dosyayı kullanmaz. Sitede tema seçme düğmesi yoktur. Değişken adları aynıdır, yalnızca değerleri değişir; bileşenlerde ayrı koyu tema kuralı yazılmaz.
 
 **İlke:** Yüzeyler neredeyse nötr koyu gridir (saf siyah değil), derinlik bir ton açık yüzeyle verilir. Lacivert koyu temada kullanılmaz; ilk denemede zemin, kutu, çizgi ve başlıklar hep lacivert tona boyanınca tek bir renk bütün sayfayı kaplamıştı. Renk yalnızca mercan vurguda kalır.
 
