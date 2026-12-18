@@ -3,11 +3,11 @@
 Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan önce bu dosyayı okur, iş bitince günceller.
 
 **Durum:** Site (`diyak.org.tr`) ve panel (`panel.`, `form.`) canlıda; sessiz açılış, yalnızca ekip. Tam açılıştan önceki işler: "Sıradaki", A bölümü.
-**Son güncelleme:** 2026-12-17
+**Son güncelleme:** 2026-12-18
 
 ## Şu an
 
-- **İlk makale özeti, "Her Şey [MASK]'ta Gizli"** (K-52): gövde `frontend/src/components/blog/ozel/HerSeyMasktaGizli.astro`'da, başlık, yazar ve künye panelden. Yerelde hazır, onay bekliyor. Canlıda: yazı panelde tam bu başlıkla açılır (adres başlıktan üretilir), metin alanına GitHub bağlantısı yazılır, onaylanır
+- (üzerinde çalışılan iş yok; sıradaki iş "Sıradaki", A listesinden alınır)
 
 ## Sıradaki
 
@@ -55,6 +55,7 @@ Aylık geri yükleme provaları buraya yazılır: `tarih · yedek adı · kayıt
 
 ## Tamamlananlar
 
+- [x] **İlk makale özeti yayında** (2026-12-18, K-52, #128): "Her Şey [MASK]'ta Gizli"; gövde `frontend/src/components/blog/ozel/`'da, başlık, özet, konular, künye ve GitHub bağlantısı panelden. Blog listesinde, RSS'te ve site haritasında
 - [x] **Hakkımızda metni** (2026-12-17, onaylandı): tüzüğün 4. ve 5. maddelerinden, kuruluş yılıyla; İngilizcesi de güncellendi. Alt bilgiye GitHub organizasyonu eklendi
 - [x] **İletişim ve kurum bilgileri** (2026-12-17): topluluk e-postası ve Instagram alt bilgide ve kurum bilgisinde (`email`, `sameAs`), kuruluş yılı 2026 (`foundingDate`); İngilizce ad ("Natural Language Processing and Artificial Intelligence Research Society") onaylandı
 - [x] Ekip: akademik danışmana Kaggle ve Hugging Face bağlantıları (panelde yalnızca danışmanın formunda; sitede diğer profiller gibi düğme)
