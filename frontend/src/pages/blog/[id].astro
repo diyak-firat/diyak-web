@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import YaziGovdesi from '../../components/blog/YaziGovdesi.astro';
+import { ozelGovdeler } from '../../components/blog/ozel';
 import { kunye, yazilar, type Yazi } from '../../lib/blog';
 import { isoTarih, kisaTarih } from '../../lib/tarih';
 
@@ -15,6 +16,8 @@ interface Props {
 const { yazi } = Astro.props;
 const { data } = yazi;
 const makaleKunyesi = data.makale ? kunye(data.makale) : '';
+// Gövdesi repoda yazılmış yazı (K-52): paneldeki metin bileşenin sonuna konur.
+const OzelGovde = ozelGovdeler[yazi.id];
 ---
 
 <BaseLayout baslik={data.baslik} sayfa="blog" aciklama={data.ozet}>
@@ -63,7 +66,13 @@ const makaleKunyesi = data.makale ? kunye(data.makale) : '';
     )}
 
     <div class="body">
-      <YaziGovdesi html={yazi.rendered?.html ?? ''} />
+      {OzelGovde ? (
+        <OzelGovde>
+          <YaziGovdesi html={yazi.rendered?.html ?? ''} />
+        </OzelGovde>
+      ) : (
+        <YaziGovdesi html={yazi.rendered?.html ?? ''} />
+      )}
     </div>
   </article>
 </BaseLayout>

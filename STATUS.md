@@ -7,7 +7,7 @@ Projenin anlık durumu. Her iş bitince güncellenir. Agent'lar işe başlamadan
 
 ## Şu an
 
-- (üzerinde çalışılan iş yok; sıradaki iş "Sıradaki", A listesinden alınır)
+- **İlk makale özeti, "Her Şey [MASK]'ta Gizli"** (K-52): gövde `frontend/src/components/blog/ozel/HerSeyMasktaGizli.astro`'da, başlık, yazar ve künye panelden. Yerelde hazır, onay bekliyor. Canlıda: yazı panelde tam bu başlıkla açılır (adres başlıktan üretilir), metin alanına GitHub bağlantısı yazılır, onaylanır
 
 ## Sıradaki
 
