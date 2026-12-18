@@ -1,0 +1,1439 @@
+---
+// "Her Şey [MASK]'ta Gizli" makale özetinin gövdesi (K-52). Yazının başlığı, özeti, konuları, yazarı ve
+// makale künyesi panelden gelir (blog/[id].astro); bu dosya yalnızca editörün taşıyamadığı gövdeyi
+// (açılır ön bilgiler, akış şeması, tablolar, grafik) içerir. Paneldeki metin en sona, "Kod ve tam teknik
+// rapor" altına gelir: kişisel bağlantılar (GitHub hesabı) repoya girmez, panelden okunur.
+// Renkler yalnızca tokens.css değişkenlerinden; grafik de dahil, koyu temada kendiliğinden döner.
+const panelMetni = Astro.slots.has('default');
+
+const ok = 'M5 12h14M13 6l6 6-6 6';
+---
+
+<nav class="icindekiler" aria-label="Bu yazıda">
+  <span class="ust-baslik">Bu yazıda</span>
+  <ol>
+    <li>
+      <a href="#on-bilgiler">Ön bilgiler</a>
+    </li>
+    <li>
+      <a href="#ana-fikir">Ana fikir</a>
+    </li>
+    <li>
+      <a href="#uygulama">Nasıl uygulamışlar?</a>
+    </li>
+    <li>
+      <a href="#sonuclar">Sonuçlar</a>
+    </li>
+    <li>
+      <a href="#sinirlar">Sınırlar</a>
+    </li>
+    <li>
+      <a href="#turkce-deney">Türkçe tekrar deneyi</a>
+    </li>
+  </ol>
+</nav>
+
+<div class="motif">
+  <div class="motif-satirlar" aria-hidden="true">
+    <div class="motif-satir">
+      <span class="birim">
+        <b>Metin</b>
+        <i></i>
+        <small>girdi</small>
+      </span>
+      <span class="birim">
+        <b>Soru</b>
+        <i></i>
+        <small>talimat</small>
+      </span>
+      <span class="birim">
+        <b>Şıklar</b>
+        <i></i>
+        <small>seçenekler</small>
+      </span>
+    </div>
+    <div class="motif-satir">
+      <span class="birim odak">
+        <b>[MASK]</b>
+        <i></i>
+        <small>hazır başlık cevabı burada seçer</small>
+      </span>
+    </div>
+  </div>
+  <p>
+    Yeni karar katmanı takmadan, modelin ilk eğitimden bildiği kelime tahmin başlığıyla tek seferde
+    sınıflandırma.
+  </p>
+</div>
+
+<section id="on-bilgiler" class="bolum">
+  <div class="ust-baslik">Bölüm 0 · Biliyorsan atla</div>
+  <h2>Özeti anlamak için bunları bil</h2>
+  <p>Bildiğin başlığı atla, bilmediğine tıkla.</p>
+
+  <div class="on-bilgiler">
+    <details>
+      <summary>
+        <span>Token ve tokenizer nedir?</span>
+        <svg
+          class="arti"
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M9 3.5v11M3.5 9h11"></path>
+        </svg>
+      </summary>
+      <div class="acilan">
+        <p>
+          Dil modelleri metni harf harf değil, <strong>tokenizer</strong> adı verilen bir
+          parçalayıcının böldüğü parçalardan okur. Her parçaya <strong>token</strong> denir. Örneğin
+          "kitap" tek bir tokenken, ek almış "kitaplarımızdan" kelimesi birden fazla parçaya ("kitap
+          / lar / ımız / dan" gibi) bölünür.
+        </p>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span>Encoder ve decoder modelleri nedir?</span>
+        <svg
+          class="arti"
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M9 3.5v11M3.5 9h11"></path>
+        </svg>
+      </summary>
+      <div class="acilan">
+        <p>
+          ChatGPT, Gemini veya Claude gibi <strong>decoder</strong> modelleri metni soldan sağa okur
+          ve her adımda bir sonraki kelimeyi tahmin ederek yeni metin üretir. Sohbet, özetleme ve
+          uzun metin yazımı için uygundurlar.
+        </p>
+        <p>
+          BERT ve ModernBERT gibi <strong>encoder</strong> modelleri ise uzun metin yazmak için
+          değil, verilen metni anlamak için tasarlanır. Cümlenin tamamını tek seferde okur ve ilk
+          eğitimlerinde üzeri <code>[MASK]</code> ile kapatılan kelimeleri hem solundaki hem
+          sağındaki bağlama bakarak tahmin ederler.
+        </p>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span>[CLS] başlığı ile [MASK] başlığı nedir ve farkları nelerdir?</span>
+        <svg
+          class="arti"
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M9 3.5v11M3.5 9h11"></path>
+        </svg>
+      </summary>
+      <div class="acilan">
+        <p>
+          BERT benzeri modeller bir metni okurken cümlenin en başına <code>[CLS]</code> adlı özel
+          bir özet işareti koyar. İlk eğitimde üzeri kapatılan kelimelerin yerine de{' '}
+          <code>[MASK]</code> işareti yerleştirir.
+        </p>
+        <p>
+          Klasik{' '}
+          <strong>
+            <code>[CLS]</code> başlığı
+          </strong>
+          , modeli yeni bir sınıflandırma işinde kullanmak için sonradan eklenen karar katmanıdır.
+          Cümlenin başındaki <code>[CLS]</code> özetine bakıp yalnızca belirlediğin birkaç sınıftan
+          (örneğin "Olumlu" veya "Olumsuz") birini seçer. Sıfırdan eklendiği için eğitim görmeden
+          çalışamaz.
+        </p>
+        <p>
+          <strong>
+            <code>[MASK]</code> başlığı
+          </strong>{' '}
+          ise modelin ilk eğitiminde kapalı kelimeleri bulmak için zaten öğrendiği hazır katmandır.
+          Modelin bildiği yaklaşık 50 bin kelimelik sözlükten <code>[MASK]</code> boşluğuna en uygun
+          kelimeyi seçer ve en baştan çalışır durumdadır.
+        </p>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span>Zero-shot, few-shot ve fine-tuning ne demek?</span>
+        <svg
+          class="arti"
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M9 3.5v11M3.5 9h11"></path>
+        </svg>
+      </summary>
+      <div class="acilan">
+        <p>
+          <strong>Zero-shot</strong>, modele o görevden tek örnek vermeden doğrudan soru sorup
+          tahmin almaktır. <strong>Few-shot</strong>, modele 16 veya 32 gibi çok az etiketli örnek
+          göstererek tahmin yaptırmak ya da bu az veriyle ağırlıkları güncellemektir.
+        </p>
+        <p>
+          <strong>Fine-tuning</strong> ise daha önce büyük metinlerle genel dil bilgisi kazanmış bir
+          modelin ağırlıklarını, kendi görevimizin etiketli verisiyle yeniden eğiterek o işe
+          uyarlamaktır. Örneğin genel Türkçe bilen bir modeli haber kategorisi verisiyle eğitmek
+          fine-tuning olur.
+        </p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="ana-fikir" class="bolum">
+  <div class="ust-baslik">Bölüm 1</div>
+  <h2>Ana fikir ve yazarların çıkış noktası</h2>
+  <p>
+    ChatGPT, Gemini veya Claude gibi büyük dil modelleri, ek eğitim olmadan yalnızca metin olarak
+    verilen bir talimatla birçok görevi yerine getirebiliyor. Ancak elinde milyonlarca yorum veya
+    destek kaydı varsa, her satırı dev bir modele okutmak hem yavaş hem pahalıdır. Bu yüzden
+    endüstride hâlâ BERT gibi küçük encoder modelleri yaygın olarak kullanılır.
+  </p>
+  <p>
+    Ancak klasik encoder kurulumunun kullanım alanını daraltan pratik bir sınırlaması var. Her yeni
+    sınıflandırma görevi için modelin ucuna yalnızca o görevdeki sınıf sayısı kadar çıktı veren yeni
+    bir karar katmanı (<code>[CLS]</code> başlığı) eklenir ve bu katman baştan eğitilir. Başlangıçta
+    rastgele değerler taşıyan bu katman eğitim görmeden zero-shot sınıflandırma yapamaz. Bugüne
+    kadar bunu aşmak için iki yol deneniyordu. İlki, sınıflandırma görevini Doğal Dil Çıkarımı (NLI)
+    biçimine çevirmekti: modele metni ve "Bu metin olumludur" gibi bir hipotez cümlesini verip
+    ikisinin birbirini destekleyip desteklemediğini sormak. İkincisi ise çoktan seçmeli sorularda
+    şıkların birbirini etkilemesini önlemek için modelin iç yapısını özel olarak değiştirmekti.
+  </p>
+  <p>
+    Answer.AI ekibi burada çok basit bir soru soruyor. Bu küçük modeller zaten ilk eğitimlerinde
+    milyonlarca cümlede üzeri kapatılan kelimeleri tahmin ederek yetişmiş ve uçlarında hazır bir
+    kelime tahmin başlığı taşıyor. Öyleyse yeni bir karar katmanı takmak yerine, soruyu tek boşluklu
+    bir cümleye çevirip doğrudan bu hazır başlığı kullansak ne olur?
+  </p>
+  <p>
+    Bunun için sınıflandırma sorusu önce okul sınavlarındaki gibi tek boşluklu bir cümleye çevrilir.
+    Buna <strong>Cloze şablonu</strong> denir. Ardından her sınıfı temsil etmek üzere boşluğa
+    yazılacak tek bir kelime veya harf belirlenir. Sınıfı temsil eden bu hedef kelimeye{' '}
+    <strong>verbalizer</strong> denir. Örneğin duygu analizinde "Olumlu", çoktan seçmeli bir soruda
+    ise "A" veya "B" birer verbalizer olur. Yazarlar boşluğa tek bir cevap tokenı tahmin etme
+    kurgusuna <strong>ATP</strong> (Answer Token Prediction) adını veriyor. Model sınıfı sabit bir
+    numara etiketi yerine kendi yaklaşık 50 bin kelimelik sözlüğünden seçtiği bir kelime olarak
+    ürettiği için bu yönteme üretken sınıflandırma diyorlar.
+  </p>
+
+  <figure class="akis">
+    <div class="akis-yol">
+      <div class="akis-ad">Klasik [CLS] yolu (yeni karar katmanı eklenir)</div>
+      <div class="akis-adimlar">
+        <div class="dugum">
+          <strong>[CLS] + Metin</strong>
+          <span>Görev açıklaması yok</span>
+        </div>
+        <div class="ok" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d={ok}></path>
+          </svg>
+        </div>
+        <div class="dugum">
+          <strong>Encoder Gövdesi</strong>
+          <span>Baştaki [CLS] yuvasında cümle özeti üretir</span>
+        </div>
+        <div class="ok" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d={ok}></path>
+          </svg>
+        </div>
+        <div class="dugum kesikli">
+          <strong>Sıfırdan Karar Katmanı</strong>
+          <span>Rastgele başlar, K sınıfa puan verir</span>
+        </div>
+        <div class="ok" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d={ok}></path>
+          </svg>
+        </div>
+        <div class="dugum">
+          <strong>Doğrudan Zero-Shot Yok</strong>
+          <span>Eğitim veya NLI uyarlaması gerekir</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="akis-yol">
+      <div class="akis-ad ana">Makalenin [MASK] yolu: cevap tokenı tahmini (ATP)</div>
+      <div class="akis-adimlar">
+        <div class="dugum">
+          <strong>Talimat + Metin + Şıklar + [MASK]</strong>
+          <span>Soru tek boşluklu şablona dönüşür</span>
+        </div>
+        <div class="ok ana" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d={ok}></path>
+          </svg>
+        </div>
+        <div class="dugum">
+          <strong>Encoder Gövdesi</strong>
+          <span>İki yönlü okuyup [MASK] vektörünü kurar</span>
+        </div>
+        <div class="ok ana" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d={ok}></path>
+          </svg>
+        </div>
+        <div class="dugum kalin">
+          <strong>Hazır Kelime Tahmin Başlığı</strong>
+          <span>İlk eğitimden kalan sözlük katmanı korunur</span>
+        </div>
+        <div class="ok ana" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d={ok}></path>
+          </svg>
+        </div>
+        <div class="dugum dolu">
+          <strong>Sözlükten Tek Geçişte Cevap</strong>
+          <span>Örn. "B" veya "sil" seçilir</span>
+        </div>
+      </div>
+    </div>
+
+    <figcaption>
+      Üstteki klasik yolda modelin hazır kelime tahmin başlığı çıkarılıp yerine o görev için
+      sıfırdan karar katmanı takılır. Alttaki yolda ise soru boşluk doldurmaya çevrilip mevcut
+      başlık doğrudan kullanılır.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="uygulama" class="bolum">
+  <div class="ust-baslik">Bölüm 2</div>
+  <h2>Nasıl uygulamışlar?</h2>
+  <p>
+    Ekip üç şartı karşılayan 395 milyon parametreli ModernBERT-Large modelini seçmiş: güncel mimari,
+    geniş ve çeşitli ön-eğitim verisi ve 512 tokendan uzun bağlam penceresi. Talimat ayarından
+    sonraki adı ModernBERT-Large-Instruct.
+  </p>
+  <p>
+    Encoder modelleri bir ileri geçişte tüm maskeleri aynı anda tahmin ettiği için, birden fazla{' '}
+    <code>[MASK]</code> koymak modeli uzun cevaplara kaydırabiliyordu. Bu yüzden eğitim verisinde
+    cevabın tek bir tokendan oluşması şartı konmuş. Uzun sohbet veri setleri elenmiş ve 396 milyon
+    örnekli FLAN-2022 havuzundan cevabı tek parçaya sığan 120 milyon örnek ayrılmış. Değerlendirme
+    testlerinde kullanılan soruların eğitim verisinde kalmaması, yani veri sızıntısı olmaması için
+    test kümeleri dışarı çıkarılmış ve büyük görevler alt-örneklenerek 20 milyon örneklik eğitim
+    seti kurulmuş.
+  </p>
+  <p>
+    Eğitimde model <code>[MASK]</code> yuvasında 50.368 kelimelik sözlüğün tamamı üzerinden hata
+    hesaplayıp doğru verbalizer tokenını yukarı itiyor. Tahmin anında ise yine aynı tek geçişte en
+    yüksek puanı alan kelime veya geçerli şıklar arasındaki en yüksek aday alınıyor.
+  </p>
+
+  <div class="sablon">
+    <div class="sablon-ust">Çıkarım şablonu örneği (MMLU · Türkçe uyarlama)</div>
+    <pre>Sana bir soru ve seçenekler listesi verilecek. Soruyu dikkatlice oku ve listeden doğru cevabı seç.
+SORU: Kreatin takviyesinin beklenen bir yan etkisi hangisidir?
+SEÇENEKLER:
+- A: kas güçsüzlüğü.
+- B: vücut kütlesinde artış.
+- C: kas krampları.
+- D: elektrolit kaybı.
+CEVAP:
+Cevap: <span class="isaret">[unused0] [MASK]</span></pre>
+  </div>
+
+  <p>
+    Modelin ilk eğitiminde hiç görmediği <code>[unused0]</code> işaretini boşluğun hemen önüne
+    koyarak, modele asıl tahmin edeceği <code>[MASK]</code> konumunun tam buradan sonra geldiğini
+    bildiriyorlar.
+  </p>
+  <p>
+    Eğitim karışımında beklenmedik bir bulgu ortaya çıkmış. Yazarlar model genel dil bilgisini
+    unutmasın diye örneklerin yüzde 80'inde ATP, yüzde 20'sinde normal kelime maskeleme yapmak
+    istemiş. Ancak kendi ifadeleriyle bir etiketleme hatası yapmışlar: yüzde 20'lik kısımda üzeri
+    kapatılan kelimelerin hedef etiketi olarak gerçek kelimeler yerine yanlışlıkla yine{' '}
+    <code>[MASK]</code> tokenı verilmiş. Hatayı sonradan düzeltip üç kurguyu birden
+    yarıştırdıklarında, bu hatalı "sahte örnek" sürümünün hem saf ATP'yi hem de doğru kelime
+    maskelemeyi farklı başlangıçlarla tekrarlanan denemelerde tutarlı biçimde geçtiğini görmüşler.
+    (Bana kalırsa bunu bilinçli deneyip olumlu sonuç almış, ama arkasına güçlü bir teori
+    koyamadıkları için "etiketleme hatası" diye anlatmış da olabilirler.) Yazarlar bunun modelin
+    eğitim verisini aşırı ezberlemesini engelleyen bir fren gibi çalıştığını öne sürüyor.
+  </p>
+
+  <div class="tablo">
+    <div class="kaydir">
+      <table>
+        <thead>
+          <tr>
+            <th>Eğitim amacı</th>
+            <th class="sayi">MMLU</th>
+            <th class="sayi">MMLU-Pro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Saf ATP (%100 Cevap Tokenı Tahmini)</td>
+            <td class="sayi">37.07</td>
+            <td class="sayi">13.15</td>
+          </tr>
+          <tr>
+            <td>%80 ATP + %20 Gerçek Kelime Maskeleme</td>
+            <td class="sayi">41.83</td>
+            <td class="sayi">14.74</td>
+          </tr>
+          <tr class="odak">
+            <td>%80 ATP + %20 Sahte [MASK] Örnekleri</td>
+            <td class="sayi">43.06</td>
+            <td class="sayi">17.16</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="sonuclar" class="bolum">
+  <div class="ust-baslik">Bölüm 3</div>
+  <h2>Sonuçlar ne gösteriyor?</h2>
+  <p>
+    Zero-shot testlerinde ModernBERT-Large-Instruct kendi boyutundaki rakiplerini geçiyor. 57 konulu
+    MMLU testinde 43.06 puanla kendisinden yaklaşık üç kat büyük Llama3.2-1B modelinin yüzde 93'üne
+    yaklaşıyor. Buna karşılık 10 şıklı MMLU-Pro testinde, şıkları birbirinden ayıran özel mimarili
+    UniMC modelinin biraz gerisinde kalıyor.
+  </p>
+
+  <div class="tablo">
+    <div class="kaydir">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th class="sayi">Boyut</th>
+            <th class="sayi">MMLU</th>
+            <th class="sayi">MMLU-Pro</th>
+            <th class="sayi">5 görev ort.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="odak">
+            <td>ModernBERT-Large-Instruct</td>
+            <td class="sayi">0.4B</td>
+            <td class="sayi">43.06</td>
+            <td class="sayi">17.16</td>
+            <td class="sayi">43.94</td>
+          </tr>
+          <tr>
+            <td>UniMC (şıkları ayıran özel mimari)</td>
+            <td class="sayi">0.4B</td>
+            <td class="sayi">38.48</td>
+            <td class="sayi">18.83</td>
+            <td class="sayi">38.29</td>
+          </tr>
+          <tr>
+            <td>Tasksource-NLI (NLI tabanlı [CLS])</td>
+            <td class="sayi">0.4B</td>
+            <td class="sayi">36.08</td>
+            <td class="sayi">16.54</td>
+            <td class="sayi">39.52</td>
+          </tr>
+          <tr>
+            <td>Llama3.2-1B (decoder)</td>
+            <td class="sayi">1.2B</td>
+            <td class="sayi">45.83</td>
+            <td class="sayi">22.60</td>
+            <td class="sayi">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tablo-notu">
+      Llama3.2-1B satırındaki tire, son üç alt görevin makalede bu model için test edilmediğini
+      gösterir.
+    </p>
+  </div>
+
+  <p>
+    Yedi İngilizce sınıflandırma ve çıkarım görevinde tam fine-tuning yapıldığında klasik{' '}
+    <code>[CLS]</code> başlığı 84.39, <code>[MASK]</code> yaklaşımı 84.67 ortalama alıyor. Yani bol
+    veri olduğunda iki yöntem birbirini yakalıyor. Yalnız beş sınıflı ince ayrıntılı duygu analizi
+    görevi olan SST-5'te 59.28'den 61.13'e çıkış dikkat çekiyor. Aynı eğitimi eski modellere
+    uygulayınca ise yöntemin neye dayandığı netleşiyor.
+  </p>
+
+  <div class="tablo">
+    <div class="kaydir">
+      <table>
+        <thead>
+          <tr>
+            <th>Temel omurga</th>
+            <th class="sayi">MMLU</th>
+            <th class="sayi">MMLU-Pro</th>
+            <th class="sayi">Makale ort.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="odak">
+            <td>ModernBERT-Large (modern veri + mimari)</td>
+            <td class="sayi">43.06</td>
+            <td class="sayi">17.16</td>
+            <td class="sayi">47.80</td>
+          </tr>
+          <tr>
+            <td>GTE-en-MLM-Large (modern mimari, dar veri)</td>
+            <td class="sayi">36.69</td>
+            <td class="sayi">14.47</td>
+            <td class="sayi">35.44</td>
+          </tr>
+          <tr>
+            <td>RoBERTa-Large (eski mimari, dar veri)</td>
+            <td class="sayi">33.11</td>
+            <td class="sayi">14.47</td>
+            <td class="sayi">26.44</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p>
+    RoBERTa-Large aynı tarifle 26.44'te kalıyor. (Yani makalenin adı her şeyin [MASK]'ta gizli
+    olduğunu söylese de, bu tablo asıl farkın tek başına yöntemden değil ModernBERT'in yeni ve geniş
+    eğitim verisinden geldiğini gösteriyor.)
+  </p>
+</section>
+
+<section id="sinirlar" class="bolum">
+  <div class="ust-baslik">Bölüm 4</div>
+  <h2>Gerçek sınırlar ve gelecek çalışmalar</h2>
+  <p>
+    Yöntem basit ve hızlı ama her problemi çözmüyor. Hem makalede yazılan sınırları hem de pratikte
+    karşılaşılan sorunları ayırmak gerekiyor.
+  </p>
+
+  <ol class="sinirlar">
+    <li>
+      <span class="no">i.</span>
+      <div>
+        <h3>Tek token sınırı</h3>
+        <p>
+          Encoder aynı anda birden fazla maskeyi tahmin edebilir ama kelimeleri sırayla kuramadığı
+          için serbest cümle yazamaz. Cevap tek tokene sığmak zorundadır.
+        </p>
+      </div>
+    </li>
+    <li>
+      <span class="no">ii.</span>
+      <div>
+        <h3>Eklemeli dillerde parçalayıcı kırılması</h3>
+        <p>
+          İngilizcede tek parça kalan bir etiket kelimesi Türkçede iki parçaya bölünebilir. Bu
+          durumda tek boşluk tahmini bozulur ve harf etiketlerine dönmek gerekir.
+        </p>
+      </div>
+    </li>
+    <li>
+      <span class="no">iii.</span>
+      <div>
+        <h3>Ön-olasılık sapması ve şık karışması</h3>
+        <p>
+          Model metni görmeden boş şablonda bile bazı kelimelere daha yüksek puan verebilir. Çok
+          şıklı sorularda tüm seçenekler birbirini gördüğü için gürültü sızabilir.
+        </p>
+      </div>
+    </li>
+    <li>
+      <span class="no">iv.</span>
+      <div>
+        <h3>Ölçek ve few-shot boşluğu</h3>
+        <p>
+          Çalışma 395 milyon parametreyle sınırlı kalmış. 16 veya 32 örnekli az veri testleri
+          gelecek çalışmalara bırakılmış.
+        </p>
+      </div>
+    </li>
+  </ol>
+
+  <h3 class="karar-baslik">Klasik [CLS] yerine ne zaman [MASK] (ATP) seçilir?</h3>
+  <div class="iki-sutun">
+    <div>
+      <span class="sutun-ad">[MASK] (ATP) mantıklı</span>
+      <p>
+        Hiç etiketli verin yoksa, elinde yalnızca 16–64 gibi çok az örnek varsa veya tek bir modeli
+        yeni başlık takmadan birden fazla sınıflandırma işinde kullanacaksan öne çıkar.
+      </p>
+    </div>
+    <div>
+      <span class="sutun-ad">Klasik [CLS] daha mantıklı</span>
+      <p>
+        Görev başına binlerce etiketli örneğin varsa veya sınıflarını Türkçede tek tokene sığan
+        temiz kelimelere eşlemek zorlaşıyorsa klasik başlık aynı skoru daha sade biçimde verir.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="turkce-deney" class="bolum">
+  <div class="ust-baslik">Bölüm 5 · DİYAK tekrar deneyi</div>
+  <h2>Türkçede kendi tekrar deneyim</h2>
+  <p>
+    Makale yalnızca İngilizceye bakmış ve az veri rejimini test etmemişti. Ben de bunu bir metnin
+    belirli bir konuya karşı destek, karşı çıkma veya tarafsız olma tutumunu belirleme işi olan
+    Türkçe duruş tespiti üzerinde denedim. Yöntem farkını baştan açık koyayım. Clavié ve arkadaşları
+    önce 20 milyon İngilizce örnekle talimat ön-eğitimi yapıyor. Türkçede elimizde böyle bir küme
+    olmadığı için Türkçe için geliştirilmiş üç hazır encoder omurgasını (ModernBERT-TR, TabiBERT ve
+    BERTurk) alıp doğrudan makalenin <code>[MASK]</code> başlığı ve kayıp yapısıyla az veriden tam
+    veriye ince ayar yaptım.
+  </p>
+  <p>
+    Ana deneyde Türkçe Vikipedi silme tartışmalarını içeren <code>wiki_stance_tr</code> kümesini
+    kullandım. Kümede 655 eğitim ve 190 test örneği var, sınıflar ise "sil", "kal" ve "yorum". Test
+    örneklerinin yüzde 71'i eğitimde hiç görülmemiş konulardan geliyor. Değerlendirmede her sınıfa
+    örnek sayısından bağımsız eşit ağırlık veren <strong>Macro-F1</strong> skorunu kullandım.
+  </p>
+  <p>
+    Kıyaslamanın adil olması için klasik <code>[CLS]</code> modelinin ağırlık güncelleme hızını
+    belirleyen öğrenme oranını ayrı taradım. Ayrıca klasik modele de <code>[MASK]</code> modeliyle
+    aynı Türkçe talimat cümlesini verdiğimiz Talimatlı <code>[CLS]</code> kontrolünü ekledim. Bu
+    kontrol olmadan farkın başlıktan mı yoksa görevi metinde açıkça yazmaktan mı geldiğini
+    ayıramazdık.
+  </p>
+
+  <div class="sablon">
+    <div class="sablon-ust">
+      Deneyde kullanılan Türkçe şablon (<span lang="en">wiki_stance_tr</span>)
+    </div>
+    <pre>Konu: {'{'}Vikipedi Madde Adı{'}'}
+Vikipedi tartışmasındaki kararı tek kelimeyle yaz (sil, kal veya yorum).
+Yorum: {'{'}Kullanıcı Yorumu{'}'}
+Karar: <span class="isaret">[MASK]</span></pre>
+  </div>
+
+  <div class="grafik">
+    <svg viewBox="0 0 660 350" role="img" aria-labelledby="grafik-adi">
+      <title id="grafik-adi">
+        ModernBERT-TR üzerinde wiki_stance_tr öğrenme eğrisi; değerler aşağıdaki tabloda.
+      </title>
+      <text class="g-baslik" x="58" y="24">
+        WIKI_STANCE_TR · MODERNBERT-TR · TEST MACRO-F1
+      </text>
+
+      <line class="g-eksen" x1="60" y1="275" x2="620" y2="275"></line>
+      <line class="g-izgara" x1="60" y1="213.9" x2="620" y2="213.9"></line>
+      <line class="g-izgara" x1="60" y1="152.8" x2="620" y2="152.8"></line>
+      <line class="g-izgara" x1="60" y1="91.7" x2="620" y2="91.7"></line>
+      <line class="g-izgara" x1="60" y1="55" x2="620" y2="55"></line>
+
+      <g class="g-yazi" text-anchor="end">
+        <text x="50" y="279">
+          0.40
+        </text>
+        <text x="50" y="218">
+          0.50
+        </text>
+        <text x="50" y="157">
+          0.60
+        </text>
+        <text x="50" y="96">
+          0.70
+        </text>
+        <text x="50" y="59">
+          0.76
+        </text>
+      </g>
+      <g class="g-yazi" text-anchor="middle">
+        <text x="100" y="298">
+          k=16
+        </text>
+        <text x="205" y="298">
+          k=32
+        </text>
+        <text x="310" y="298">
+          k=64
+        </text>
+        <text x="415" y="298">
+          k=128
+        </text>
+        <text x="485" y="279">
+          //
+        </text>
+        <text class="g-koyu" x="565" y="298">
+          Tam (655)
+        </text>
+      </g>
+
+      <!-- Klasik [CLS]: gri, kesikli, içi boş daire -->
+      <polyline class="s-cls" points="100,240.2 205,201.1 310,147.3 415,119.8 565,76.4"></polyline>
+      <g class="n-cls">
+        <circle cx="100" cy="240.2" r="4.5"></circle>
+        <circle cx="205" cy="201.1" r="4.5"></circle>
+        <circle cx="310" cy="147.3" r="4.5"></circle>
+        <circle cx="415" cy="119.8" r="4.5"></circle>
+        <circle cx="565" cy="76.4" r="4.5"></circle>
+      </g>
+
+      <!-- [MASK] (A/B/C): gri, düz, kare -->
+      <polyline class="s-harf" points="100,234.7 205,155.2 310,138.7 415,116.1 565,83.7"></polyline>
+      <g class="n-harf">
+        <rect x="96" y="230.7" width="8" height="8"></rect>
+        <rect x="201" y="151.2" width="8" height="8"></rect>
+        <rect x="306" y="134.7" width="8" height="8"></rect>
+        <rect x="411" y="112.1" width="8" height="8"></rect>
+        <rect x="561" y="79.7" width="8" height="8"></rect>
+      </g>
+
+      <!-- [MASK] (sil/kal/yorum): lacivert, kalın, dolu daire -->
+      <polyline
+        class="s-kelime"
+        points="100,180.3 205,158.3 310,126.5 415,89.2 565,79.4"
+      ></polyline>
+      <g class="n-kelime">
+        <circle cx="100" cy="180.3" r="5"></circle>
+        <circle cx="205" cy="158.3" r="5"></circle>
+        <circle cx="310" cy="126.5" r="5"></circle>
+        <circle cx="415" cy="89.2" r="5"></circle>
+        <circle cx="565" cy="79.4" r="5"></circle>
+      </g>
+
+      <g class="g-deger g-koyu">
+        <text x="100" y="168" text-anchor="middle">
+          0.555
+        </text>
+        <text x="195" y="175" text-anchor="end">
+          0.591
+        </text>
+        <text x="310" y="114" text-anchor="middle">
+          0.643
+        </text>
+        <text x="415" y="77" text-anchor="middle">
+          0.704
+        </text>
+        <text x="577" y="84" text-anchor="start">
+          0.720
+        </text>
+      </g>
+      <g class="g-deger g-harf">
+        <text x="111" y="230" text-anchor="start">
+          0.466
+        </text>
+        <text x="205" y="143" text-anchor="middle">
+          0.596
+        </text>
+        <text x="321" y="138" text-anchor="start">
+          0.623
+        </text>
+        <text x="426" y="112" text-anchor="start">
+          0.660
+        </text>
+        <text x="565" y="102" text-anchor="middle">
+          0.713
+        </text>
+      </g>
+      <g class="g-deger">
+        <text x="100" y="258" text-anchor="middle">
+          0.457
+        </text>
+        <text x="205" y="219" text-anchor="middle">
+          0.521
+        </text>
+        <text x="310" y="165" text-anchor="middle">
+          0.609
+        </text>
+        <text x="415" y="138" text-anchor="middle">
+          0.654
+        </text>
+        <text x="565" y="64" text-anchor="middle">
+          0.725
+        </text>
+      </g>
+
+      <!-- Gösterge -->
+      <line class="s-kelime" x1="62" y1="330" x2="88" y2="330"></line>
+      <circle class="n-kelime" cx="75" cy="330" r="4"></circle>
+      <text class="g-gosterge g-koyu" x="95" y="334">
+        [MASK] (sil/kal/yorum)
+      </text>
+      <line class="s-harf" x1="252" y1="330" x2="278" y2="330"></line>
+      <rect class="n-harf" x="261" y="326" width="8" height="8"></rect>
+      <text class="g-gosterge g-harf" x="285" y="334">
+        [MASK] (A/B/C)
+      </text>
+      <line class="s-cls" x1="400" y1="330" x2="426" y2="330"></line>
+      <circle class="n-cls" cx="413" cy="330" r="4"></circle>
+      <text class="g-gosterge" x="433" y="334">
+        Klasik [CLS]
+      </text>
+    </svg>
+  </div>
+
+  <div class="tablo">
+    <div class="kaydir">
+      <table>
+        <thead>
+          <tr>
+            <th>Eğitim verisi</th>
+            <th class="sayi">Klasik [CLS]</th>
+            <th class="sayi">Talimatlı [CLS]</th>
+            <th class="sayi">[MASK] (A/B/C)</th>
+            <th class="sayi">[MASK] (sil/kal/yorum)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>16 örnek</td>
+            <td class="sayi">0.457</td>
+            <td class="sayi">—</td>
+            <td class="sayi">0.466</td>
+            <td class="sayi">
+              <strong>0.555</strong>
+            </td>
+          </tr>
+          <tr>
+            <td>32 örnek</td>
+            <td class="sayi">0.521</td>
+            <td class="sayi">0.579</td>
+            <td class="sayi">
+              <strong>0.596</strong>
+            </td>
+            <td class="sayi">0.591</td>
+          </tr>
+          <tr>
+            <td>64 örnek</td>
+            <td class="sayi">0.609</td>
+            <td class="sayi">—</td>
+            <td class="sayi">0.623</td>
+            <td class="sayi">
+              <strong>0.643</strong>
+            </td>
+          </tr>
+          <tr>
+            <td>128 örnek</td>
+            <td class="sayi">0.654</td>
+            <td class="sayi">—</td>
+            <td class="sayi">0.660</td>
+            <td class="sayi">
+              <strong>0.704</strong>
+            </td>
+          </tr>
+          <tr class="odak">
+            <td>Tam veri (655)</td>
+            <td class="sayi">0.725</td>
+            <td class="sayi">0.707</td>
+            <td class="sayi">0.713</td>
+            <td class="sayi">0.720</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tablo-notu">
+      ModernBERT-TR Test Macro-F1 ortalamaları. 16 ve 32 örnekte 5 farklı rastgele başlangıç
+      (Talimatlı [CLS]: 3 başlangıç), 64, 128 ve tam veride ise 3 farklı başlangıç ortalamasıdır.
+    </p>
+  </div>
+
+  <div class="bulgular">
+    <div>
+      <h3>1. Az veride [MASK] daha dengeli</h3>
+      <p>
+        16 ve 32 örnekte yeni karar katmanı ısıtmak zorunda kalmayan [MASK] çok daha kararlı.
+        BERTurk üzerinde 32 örnekte klasik kafa 0.343'e çökerken [MASK] 0.593 aldı. TabiBERT
+        üzerinde de aynı rejimde 0.518'e karşı 0.632 çıktı.
+      </p>
+    </div>
+    <div>
+      <h3>2. Görev talimatı tek başına açığı kapatıyor</h3>
+      <p>
+        Klasik [CLS] modelinin girdisinin başına da "Vikipedi tartışmasındaki kararı tek kelimeyle
+        yaz" talimat cümlesini eklediğimizde 32 örnekte skoru 0.521'den 0.579'a çıktı. (Deneyde beni
+        en çok şaşırtan kısım bu oldu: başta farkın tamamen [MASK] başlığından geldiğini
+        sanıyordum.) Yani az verideki kazancın büyük bölümü başlıktan değil, görev tanımını metinde
+        açıkça yazmaktan geliyor.
+      </p>
+    </div>
+    <div>
+      <h3>3. Tam veride iki yöntem eşitleniyor</h3>
+      <p>
+        655 örneğin tamamında iki başlık arasındaki fark kapanıyor (0.725 ve 0.720). BERTurk
+        omurgasında ise [MASK] tam veride 0.730 ile deneyin en yüksek ortalamasına ulaştı.
+      </p>
+    </div>
+    <div>
+      <h3>4. Türkçe kelime seçimi ve parçalayıcı kontrolü</h3>
+      <p>
+        ModernBERT-TR 32 örnekte harf ve kelime yakın gitse de, BERTurk (0.593'e 0.462) ile
+        TabiBERT'te (0.632'ye 0.493) anlamlı Türkçe kelimeler +13 puana kadar fark attı. Yalnız
+        TabiBERT'te nötr kelimesi iki tokene bölündüğü için her modelde etiketleri parçalayıcıdan
+        geçirmek şart.
+      </p>
+    </div>
+  </div>
+
+  <p class="ara">
+    İkinci olarak <code>polistance_tr</code> (6.056 eğitim, 1.189 test) üzerinde aynı düzeni
+    doğruladım. Genel tablo değişmedi ve bu sette makaledeki sahte maske yerine yüzde 20 normal
+    kelime maskeleme eklemek 32 örnekte skoru 0.742'den 0.770'e, tam veride ise 0.836'ya taşıdı.
+  </p>
+
+  {panelMetni && (
+    <div class="kod-rapor">
+      <span class="ust-baslik">Kod ve tam teknik rapor</span>
+      <slot />
+    </div>
+  )}
+</section>
+
+<style>
+  /* Üst başlık (eyebrow): DESIGN.md, 13px mono, büyük harf */
+  .ust-baslik {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* İçindekiler: sayfa içi bağlantılar, yazı başında tek satır liste */
+  .icindekiler ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .icindekiler a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  /* Biçimbirim kutusu: yazıda kutu olarak duran tek öğe; mercan yalnızca [MASK] çizgisinde */
+  .motif {
+    margin: 24px 0 0;
+    padding: 28px 28px 24px;
+    background: var(--tint);
+    border-radius: var(--radius);
+  }
+  .motif-satirlar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-family: var(--mono);
+  }
+  .motif-satir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .birim {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .birim b {
+    font-weight: 500;
+    font-size: clamp(22px, 2.6vw, 28px);
+    line-height: 1.05;
+    color: var(--navy);
+  }
+  .birim i {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--navy);
+  }
+  .birim.odak i {
+    background: var(--accent);
+  }
+  .birim small {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .motif p {
+    margin: 22px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-strong);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  /* Bölümler kart yerine çizgiyle ayrılır */
+  .bolum {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .bolum > h2 {
+    margin: 8px 0 16px;
+    font-size: clamp(24px, 3vw, 28px);
+    line-height: 1.2;
+  }
+  .bolum > p + p {
+    margin-top: 1em;
+  }
+
+  /* Ön bilgiler: çizgiyle ayrılan açılır satırlar */
+  .on-bilgiler {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .on-bilgiler details {
+    border-bottom: 1px solid var(--line);
+  }
+  .on-bilgiler summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    padding: 10px 0;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--navy);
+  }
+  .on-bilgiler summary::-webkit-details-marker {
+    display: none;
+  }
+  .on-bilgiler summary:hover {
+    color: var(--hover);
+  }
+  .on-bilgiler summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .arti {
+    flex: 0 0 auto;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  details[open] .arti {
+    transform: rotate(45deg);
+    color: var(--navy);
+  }
+  .acilan {
+    padding: 0 0 18px;
+    font-size: 16px;
+    line-height: 1.72;
+    color: var(--text);
+  }
+  .acilan p + p {
+    margin-top: 0.8em;
+  }
+
+  /* Akış şeması: figure olduğu için geniş ekranda 960px'e taşar (blog/[id].astro) */
+  .akis {
+    padding: 24px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .akis-yol {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .akis-yol + .akis-yol {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+  .akis-ad {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .akis-ad.ana {
+    color: var(--navy);
+  }
+  .akis-adimlar {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .dugum {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .dugum.kesikli {
+    border-style: dashed;
+  }
+  .dugum.kalin {
+    border: 2px solid var(--navy);
+  }
+  .dugum.dolu {
+    background: var(--navy);
+    border-color: var(--navy);
+  }
+  .dugum strong {
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--navy);
+  }
+  .dugum span {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .dugum.dolu strong,
+  .dugum.dolu span {
+    color: var(--paper);
+  }
+  .ok {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+  }
+  .ok.ana {
+    color: var(--navy);
+  }
+  .akis figcaption {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Şablon: blogdaki kod bloğunun görünümü (KodBlogu.astro) */
+  .sablon {
+    margin: 1.4em 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--tint);
+  }
+  .sablon-ust {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sablon pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .isaret {
+    font-weight: 500;
+    color: var(--hover);
+  }
+
+  /* Tablolar */
+  .tablo {
+    margin: 1.6em 0;
+  }
+  .kaydir {
+    overflow-x: auto;
+    border-bottom: 2px solid var(--navy);
+  }
+  .kaydir table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  th {
+    background: var(--navy);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sayi {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  tr.odak td {
+    background: var(--tint);
+    font-weight: 600;
+    color: var(--navy);
+  }
+  tr.odak td:first-child {
+    box-shadow: inset 3px 0 0 var(--navy);
+  }
+  .tablo-notu {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* Sınırlar: numaralı, çizgiyle ayrılan liste */
+  .sinirlar {
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .sinirlar li {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0 8px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sinirlar .no {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  .sinirlar h3,
+  .bulgular h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  .sinirlar p,
+  .bulgular p,
+  .iki-sutun p {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .karar-baslik {
+    margin-top: 36px;
+  }
+  .iki-sutun,
+  .bulgular {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 32px;
+    margin-top: 14px;
+  }
+  .iki-sutun > div,
+  .bulgular > div {
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 2px solid var(--navy);
+  }
+  .sutun-ad {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+  .bulgular {
+    margin-top: 32px;
+  }
+
+  /* Grafik: renkler değişkenlerden, koyu temada da okunur */
+  .grafik {
+    margin: 1.6em 0;
+    overflow-x: auto;
+  }
+  .grafik svg {
+    display: block;
+    width: 100%;
+    min-width: 540px;
+    height: auto;
+  }
+  .grafik text {
+    font-family: var(--mono);
+    font-size: 12px;
+    fill: var(--muted);
+  }
+  .grafik .g-baslik {
+    font-weight: 500;
+    fill: var(--navy);
+  }
+  /* Değerler çizgilerin üstüne binebilir: zemin renginde ince kenar okunur kılar */
+  .grafik .g-deger text {
+    font-size: 11px;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .grafik .g-harf,
+  .grafik .g-harf text {
+    fill: var(--text);
+  }
+  .grafik .g-gosterge {
+    font-family: var(--sans);
+    font-size: 12.5px;
+  }
+  .grafik .g-koyu,
+  .grafik .g-koyu text {
+    fill: var(--navy);
+  }
+  .g-eksen {
+    stroke: var(--line-strong);
+  }
+  .g-izgara {
+    stroke: var(--line);
+  }
+  .s-cls,
+  .s-harf,
+  .s-kelime {
+    fill: none;
+    stroke-width: 2.2;
+  }
+  .s-cls {
+    stroke: var(--muted);
+    stroke-dasharray: 6 5;
+  }
+  .s-harf {
+    stroke: var(--text);
+  }
+  .s-kelime {
+    stroke: var(--navy);
+    stroke-width: 2.8;
+  }
+  .n-cls,
+  .n-cls circle {
+    fill: var(--paper);
+    stroke: var(--muted);
+    stroke-width: 2;
+  }
+  .n-harf,
+  .n-harf rect {
+    fill: var(--text);
+  }
+  .n-kelime,
+  .n-kelime circle {
+    fill: var(--navy);
+  }
+
+  .ara {
+    margin-top: 28px;
+  }
+
+  /* Paneldeki metin: GitHub bağlantısı burada (kişisel bağlantılar repoya girmez) */
+  .kod-rapor {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .kod-rapor :global(p) {
+    margin-top: 6px;
+  }
+
+  @media (max-width: 760px) {
+    .akis-adimlar {
+      flex-direction: column;
+    }
+    .ok {
+      transform: rotate(90deg);
+      padding-block: 2px;
+    }
+    .iki-sutun,
+    .bulgular {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
+  @media (max-width: 560px) {
+    .motif {
+      padding: 22px 18px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arti {
+      transition: none;
+    }
+  }
+</style>
